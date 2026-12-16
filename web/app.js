@@ -221,35 +221,51 @@
     g.setAttribute('transform', `translate(${dx} ${dy})`);
   }
 
+  // A Node moves only while the left mouse button (or a finger) is held down:
+  // the drag starts after the pointer has moved a few pixels with the button
+  // pressed, and stops the moment the button is released, wherever that is.
   function draggable(svg, g, n, p) {
     const o = offsets[n.id];
     if (o) moveNode(g, n, p, o.x, o.y);
     let start = null;
     const point = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-    g.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      const at = point(e), cur = offsets[n.id] || { x: 0, y: 0 };
-      start = { x: at.x - cur.x, y: at.y - cur.y, cx: e.clientX, cy: e.clientY, id: e.pointerId };
-    });
-    g.addEventListener('pointermove', (e) => {
+    const end = () => {
+      if (!start) return;
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      window.removeEventListener('blur', end);
+      if (g.classList.contains('dragging')) {
+        g.classList.remove('dragging');
+        g.dataset.dragged = '1'; // swallow the click that follows the release
+        setTimeout(() => delete g.dataset.dragged, 0);
+        saveOffsets();
+      }
+      start = null;
+    };
+    const move = (e) => {
       if (!start || e.pointerId !== start.id) return;
+      if (!(e.buttons & 1)) { end(); return; } // button no longer pressed
       if (!g.classList.contains('dragging')) {
-        if (Math.hypot(e.clientX - start.cx, e.clientY - start.cy) < 4) return; // still a click
+        if (Math.hypot(e.clientX - start.cx, e.clientY - start.cy) < 5) return; // still a click
         g.classList.add('dragging');
-        g.setPointerCapture(e.pointerId);
         svg.appendChild(g); // bring the moved Node to the front
         $('#tooltip').hidden = true;
       }
+      e.preventDefault();
       const at = point(e);
       moveNode(g, n, p, at.x - start.x, at.y - start.y);
-    });
-    const end = () => {
-      if (!start) return;
-      if (g.classList.contains('dragging')) { g.classList.remove('dragging'); g.dataset.dragged = '1'; saveOffsets(); }
-      start = null;
     };
-    g.addEventListener('pointerup', end);
-    g.addEventListener('pointercancel', end);
+    g.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      const at = point(e), cur = offsets[n.id] || { x: 0, y: 0 };
+      start = { x: at.x - cur.x, y: at.y - cur.y, cx: e.clientX, cy: e.clientY, id: e.pointerId };
+      // Listen on the window so a release outside the Node still ends the drag.
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
+      window.addEventListener('blur', end);
+    });
   }
 
   function resetLayout() {
