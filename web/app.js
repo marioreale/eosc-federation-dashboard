@@ -14,7 +14,7 @@
   // Rings, as in the EOSC Node Explorer: Infrastructure at the centre, then
   // e-Infrastructure, Thematic and National.
   const RINGS = { infra: 0, einfra: 175, thematic: 305, national: 440 };
-  const SIZE = 1000, C = SIZE / 2, R = 30, R_HUB = 42;
+  const SIZE = 1000, C = SIZE / 2, R = 30, R_HUB = 42, LOGO_W = 132, LOGO_H = 20;
 
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -136,7 +136,7 @@
     Object.entries(RINGS).forEach(([fam, r]) => {
       if (!r) return;
       el('circle', { cx: C, cy: C, r, class: 'ring-guide' }, svg);
-      const t = el('text', { x: C, y: C - r - 46, class: 'ring-label', 'text-anchor': 'middle' }, svg);
+      const t = el('text', { x: C, y: C - r + 24, class: 'ring-label', 'text-anchor': 'middle' }, svg);
       t.textContent = DATA.families[fam];
     });
     const pos = positions();
@@ -153,7 +153,16 @@
         el('circle', { cx: p.x + r * 0.78, cy: p.y - r * 0.78, r: 11, fill: STATUS[st].color }, g);
         el('text', { x: p.x + r * 0.78, y: p.y - r * 0.78, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 12, 'font-weight': 700, fill: '#040204' }, g).textContent = cats;
       }
-      el('text', { x: p.x, y: p.y + r + (n.catalogues.untested.length ? 30 : 22), class: 'lbl' }, g).textContent = n.label;
+      // Under the Node: its "EOSC Node | <name>" logo on a white plate (the
+      // logos are dark on transparent), or its label when there is no logo.
+      const top = p.y + r + (n.catalogues.untested.length ? 16 : 9), src = logoSrc(n);
+      if (src) {
+        el('rect', { x: p.x - LOGO_W / 2 - 4, y: top, width: LOGO_W + 8, height: LOGO_H + 6, class: 'logo-plate' }, g);
+        el('image', { href: src, x: p.x - LOGO_W / 2, y: top + 3, width: LOGO_W, height: LOGO_H, preserveAspectRatio: 'xMidYMid meet' }, g);
+      } else {
+        el('text', { x: p.x, y: top + 13, class: 'lbl' }, g).textContent = n.label;
+      }
+      el('title', {}, g).textContent = n.name;
       g.addEventListener('click', () => openNode(n.id));
       g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNode(n.id); } });
       g.addEventListener('mousemove', (e) => tip(e, n));

@@ -63,6 +63,7 @@ main { padding: 10px 20px 20px; }
 .node .disc { fill: #fff; }
 .node .initials { fill: #040204; font-weight: 700; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
 .node .lbl { fill: var(--text); font-size: 13px; text-anchor: middle; }
+.node .logo-plate { fill: #fff; }
 .node .untested-ring { fill: none; stroke: #e4e4e3; stroke-width: 2; stroke-dasharray: 5 4; }
 .node:hover .halo, .node:focus .halo { stroke-width: 8; }
 .node:focus { outline: none; }
