@@ -54,11 +54,14 @@ h1, h2 { margin: 0; }
 .view-toggle button.on { background: var(--svc); color: #fff; border-color: var(--svc); }
 
 main { padding: 10px 20px 20px; }
-#map { width: 100%; max-height: 82vh; display: block; }
+#map { width: 100%; max-height: 82vh; display: block; user-select: none; -webkit-user-select: none; }
+.link-btn { background: none; border: 0; padding: 0 0 0 8px; color: var(--svc-ink); font: inherit; cursor: pointer; text-decoration: underline; }
 .hint { text-align: center; color: var(--faint); font-size: 13px; margin: 4px 0 0; }
 .ring-guide { fill: none; stroke: rgba(255, 255, 255, .10); stroke-dasharray: 4 6; }
 .ring-label { fill: var(--faint); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
-.node { cursor: pointer; }
+.node { cursor: grab; touch-action: none; }
+.node.dragging { cursor: grabbing; }
+.node.dragging .halo { stroke-width: 8; }
 .node .halo { fill: none; stroke-width: 5; }
 .node .disc { fill: #fff; }
 .node .initials { fill: #040204; font-weight: 700; font-size: 15px; text-anchor: middle; dominant-baseline: central; }

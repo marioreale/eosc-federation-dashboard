@@ -11,6 +11,9 @@ Node opens a pop-up with:
 - the number of services listed;
 - its data providers and hosting repositories.
 
+In the map view you can drag a Node to move it, or move the selected Node with
+the arrow keys. Your browser keeps the layout until you press "Reset layout".
+
 Version 0.1 uses one source, the results of
 [eosc-catalogues-test](https://github.com/marioreale/eosc-catalogues-test). The
 structure allows further suites (landing-page compliance, AAI proxy) to be added

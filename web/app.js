@@ -182,11 +182,79 @@
         el('text', { x: p.x, y: top + 13, class: 'lbl' }, g).textContent = n.label;
       }
       el('title', {}, g).textContent = n.name;
-      g.addEventListener('click', () => openNode(n.id));
-      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNode(n.id); } });
-      g.addEventListener('mousemove', (e) => tip(e, n));
+      draggable(svg, g, n, p);
+      g.addEventListener('click', () => { if (g.dataset.dragged) { delete g.dataset.dragged; return; } openNode(n.id); });
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNode(n.id); return; }
+        const step = e.shiftKey ? 40 : 10, d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+        if (!d) return;
+        e.preventDefault();
+        const o = offsets[n.id] || { x: 0, y: 0 };
+        moveNode(g, n, p, o.x + d[0], o.y + d[1]);
+        saveOffsets();
+      });
+      g.addEventListener('mousemove', (e) => { if (!g.classList.contains('dragging')) tip(e, n); });
       g.addEventListener('mouseleave', () => { $('#tooltip').hidden = true; });
     });
+  }
+
+  // ---------- moving Nodes on the map --------------------------------------
+  // Viewers can drag a Node (box, name and logo) to rearrange the map, or move
+  // the focused Node with the arrow keys. The layout is kept in this browser
+  // (localStorage) until "Reset layout" is pressed.
+  const LAYOUT_KEY = 'eosc-federation-dashboard:map-layout';
+  let offsets = {};
+  try { offsets = JSON.parse(localStorage.getItem(LAYOUT_KEY)) || {}; } catch (e) { offsets = {}; }
+
+  function saveOffsets() {
+    try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(offsets)); } catch (e) { /* storage not available */ }
+    $('#reset-layout').hidden = !Object.keys(offsets).length;
+  }
+
+  function moveNode(g, n, p, dx, dy) {
+    // Keep the Node centre inside the map.
+    dx = Math.min(Math.max(dx, 20 - p.x), SIZE - 20 - p.x);
+    dy = Math.min(Math.max(dy, 20 - p.y), SIZE - p.y);
+    if (dx || dy) offsets[n.id] = { x: Math.round(dx), y: Math.round(dy) };
+    else delete offsets[n.id];
+    g.setAttribute('transform', `translate(${dx} ${dy})`);
+  }
+
+  function draggable(svg, g, n, p) {
+    const o = offsets[n.id];
+    if (o) moveNode(g, n, p, o.x, o.y);
+    let start = null;
+    const point = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    g.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const at = point(e), cur = offsets[n.id] || { x: 0, y: 0 };
+      start = { x: at.x - cur.x, y: at.y - cur.y, cx: e.clientX, cy: e.clientY, id: e.pointerId };
+    });
+    g.addEventListener('pointermove', (e) => {
+      if (!start || e.pointerId !== start.id) return;
+      if (!g.classList.contains('dragging')) {
+        if (Math.hypot(e.clientX - start.cx, e.clientY - start.cy) < 4) return; // still a click
+        g.classList.add('dragging');
+        g.setPointerCapture(e.pointerId);
+        svg.appendChild(g); // bring the moved Node to the front
+        $('#tooltip').hidden = true;
+      }
+      const at = point(e);
+      moveNode(g, n, p, at.x - start.x, at.y - start.y);
+    });
+    const end = () => {
+      if (!start) return;
+      if (g.classList.contains('dragging')) { g.classList.remove('dragging'); g.dataset.dragged = '1'; saveOffsets(); }
+      start = null;
+    };
+    g.addEventListener('pointerup', end);
+    g.addEventListener('pointercancel', end);
+  }
+
+  function resetLayout() {
+    offsets = {};
+    saveOffsets();
+    $('#map').querySelectorAll('.node').forEach((g) => g.removeAttribute('transform'));
   }
 
   function tip(e, n) {
@@ -316,6 +384,8 @@
     renderHeader();
     renderFilters();
     renderMap();
+    $('#reset-layout').addEventListener('click', resetLayout);
+    saveOffsets();
     renderList();
     apply();
     document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
