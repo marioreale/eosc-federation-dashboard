@@ -1,7 +1,8 @@
 # EOSC Federation Dashboard
 
-All 28 EOSC Nodes on one page, laid out like the
-[EOSC Node Explorer](https://trust-itservices.com/eoscnodesexplorer.html):
+Live dashboard: **https://marioreale.github.io/eosc-federation-dashboard/**
+
+All 28 EOSC Nodes on one page, laid out on rings:
 the EU Node at the centre, then rings for the e-Infrastructure, Thematic and
 National Nodes. Each Node is coloured by the status of its catalogues. Clicking a
 Node opens a pop-up with:
@@ -62,16 +63,14 @@ Outputs in `dist/`:
 The pop-up of a Node can be linked directly with `#node=<id>`, e.g.
 `index.html#node=eudat`.
 
-## CI
+## CI and publication
 
-`.github/workflows/dashboard.yml` does two things:
+`.github/workflows/dashboard.yml` does three things:
 
 - It runs the tests on every push and pull request.
 - It builds the dashboard on push to `main`, daily at 06:30 UTC, and on manual dispatch, then uploads `dist/` as the artifact `eosc-federation-dashboard`.
-
-The repository is private. On the free plan, GitHub Pages is not available for
-private repositories, so the dashboard is delivered as an artifact. Open
-`dashboard-standalone.html` from it.
+- It publishes the same `dist/` to GitHub Pages at
+  https://marioreale.github.io/eosc-federation-dashboard/.
 
 ## Layout
 
