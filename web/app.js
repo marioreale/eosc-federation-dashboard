@@ -208,7 +208,8 @@
 
   function saveOffsets() {
     try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(offsets)); } catch (e) { /* storage not available */ }
-    $('#reset-layout').hidden = !Object.keys(offsets).length;
+    // The link always stays in the hint; it is greyed out while nothing has moved.
+    $('#reset-layout').disabled = !Object.keys(offsets).length;
   }
 
   function moveNode(g, n, p, dx, dy) {
