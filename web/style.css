@@ -63,6 +63,7 @@ main { padding: 10px 20px 20px; }
 .node .disc { fill: #fff; }
 .node .initials { fill: #040204; font-weight: 700; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
 .node .lbl { fill: var(--text); font-size: 13px; text-anchor: middle; }
+.node .untested-ring { fill: none; stroke: #e4e4e3; stroke-width: 2; stroke-dasharray: 5 4; }
 .node:hover .halo, .node:focus .halo { stroke-width: 8; }
 .node:focus { outline: none; }
 .node.dim { opacity: .18; }
@@ -80,6 +81,10 @@ main { padding: 10px 20px 20px; }
 .status { display: inline-block; padding: 1px 9px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #040204; }
 .status.pass { background: var(--pass); } .status.warn { background: var(--warn); }
 .status.fail { background: var(--fail); } .status.none { background: var(--none); color: #fff; }
+.status.untested { background: transparent; color: #e4e4e3; border: 1px dashed #e4e4e3; padding: 0 8px; }
+.chip .ring, .legend .ring { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: middle; border: 1px dashed #e4e4e3; border-radius: 50%; }
+.cat.untested { border-style: dashed; background: transparent; }
+.untested-head { margin: 18px 0 8px; font-size: 15px; }
 .type { display: inline-block; padding: 1px 8px; font-size: 12px; color: #fff; }
 .type.svc { background: var(--svc); } .type.rpc { background: var(--rp); color: #040204; }
 

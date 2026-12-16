@@ -1,0 +1,32 @@
+# Catalogues a Node has registered that eosc-catalogues-test does not test
+# (yet). They are shown on the dashboard under "Registered, not tested" and
+# can be filtered with the "Untested catalogues" status chip.
+#
+# Fields
+#   node       node id, as in nodes.yaml
+#   name       catalogue name
+#   type       service-catalogue | research-product-catalogue
+#   endpoint   the URL registered for it
+#   reason     why the suite does not test it
+#   listed     what the production sheet says about it, quoted, not verified
+#   source     where the entry comes from
+#
+# Source: the header of eosc-catalogues-test's catalogues.yaml, which leaves
+# these two rows of production_env_node_services.xlsx (October 2026 snapshot,
+# tab "Research product catalogues") out because they are web pages, not
+# OAI-PMH endpoints. Remove an entry when the suite starts testing it.
+catalogues:
+  - node: eosc-fi
+    name: Metax
+    type: research-product-catalogue
+    endpoint: https://metax.fairdata.fi/
+    reason: Registered as a web page, not an OAI-PMH endpoint
+    listed: Improvement requested
+    source: production_env_node_services.xlsx (October 2026), via eosc-catalogues-test catalogues.yaml
+  - node: eosc-pl
+    name: ODIS
+    type: research-product-catalogue
+    endpoint: https://odis.ecudo.pl/
+    reason: Registered as a web page, not an OAI-PMH endpoint
+    listed: Improvement requested -> should probably be permenent rejected since it is a scientific database
+    source: production_env_node_services.xlsx (October 2026), via eosc-catalogues-test catalogues.yaml

@@ -36,3 +36,21 @@ def test_duplicate_id_rejected(tmp_path):
 def test_missing_field_rejected(tmp_path):
     with pytest.raises(ValueError, match="missing"):
         config.load_nodes(_write(tmp_path, "nodes:\n  - {id: a, name: N}"))
+
+
+def test_untested_catalogues_yaml_is_valid():
+    nodes = config.load_nodes(ROOT / "config/nodes.yaml")
+    items = config.load_untested(ROOT / "config/untested_catalogues.yaml", nodes)
+    assert {(c["node"], c["name"]) for c in items} == {("eosc-fi", "Metax"), ("eosc-pl", "ODIS")}
+
+
+def test_untested_unknown_node_rejected(tmp_path):
+    nodes = config.load_nodes(ROOT / "config/nodes.yaml")
+    p = tmp_path / "u.yaml"
+    p.write_text("catalogues:\n  - {node: eosc-atlantis, name: X, type: service-catalogue, endpoint: https://x, reason: r}\n")
+    with pytest.raises(ValueError, match="unknown node"):
+        config.load_untested(p, nodes)
+
+
+def test_untested_file_is_optional(tmp_path):
+    assert config.load_untested(tmp_path / "absent.yaml", []) == []

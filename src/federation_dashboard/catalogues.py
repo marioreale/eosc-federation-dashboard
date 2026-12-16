@@ -7,6 +7,8 @@ Status of a catalogue (worst first):
           EOSC-A asked for an improvement
   pass    answered, all checks passed, nothing observed
 Status of a Node: the worst status of its catalogues; "none" if it has none.
+Registered catalogues that the suite does not test are listed per Node under
+"untested"; they do not change the Node status.
 """
 from __future__ import annotations
 
@@ -65,7 +67,7 @@ def _research(c: dict) -> dict | None:
     return out
 
 
-def summarise(results: dict, nodes: list[dict]) -> dict:
+def summarise(results: dict, nodes: list[dict], untested: list[dict] | None = None) -> dict:
     known = {n["id"] for n in nodes}
     per_node: dict[str, list[dict]] = {n["id"]: [] for n in nodes}
     unmatched = []
@@ -87,18 +89,23 @@ def summarise(results: dict, nodes: list[dict]) -> dict:
             per_node[c["node"]].append(item)
         else:
             unmatched.append(c["node"])
+    pending: dict[str, list[dict]] = {n["id"]: [] for n in nodes}
+    for u in untested or []:
+        pending[u["node"]].append({k: u.get(k) or "" for k in ("name", "type", "endpoint", "reason", "listed", "source")})
     summaries = {}
     for nid, cats in per_node.items():
         status = min((c["status"] for c in cats), key=ORDER.index, default="none")
         summaries[nid] = {
             "status": status,
             "catalogues": cats,
+            "untested": pending[nid],
             "counts": {
                 "service_catalogues": sum(c["type"] == SVC for c in cats),
                 "research_product_catalogues": sum(c["type"] == RPC for c in cats),
                 "services": sum((c["services"] or {}).get("listed") or 0 for c in cats),
                 "data_providers": sum((c["research"] or {}).get("data_providers") or 0 for c in cats),
                 "hosting_repositories": sum((c["research"] or {}).get("hosting_repositories") or 0 for c in cats),
+                "untested_catalogues": len(pending[nid]),
             },
         }
     rs, hs = results.get("repository_summary", {}).get("total", {}), results.get("hosting_summary", {}).get("total", {})
@@ -111,6 +118,8 @@ def summarise(results: dict, nodes: list[dict]) -> dict:
         "unique_data_providers": rs.get("count"),
         "unique_hosting_repositories": hs.get("count"),
         "status": dict(Counter(s["status"] for s in summaries.values())),
+        "untested_catalogues": sum(len(v) for v in pending.values()),
+        "nodes_with_untested": sum(1 for v in pending.values() if v),
     }
     run = {"generated": results.get("generated"), "commit": results.get("commit"),
            "run_url": results.get("run_url"), "version": results.get("version"),

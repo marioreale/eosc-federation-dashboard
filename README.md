@@ -21,6 +21,7 @@ as more sources and more sections of the pop-up.
 | Source | Where | Used for |
 |---|---|---|
 | `config/nodes.yaml` | this repository | the 28 Nodes: id, name, family (ring), eosc.eu page, Landing Page (row 20 of each Node tab of the Production tracking spreadsheet) |
+| `config/untested_catalogues.yaml` | this repository | catalogues a Node has registered that eosc-catalogues-test does not test yet (now Finland's Metax and Poland's ODIS, registered as web pages, not OAI-PMH endpoints) |
 | eosc-catalogues-test `results/results.json` | `config/sources.yaml` | catalogues per Node, endpoint answers, checks, services, data providers, hosting repositories |
 
 Each build stores a copy of every source under `dist/data/sources/`, with its
@@ -41,6 +42,12 @@ A catalogue is classified as follows, worst first:
 | warn | it answered, but a configuration check failed, the probe made an observation (e.g. the OAI-PMH baseURL differs from the endpoint queried), or EOSC-A requested an improvement |
 | pass | it answered, all checks passed, nothing observed |
 | none | (Node only) no catalogue of the Node is in the suite |
+
+Registered catalogues that the suite does not test are listed per Node under
+"Registered, not tested", with the reason and what the production sheet says.
+They do not change the Node status. The "Untested catalogues" chip shows the
+Nodes that have any (it combines with the other status chips with OR). On the
+map, a dashed outer ring marks them, and the list has an "Untested" column.
 
 A Node takes the worst status among its catalogues. The pop-up shows the reasons
 for each catalogue's status, so the evidence stays visible next to the judgement.

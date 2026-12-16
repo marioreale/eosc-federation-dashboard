@@ -26,5 +26,27 @@ def load_nodes(path: str | Path) -> list[dict]:
     return nodes
 
 
+UNTESTED_REQUIRED = ("node", "name", "type", "endpoint", "reason")
+TYPES = ("service-catalogue", "research-product-catalogue")
+
+
+def load_untested(path: str | Path, nodes: list[dict]) -> list[dict]:
+    """Registered catalogues the catalogue suite does not test; [] if the file is absent."""
+    path = Path(path)
+    if not path.exists():
+        return []
+    items = yaml.safe_load(path.read_text()).get("catalogues") or []
+    ids = {n["id"] for n in nodes}
+    for c in items:
+        missing = [k for k in UNTESTED_REQUIRED if not c.get(k)]
+        if missing:
+            raise ValueError(f"untested catalogue {c.get('name')}: missing {missing}")
+        if c["node"] not in ids:
+            raise ValueError(f"untested catalogue {c['name']}: unknown node {c['node']!r}")
+        if c["type"] not in TYPES:
+            raise ValueError(f"untested catalogue {c['name']}: unknown type {c['type']!r}")
+    return items
+
+
 def load_sources(path: str | Path) -> dict:
     return yaml.safe_load(Path(path).read_text())

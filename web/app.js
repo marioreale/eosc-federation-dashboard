@@ -23,7 +23,7 @@
   const logoSrc = (n) => (n.logo ? (window.EMBEDDED_LOGOS || {})[n.logo] || n.logo : null);
   const SVGNS = 'http://www.w3.org/2000/svg';
 
-  const state = { q: '', families: new Set(), statuses: new Set(), view: 'list' }; // the List view opens first
+  const state = { q: '', families: new Set(), statuses: new Set(), untested: false, view: 'list' }; // the List view opens first
   let DATA, NODES;
 
   function load() {
@@ -34,7 +34,13 @@
   function visible(n) {
     if (state.q && !n.name.toLowerCase().includes(state.q) && !n.label.toLowerCase().includes(state.q)) return false;
     if (state.families.size && !state.families.has(n.family)) return false;
-    if (state.statuses.size && !state.statuses.has(n.catalogues.status)) return false;
+    // Status chips combine with OR; "Untested catalogues" matches Nodes with a
+    // registered catalogue the suite does not test, whatever their status.
+    if (state.statuses.size || state.untested) {
+      const byStatus = state.statuses.has(n.catalogues.status);
+      const byUntested = state.untested && n.catalogues.untested.length > 0;
+      if (!byStatus && !byUntested) return false;
+    }
     return true;
   }
 
@@ -48,7 +54,8 @@
     const k = [
       [NODES.length, 'EOSC Nodes'],
       [t.nodes_with_catalogues, 'Nodes with catalogues tested'],
-      [t.catalogues, `catalogues (${t.service_catalogues} service, ${t.research_product_catalogues} research product)`],
+      [t.catalogues, `catalogues tested (${t.service_catalogues} service, ${t.research_product_catalogues} research product)` +
+        (t.untested_catalogues ? `; ${t.untested_catalogues} more registered, not tested` : '')],
       [t.services, 'services listed'],
       [t.unique_data_providers, 'unique data providers'],
       [t.unique_hosting_repositories, 'hosting repositories'],
@@ -65,11 +72,14 @@
     $('#family-chips').innerHTML = Object.keys(fam).map((f) =>
       `<button type="button" class="chip" data-family="${f}">${esc(fam[f])} (${NODES.filter((n) => n.family === f).length})</button>`).join('');
     $('#status-chips').innerHTML = Object.keys(STATUS).map((s) =>
-      `<button type="button" class="chip" data-status="${s}"><span class="dot" style="background:${STATUS[s].color}"></span>${esc(STATUS[s].label)} (${NODES.filter((n) => n.catalogues.status === s).length})</button>`).join('');
+      `<button type="button" class="chip" data-status="${s}"><span class="dot" style="background:${STATUS[s].color}"></span>${esc(STATUS[s].label)} (${NODES.filter((n) => n.catalogues.status === s).length})</button>`).join('') +
+      `<button type="button" class="chip" data-untested title="Nodes with a registered catalogue that eosc-catalogues-test does not test yet"><span class="ring"></span>Untested catalogues (${NODES.filter((n) => n.catalogues.untested.length).length})</button>`;
     $('#legend').innerHTML = Object.keys(STATUS).map((s) => `<li><span class="dot" style="background:${STATUS[s].color}"></span>${esc(STATUS[s].label)}</li>`).join('') +
-      '<li>Number on a Node: catalogues tested</li><li>Rings: Infrastructure (centre), e-Infrastructure, Thematic, National</li>';
+      '<li><span class="ring"></span>Has registered catalogues not tested yet</li><li>Number on a Node: catalogues tested</li><li>Rings: Infrastructure (centre), e-Infrastructure, Thematic, National</li>';
     document.querySelectorAll('[data-family]').forEach((b) => b.addEventListener('click', () => toggle(state.families, b.dataset.family, b)));
     document.querySelectorAll('[data-status]').forEach((b) => b.addEventListener('click', () => toggle(state.statuses, b.dataset.status, b)));
+    const u = $('[data-untested]');
+    u.addEventListener('click', () => { state.untested = !state.untested; u.classList.toggle('on', state.untested); apply(); });
     $('#q').addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); apply(); });
     document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
       state.view = b.dataset.view;
@@ -133,6 +143,7 @@
     NODES.forEach((n) => {
       const p = pos[n.id], r = n.family === 'infra' ? R_HUB : R, st = n.catalogues.status;
       const g = el('g', { class: 'node', id: `node-${n.id}`, tabindex: 0, role: 'button', 'aria-label': `${n.name}: ${STATUS[st].label}` }, svg);
+      if (n.catalogues.untested.length) el('circle', { cx: p.x, cy: p.y, r: r + 12, class: 'untested-ring' }, g);
       el('circle', { cx: p.x, cy: p.y, r: r + 5, class: 'halo', stroke: STATUS[st].color }, g);
       el('circle', { cx: p.x, cy: p.y, r, class: 'disc' }, g);
       const code = n.short || initials(n.name);
@@ -142,7 +153,7 @@
         el('circle', { cx: p.x + r * 0.78, cy: p.y - r * 0.78, r: 11, fill: STATUS[st].color }, g);
         el('text', { x: p.x + r * 0.78, y: p.y - r * 0.78, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 12, 'font-weight': 700, fill: '#040204' }, g).textContent = cats;
       }
-      el('text', { x: p.x, y: p.y + r + 22, class: 'lbl' }, g).textContent = n.label;
+      el('text', { x: p.x, y: p.y + r + (n.catalogues.untested.length ? 30 : 22), class: 'lbl' }, g).textContent = n.label;
       g.addEventListener('click', () => openNode(n.id));
       g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNode(n.id); } });
       g.addEventListener('mousemove', (e) => tip(e, n));
@@ -154,7 +165,8 @@
     const t = $('#tooltip'), c = n.catalogues;
     t.innerHTML = `<b>${esc(n.name)}</b>${esc(DATA.families[n.family])} Node<br>` +
       `<span class="status ${c.status}">${esc(c.status)}</span> ${esc(STATUS[c.status].label)}<br>` +
-      (c.catalogues.length ? `${c.counts.service_catalogues} service · ${c.counts.research_product_catalogues} research product catalogue(s)` : 'No catalogue in eosc-catalogues-test');
+      (c.catalogues.length ? `${c.counts.service_catalogues} service · ${c.counts.research_product_catalogues} research product catalogue(s)` : 'No catalogue in eosc-catalogues-test') +
+      (c.untested.length ? `<br>${c.untested.length} registered catalogue(s) not tested` : '');
     t.hidden = false;
     t.style.left = Math.min(e.clientX + 14, window.innerWidth - 300) + 'px';
     t.style.top = e.clientY + 14 + 'px';
@@ -167,6 +179,7 @@
       const c = n.catalogues;
       return `<tr id="row-${n.id}" tabindex="0" data-node="${n.id}"><td>${esc(n.name)}</td><td>${esc(DATA.families[n.family])}</td>` +
         `<td>${c.catalogues.length || '–'}</td><td>${c.counts.services || '–'}</td><td>${c.counts.data_providers || '–'}</td>` +
+        `<td>${c.untested.length ? `<span class="status untested">${c.untested.length}</span>` : '–'}</td>` +
         `<td><span class="status ${c.status}">${esc(c.status)}</span></td></tr>`;
     }).join('');
     document.querySelectorAll('#node-rows tr').forEach((tr) => {
@@ -215,6 +228,17 @@
     </section>`;
   }
 
+  function untestedCard(u) {
+    const t = TYPE[u.type] || { cls: '', label: u.type };
+    return `<section class="cat untested">
+      <div class="cat-head"><h3>${esc(u.name)}</h3><span class="type ${t.cls}">${esc(t.label)}</span><span class="status untested">not tested</span></div>
+      <div class="endpoint"><a href="${esc(u.endpoint)}" target="_blank" rel="noopener">${esc(u.endpoint)}</a></div>
+      <p class="notes">Why not tested: ${esc(u.reason)}</p>
+      ${u.listed ? `<p class="notes">Production sheet: “${esc(u.listed)}”</p>` : ''}
+      ${u.source ? `<p class="notes">Source: ${esc(u.source)}</p>` : ''}
+    </section>`;
+  }
+
   function openNode(id) {
     const n = NODES.find((x) => x.id === id);
     if (!n) return;
@@ -226,6 +250,9 @@
       [c.counts.data_providers, 'data providers'],
       [c.counts.hosting_repositories, 'hosting repositories'],
     ];
+    if (c.untested.length) counts.push([c.untested.length, 'registered, not tested']);
+    const untested = c.untested.length
+      ? `<h3 class="untested-head">Registered, not tested (${c.untested.length})</h3>${c.untested.map(untestedCard).join('')}` : '';
     $('#modal-body').innerHTML = `
       <div class="m-head">
         ${src ? `<img class="m-logo" src="${esc(src)}" alt="${esc(n.name)} logo">` : `<div class="m-initials">${esc(n.short || initials(n.name))}</div>`}
@@ -241,6 +268,7 @@
       ${c.catalogues.length ? `<div class="m-counts">${counts.map(([v, l]) => `<div><b>${fmt(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
         ${c.catalogues.map(catalogueCard).join('')}`
         : `<p class="empty">No Service or Research Product Catalogue of this Node is in eosc-catalogues-test yet.</p>`}
+      ${untested}
       <p class="m-foot">Source: <a href="${esc(s.report_url)}" target="_blank" rel="noopener">eosc-catalogues-test results</a>, run of ${esc(s.run.generated || 'unknown')}.
         Status rules: fail = endpoint not answering as expected; warn = answered, with a failed check, an observation or an EOSC-A remark; pass = no remarks.</p>`;
     $('#modal').hidden = false;

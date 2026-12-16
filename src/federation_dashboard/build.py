@@ -31,7 +31,8 @@ def build(catalogues_location: str | None, out: Path) -> Path:
     cat_src = src["catalogues"]
     results, meta = sources.fetch(catalogues_location or cat_src["results_url"],
                                   out / "data" / "sources", "catalogues-results")
-    cat = catalogues.summarise(results, nodes)
+    untested = config.load_untested(ROOT / "config" / "untested_catalogues.yaml", nodes)
+    cat = catalogues.summarise(results, nodes, untested)
     logos = {p.stem for p in (WEB / "logos").glob("*.png")}
     data = {
         "built": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),

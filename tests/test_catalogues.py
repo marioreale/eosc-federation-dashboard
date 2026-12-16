@@ -31,9 +31,9 @@ def test_node_rollup_and_counts():
     assert n["eosc-dto"]["status"] == "fail"          # worst of fail + warn
     assert n["eudat"]["counts"]["data_providers"] == 2
     assert n["eudat"]["counts"]["hosting_repositories"] == 1
-    assert n["surf"] == {"status": "none", "catalogues": [], "counts": {
+    assert n["surf"] == {"status": "none", "catalogues": [], "untested": [], "counts": {
         "service_catalogues": 0, "research_product_catalogues": 0, "services": 0,
-        "data_providers": 0, "hosting_repositories": 0}}
+        "data_providers": 0, "hosting_repositories": 0, "untested_catalogues": 0}}
     t = s["totals"]
     assert t["nodes_with_catalogues"] == 4 and t["catalogues"] == 6
     assert t["unique_data_providers"] == 2 and t["unique_hosting_repositories"] == 1
@@ -42,3 +42,15 @@ def test_node_rollup_and_counts():
 
 def test_unmatched_nodes_are_reported():
     assert catalogues.summarise(RESULTS, NODES)["unmatched_nodes"] == ["eosc-atlantis"]
+
+
+UNTESTED = [{"node": "eosc-fi", "name": "Metax", "type": "research-product-catalogue",
+             "endpoint": "https://metax.example/", "reason": "web page", "listed": "Improvement requested"}]
+
+
+def test_untested_catalogues_listed_without_changing_status():
+    s = catalogues.summarise(RESULTS, NODES, UNTESTED)
+    fi = s["nodes"]["eosc-fi"]
+    assert fi["status"] == "none" and fi["counts"]["untested_catalogues"] == 1
+    assert fi["untested"][0]["name"] == "Metax" and fi["untested"][0]["source"] == ""
+    assert s["totals"]["untested_catalogues"] == 1 and s["totals"]["nodes_with_untested"] == 1
