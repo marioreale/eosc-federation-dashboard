@@ -8,7 +8,7 @@ import yaml
 FAMILIES = ("infra", "einfra", "thematic", "national")
 FAMILY_LABEL = {"infra": "Infrastructure", "einfra": "e-Infrastructure",
                 "thematic": "Thematic", "national": "National"}
-REQUIRED = ("id", "name", "label", "short", "family", "eosc_page", "landing_page")
+REQUIRED = ("id", "name", "label", "map_name", "family", "eosc_page", "landing_page")
 
 
 def load_nodes(path: str | Path) -> list[dict]:

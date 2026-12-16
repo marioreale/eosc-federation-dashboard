@@ -13,13 +13,20 @@
   };
   // Rings, as in the EOSC Node Explorer: Infrastructure at the centre, then
   // e-Infrastructure, Thematic and National.
-  const RINGS = { infra: 0, einfra: 175, thematic: 305, national: 440 };
-  const SIZE = 1000, C = SIZE / 2, R = 30, R_HUB = 42, LOGO_W = 132, LOGO_H = 20;
+  const RINGS = { infra: 0, einfra: 185, thematic: 330, national: 480 };
+  const SIZE = 1100, C = SIZE / 2, R = 30, R_HUB = 42, LOGO_W = 132, LOGO_H = 20;
 
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (n) => (n === null || n === undefined ? '–' : Number(n).toLocaleString('en-GB'));
   const initials = (name) => name.split(/[\s-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  // Split a name into lines of about `max` characters, on spaces.
+  const wrap = (s, max) => s.split(' ').reduce((out, word) => {
+    const last = out[out.length - 1];
+    if (last && `${last} ${word}`.length <= max) out[out.length - 1] = `${last} ${word}`;
+    else out.push(word);
+    return out;
+  }, []);
   const logoSrc = (n) => (n.logo ? (window.EMBEDDED_LOGOS || {})[n.logo] || n.logo : null);
   const SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -143,14 +150,23 @@
     NODES.forEach((n) => {
       const p = pos[n.id], r = n.family === 'infra' ? R_HUB : R, st = n.catalogues.status;
       const g = el('g', { class: 'node', id: `node-${n.id}`, tabindex: 0, role: 'button', 'aria-label': `${n.name}: ${STATUS[st].label}` }, svg);
-      // A rounded rectangle per Node: wider than tall so codes like EUDAT fit.
-      const w = Math.round(r * 1.35), h = Math.round(r * 0.8);
-      const box = (pad, cls, extra = {}) => el('rect', { x: p.x - w - pad, y: p.y - h - pad, width: 2 * (w + pad), height: 2 * (h + pad), rx: 12 + pad, class: cls, ...extra }, g);
+      // A rounded rectangle per Node holding its name as written in its logo;
+      // the box is sized to the name, which wraps onto two lines when long.
+      const lines = wrap(n.map_name || n.name, 13);
+      const fs = n.family === 'infra' ? 15 : 13;
+      const txt = el('text', { x: p.x, y: p.y, class: 'initials', style: `font-size:${fs}px` }, g);
+      lines.forEach((s, k) => {
+        el('tspan', { x: p.x, y: p.y + (k - (lines.length - 1) / 2) * (fs + 2) }, txt).textContent = s;
+      });
+      // Width from the rendered text, or from a bold-font estimate when the web
+      // font is not loaded yet (getBBox would then measure the fallback font).
+      const est = Math.max(...lines.map((s) => s.length)) * fs * 0.68;
+      const w = Math.max(n.family === 'infra' ? 70 : 40, Math.ceil(Math.max(txt.getBBox().width, est) / 2) + 12);
+      const h = Math.max(Math.round(r * 0.8), Math.ceil(lines.length * (fs + 2) / 2) + 8);
+      const box = (pad, cls, extra = {}) => g.insertBefore(el('rect', { x: p.x - w - pad, y: p.y - h - pad, width: 2 * (w + pad), height: 2 * (h + pad), rx: 12 + pad, class: cls, ...extra }, g), txt);
       if (n.catalogues.untested.length) box(12, 'untested-ring');
       box(5, 'halo', { stroke: STATUS[st].color });
       box(0, 'disc');
-      const code = n.short || initials(n.name);
-      el('text', { x: p.x, y: p.y, class: 'initials', style: `font-size:${code.length > 4 ? 12 : code.length > 3 ? 14 : 17}px` }, g).textContent = code;
       const cats = n.catalogues.catalogues.length;
       if (cats) {
         el('circle', { cx: p.x + w, cy: p.y - h, r: 11, fill: STATUS[st].color }, g);
@@ -267,7 +283,7 @@
       ? `<h3 class="untested-head">Registered, not tested (${c.untested.length})</h3>${c.untested.map(untestedCard).join('')}` : '';
     $('#modal-body').innerHTML = `
       <div class="m-head">
-        ${src ? `<img class="m-logo" src="${esc(src)}" alt="${esc(n.name)} logo">` : `<div class="m-initials">${esc(n.short || initials(n.name))}</div>`}
+        ${src ? `<img class="m-logo" src="${esc(src)}" alt="${esc(n.name)} logo">` : `<div class="m-initials">${esc(n.map_name || initials(n.name))}</div>`}
         <div>
           <h2 id="m-title">${esc(n.name)}</h2>
           <div class="m-meta">${esc(DATA.families[n.family])} Node · catalogues: <span class="status ${c.status}">${esc(c.status)}</span> ${esc(STATUS[c.status].label)}</div>

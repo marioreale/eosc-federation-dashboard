@@ -20,7 +20,7 @@ def _write(tmp_path, body):
     return p
 
 
-NODE = "{id: %s, name: N, label: N, short: N, family: %s, eosc_page: '', landing_page: ''}"
+NODE = "{id: %s, name: N, label: N, map_name: N, family: %s, eosc_page: '', landing_page: ''}"
 
 
 def test_unknown_family_rejected(tmp_path):
