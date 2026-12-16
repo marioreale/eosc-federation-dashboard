@@ -143,19 +143,22 @@
     NODES.forEach((n) => {
       const p = pos[n.id], r = n.family === 'infra' ? R_HUB : R, st = n.catalogues.status;
       const g = el('g', { class: 'node', id: `node-${n.id}`, tabindex: 0, role: 'button', 'aria-label': `${n.name}: ${STATUS[st].label}` }, svg);
-      if (n.catalogues.untested.length) el('circle', { cx: p.x, cy: p.y, r: r + 12, class: 'untested-ring' }, g);
-      el('circle', { cx: p.x, cy: p.y, r: r + 5, class: 'halo', stroke: STATUS[st].color }, g);
-      el('circle', { cx: p.x, cy: p.y, r, class: 'disc' }, g);
+      // A rounded rectangle per Node: wider than tall so codes like EUDAT fit.
+      const w = Math.round(r * 1.35), h = Math.round(r * 0.8);
+      const box = (pad, cls, extra = {}) => el('rect', { x: p.x - w - pad, y: p.y - h - pad, width: 2 * (w + pad), height: 2 * (h + pad), rx: 12 + pad, class: cls, ...extra }, g);
+      if (n.catalogues.untested.length) box(12, 'untested-ring');
+      box(5, 'halo', { stroke: STATUS[st].color });
+      box(0, 'disc');
       const code = n.short || initials(n.name);
       el('text', { x: p.x, y: p.y, class: 'initials', style: `font-size:${code.length > 4 ? 12 : code.length > 3 ? 14 : 17}px` }, g).textContent = code;
       const cats = n.catalogues.catalogues.length;
       if (cats) {
-        el('circle', { cx: p.x + r * 0.78, cy: p.y - r * 0.78, r: 11, fill: STATUS[st].color }, g);
-        el('text', { x: p.x + r * 0.78, y: p.y - r * 0.78, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 12, 'font-weight': 700, fill: '#040204' }, g).textContent = cats;
+        el('circle', { cx: p.x + w, cy: p.y - h, r: 11, fill: STATUS[st].color }, g);
+        el('text', { x: p.x + w, y: p.y - h, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 12, 'font-weight': 700, fill: '#040204' }, g).textContent = cats;
       }
       // Under the Node: its "EOSC Node | <name>" logo on a white plate (the
       // logos are dark on transparent), or its label when there is no logo.
-      const top = p.y + r + (n.catalogues.untested.length ? 16 : 9), src = logoSrc(n);
+      const top = p.y + h + (n.catalogues.untested.length ? 16 : 9), src = logoSrc(n);
       if (src) {
         el('rect', { x: p.x - LOGO_W / 2 - 4, y: top, width: LOGO_W + 8, height: LOGO_H + 6, class: 'logo-plate' }, g);
         el('image', { href: src, x: p.x - LOGO_W / 2, y: top + 3, width: LOGO_W, height: LOGO_H, preserveAspectRatio: 'xMidYMid meet' }, g);
