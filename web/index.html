@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EOSC Federation Dashboard</title>
+  <link rel="stylesheet" href="style.css?v=dev">
+</head>
+<body>
+  <header class="top">
+    <img class="fed-logo" src="eosc-federation-logo.png" alt="EOSC Federation">
+    <div>
+      <h1>EOSC Federation Dashboard</h1>
+      <p class="sub">Every EOSC Node in one view. Select a Node to see the status of its catalogues.</p>
+    </div>
+    <p class="provenance" id="provenance"></p>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Federation totals"></section>
+
+  <div class="layout">
+    <aside class="panel" aria-label="Filters">
+      <label class="search">
+        <span>Search</span>
+        <input id="q" type="search" placeholder="Node name" autocomplete="off">
+      </label>
+      <h2>Node types</h2>
+      <div class="chips" id="family-chips"></div>
+      <h2>Catalogue status</h2>
+      <div class="chips" id="status-chips"></div>
+      <h2>Legend</h2>
+      <ul class="legend" id="legend"></ul>
+      <p class="count" id="count"></p>
+      <div class="view-toggle" role="group" aria-label="View">
+        <button type="button" data-view="map" class="on">Map</button>
+        <button type="button" data-view="list">List</button>
+      </div>
+    </aside>
+
+    <main>
+      <div id="map-view">
+        <svg id="map" role="img" aria-label="Map of the EOSC Nodes"></svg>
+        <p class="hint">Hover a Node for a preview, click it to open its catalogue status.</p>
+      </div>
+      <div id="list-view" hidden>
+        <table class="node-table">
+          <thead><tr><th>Node</th><th>Type</th><th>Catalogues</th><th>Services</th><th>Data providers</th><th>Status</th></tr></thead>
+          <tbody id="node-rows"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <article class="modal-box" role="dialog" aria-modal="true" aria-labelledby="m-title" tabindex="-1">
+      <button class="close" type="button" data-close aria-label="Close">×</button>
+      <div id="modal-body"></div>
+    </article>
+  </div>
+
+  <footer class="foot" id="foot"></footer>
+  <script src="app.js?v=dev"></script>
+</body>
+</html>

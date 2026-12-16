@@ -1,0 +1,83 @@
+# EOSC Federation Dashboard
+
+All 28 EOSC Nodes on one page, laid out like the
+[EOSC Node Explorer](https://trust-itservices.com/eoscnodesexplorer.html):
+the EU Node at the centre, then rings for the e-Infrastructure, Thematic and
+National Nodes. Each Node is coloured by the status of its catalogues. Clicking a
+Node opens a pop-up with:
+
+- its catalogues and what each one returned;
+- the number of services listed;
+- its data providers and hosting repositories.
+
+Version 0.1 uses one source, the results of
+[eosc-catalogues-test](https://github.com/marioreale/eosc-catalogues-test). The
+structure allows further suites (landing-page compliance, AAI proxy) to be added
+as more sources and more sections of the pop-up.
+
+## Data sources
+
+| Source | Where | Used for |
+|---|---|---|
+| `config/nodes.yaml` | this repository | the 28 Nodes: id, name, family (ring), eosc.eu page, Landing Page (row 20 of each Node tab of the Production tracking spreadsheet) |
+| eosc-catalogues-test `results/results.json` | `config/sources.yaml` | catalogues per Node, endpoint answers, checks, services, data providers, hosting repositories |
+
+Each build stores a copy of every source under `dist/data/sources/`, with its
+SHA-256, so any figure on the page can be traced back to the suite run it came from.
+The page also shows the run date, the commit and a link to the CI run.
+
+Node ids match the catalogue suite's node ids. If a catalogue's node is missing
+from `config/nodes.yaml`, the build lists it under `unmatched_nodes` in
+`dashboard.json` and does not drop it silently.
+
+## Status rules
+
+A catalogue is classified as follows, worst first:
+
+| Status | Meaning |
+|---|---|
+| fail | the endpoint did not answer as expected (timeout, HTTP error, wrong content) |
+| warn | it answered, but a configuration check failed, the probe made an observation (e.g. the OAI-PMH baseURL differs from the endpoint queried), or EOSC-A requested an improvement |
+| pass | it answered, all checks passed, nothing observed |
+| none | (Node only) no catalogue of the Node is in the suite |
+
+A Node takes the worst status among its catalogues. The pop-up shows the reasons
+for each catalogue's status, so the evidence stays visible next to the judgement.
+
+## Usage
+
+```bash
+pip install -e ".[dev]"
+python -m federation_dashboard build                         # latest public results
+python -m federation_dashboard build --catalogues path/to/results.json --out dist
+pytest -q
+```
+
+Outputs in `dist/`:
+
+- `index.html`, `app.js`, `style.css`, `logos/`: the site, which reads `data/dashboard.json`. Serve it with e.g. `python -m http.server -d dist`.
+- `data/dashboard.json`: everything the page shows.
+- `dashboard-standalone.html`: one self-contained file, with data, styles, script and logos inlined. It opens straight from disk.
+
+The pop-up of a Node can be linked directly with `#node=<id>`, e.g.
+`index.html#node=eudat`.
+
+## CI
+
+`.github/workflows/dashboard.yml` does two things:
+
+- It runs the tests on every push and pull request.
+- It builds the dashboard on push to `main`, daily at 06:30 UTC, and on manual dispatch, then uploads `dist/` as the artifact `eosc-federation-dashboard`.
+
+The repository is private. On the free plan, GitHub Pages is not available for
+private repositories, so the dashboard is delivered as an artifact. Open
+`dashboard-standalone.html` from it.
+
+## Layout
+
+```
+config/nodes.yaml, sources.yaml   Nodes and sources
+src/federation_dashboard/         config, sources (fetch + SHA-256), catalogues (status rules), build
+web/                              index.html, app.js, style.css, logos
+tests/                            unit tests with a small fixture results.json
+```

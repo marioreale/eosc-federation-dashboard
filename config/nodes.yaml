@@ -1,0 +1,103 @@
+# The 28 EOSC Nodes shown on the dashboard.
+#
+# Fields
+#   id           stable id; for Nodes covered by eosc-catalogues-test it is the
+#                node id used there (catalogues.yaml), so results join on it
+#   name         display name
+#   label        label under the Node on the map
+#   short        code shown inside the Node disc (logos are wide banners)
+#   family       national | thematic | einfra | infra  (ring on the map, as in
+#                the EOSC Node Explorer: infra at the centre, then e-Infrastructure,
+#                Thematic and National rings)
+#   eosc_page    Node page on eosc.eu (building-the-eosc-federation)
+#   landing_page Node Landing Page URL, row 20 of the Node tab of the Production
+#                tracking spreadsheet (read 2026-12-16); empty if none is given
+nodes:
+  # --- Infrastructure (centre) ---------------------------------------------
+  - {id: eu-node, name: EOSC EU Node, label: EU Node, short: EU, family: infra,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-eu-node,
+     landing_page: https://open-science-cloud.ec.europa.eu/}
+  # --- e-Infrastructure (inner ring) ----------------------------------------
+  - {id: egi, name: EGI, label: EGI, short: EGI, family: einfra,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-egi,
+     landing_page: https://www.egi.eu/egi-node}
+  - {id: eudat, name: EUDAT, label: EUDAT, short: EUDAT, family: einfra,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-eudat,
+     landing_page: https://portal.eudat.eu}
+  - {id: geant, name: GÉANT, label: GÉANT, short: GÉANT, family: einfra,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-geant,
+     landing_page: https://geant.org/projects/geant-eosc-node/}
+  - {id: scholarly-commons, name: Scholarly Commons, label: Scholarly Commons, short: OSC, family: einfra,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-scholarly-commons,
+     landing_page: https://eosc.scholarlycommons.eu/home}
+  # --- Thematic (middle ring) ------------------------------------------------
+  - {id: bbmri-eric, name: BBMRI-ERIC, label: BBMRI-ERIC, short: BBMRI, family: thematic,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-bbmri-eric,
+     landing_page: https://dev3.bbmri-eric.eu/eosc-node-bbmri-eric/}
+  - {id: cern, name: CERN, label: CERN, short: CERN, family: thematic,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-cern,
+     landing_page: https://eosc.cern/}
+  - {id: data-terra, name: Data Terra, label: Data Terra, short: DT, family: thematic,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-data-terra,
+     landing_page: https://www.earth-data.eu}
+  - {id: eosc-dto, name: Digital Twin of the Ocean, label: Digital Twin, short: DTO, family: thematic,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-digital-twin-of-the-ocean,
+     landing_page: https://eosc-dto.d4science.org/}
+  - {id: ebrains-ri, name: EBRAINS RI, label: EBRAINS RI, short: EBR, family: thematic,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-ebrains-ri,
+     landing_page: ""}
+  - {id: envri, name: ENVRI, label: ENVRI, short: ENVRI, family: thematic,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-envri,
+     landing_page: https://envri-hub.envri.eu/pages/envri-node-entry-point/}
+  - {id: life-sciences-connect, name: Life Sciences Connect, label: Life Sci Connect, short: LSC, family: thematic,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-life-sciences-connect,
+     landing_page: https://eosc-lifesciences-connect.eu/home}
+  - {id: metrofood-ri, name: METROFOOD-RI, label: METROFOOD-RI, short: MFOOD, family: thematic,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-metrofood-ri,
+     landing_page: https://services.metrofood-services.eu/eosc}
+  - {id: panosc, name: PaNOSC, label: PaNOSC, short: PaN, family: thematic,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-panosc,
+     landing_page: https://eosc.panosc.eu}
+  # --- National (outer ring) -------------------------------------------------
+  - {id: eosc-hr, name: Croatia, label: Croatia, short: HR, family: national,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-croatia,
+     landing_page: https://eosc.hr}
+  - {id: eosc-cz, name: Czechia, label: Czechia, short: CZ, family: national,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-czechia,
+     landing_page: https://www.eosc.cz/en/about-eosc-cz/eosc-node-czechia}
+  - {id: eosc-fi, name: Finland, label: Finland, short: FI, family: national,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-finland,
+     landing_page: https://eosc.fi}
+  - {id: eosc-de, name: Germany, label: Germany, short: DE, family: national,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-germany,
+     landing_page: https://eosc-node.de/}
+  - {id: eosc-it, name: Italy, label: Italy, short: IT, family: national,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-italy,
+     landing_page: https://eosc.it}
+  - {id: eosc-lv, name: Latvia, label: Latvia, short: LV, family: national,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-latvia,
+     landing_page: https://eosc.lv/en/}
+  - {id: eosc-mk, name: North Macedonia, label: North Macedonia, short: MK, family: national,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-north-macedonia,
+     landing_page: ""}
+  - {id: eosc-pl, name: Poland, label: Poland, short: PL, family: national,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-poland,
+     landing_page: https://eosc.pl}
+  - {id: eosc-sk, name: Slovakia, label: Slovakia, short: SK, family: national,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-slovakia,
+     landing_page: https://eosc.sk/}
+  - {id: eosc-si, name: Slovenia, label: Slovenia, short: SI, family: national,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-slovenia,
+     landing_page: ""}
+  - {id: surf, name: SURF, label: SURF, short: NL, family: national,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-surf,
+     landing_page: ""}
+  - {id: eosc-se, name: Sweden, label: Sweden, short: SE, family: national,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-sweden,
+     landing_page: ""}
+  - {id: eosc-ch, name: Switzerland, label: Switzerland, short: CH, family: national,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-switzerland,
+     landing_page: ""}
+  - {id: eosc-tr, name: Türkiye, label: Türkiye, short: TR, family: national,
+     eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-turkiye,
+     landing_page: ""}

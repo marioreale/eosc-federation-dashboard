@@ -1,0 +1,33 @@
+{
+ "generated": "2026-12-15T12:36:52Z", "commit": "059f9c4abc", "run_url": "https://example.org/run/1",
+ "version": "test", "tests": {"total": 3, "passed": 3, "failed": 0, "skipped": 0},
+ "repository_summary": {"total": {"count": 2}}, "hosting_summary": {"total": {"count": 1}},
+ "catalogues": [
+  {"id": "egi-svc", "node": "egi", "name": "EGI Service Catalogue", "type": "service-catalogue",
+   "protocol": "een-services-api", "endpoint": "https://egi.example/services", "listed": {"comment": ""},
+   "checks": [{"key": "a", "label": "A", "passed": true}],
+   "probe": {"outcome": "pass", "http_status": 200, "seconds": 0.4, "summary": "Answered with JSON", "observations": []},
+   "inventory": {"listed": 2, "total_declared": 2, "complete": true,
+                 "services": [{"name": "S1", "webpage": "https://s1"}, {"name": "S2", "webpage": ""}]}},
+  {"id": "eudat-rpc", "node": "eudat", "name": "B2FIND", "type": "research-product-catalogue",
+   "protocol": "oai-pmh", "endpoint": "https://b2find.example/oai", "listed": {},
+   "checks": [{"key": "a", "label": "A", "passed": true}],
+   "probe": {"outcome": "pass", "http_status": 200, "seconds": 1.4, "summary": "Answered Identify",
+             "observations": ["Identify declares baseURL http://x/oai, not the endpoint queried"],
+             "facts": {"repositoryName": "B2FIND", "earliestDatestamp": "2025-06-19"}},
+   "repositories": {"count": 2, "records_read": 10, "repositories": [{"name": "R1", "url": "https://r1", "records": 7}],
+                    "hosting": {"count": 1, "notes": []}, "notes": []}},
+  {"id": "bbmri-rpc", "node": "bbmri-eric", "name": "BBMRI Directory", "type": "research-product-catalogue",
+   "protocol": "oai-pmh", "endpoint": "https://bbmri.example/oai", "listed": {"evaluation_eosc_a": "Improvement requested"},
+   "checks": [], "probe": {"outcome": "pass", "observations": []}},
+  {"id": "dto-rpc", "node": "eosc-dto", "name": "DTO Zenodo", "type": "research-product-catalogue",
+   "protocol": "oai-pmh", "endpoint": "https://zenodo.example/oai2d", "listed": {},
+   "checks": [], "probe": {"outcome": "timeout", "summary": "No answer within 20 s", "observations": []}},
+  {"id": "dto-svc", "node": "eosc-dto", "name": "DTO Services", "type": "service-catalogue",
+   "protocol": "een-services-api", "endpoint": "https://dto.example/services", "listed": {},
+   "checks": [{"key": "a", "label": "Licence declared", "passed": false}], "probe": {"outcome": "pass", "observations": []},
+   "inventory": {"listed": 1, "total_declared": 3, "services": [{"name": "X"}]}},
+  {"id": "ghost", "node": "eosc-atlantis", "name": "Unknown", "type": "service-catalogue",
+   "protocol": "een-services-api", "endpoint": "https://a.example", "probe": {"outcome": "pass", "observations": []}}
+ ]
+}

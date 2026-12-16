@@ -1,0 +1,272 @@
+// Renders data/dashboard.json (written by `python -m federation_dashboard build`).
+// The standalone page sets window.DASHBOARD_DATA and window.EMBEDDED_LOGOS instead.
+(function () {
+  const STATUS = {
+    pass: { label: 'All checks passed', color: '#1fb3bf' },
+    warn: { label: 'Answers, with remarks', color: '#fbbf24' },
+    fail: { label: 'Endpoint failing', color: '#f87171' },
+    none: { label: 'No catalogue tested', color: '#6b5f66' },
+  };
+  const TYPE = {
+    'service-catalogue': { cls: 'svc', label: 'Service Catalogue' },
+    'research-product-catalogue': { cls: 'rpc', label: 'Research Product Catalogue' },
+  };
+  // Rings, as in the EOSC Node Explorer: Infrastructure at the centre, then
+  // e-Infrastructure, Thematic and National.
+  const RINGS = { infra: 0, einfra: 175, thematic: 305, national: 440 };
+  const SIZE = 1000, C = SIZE / 2, R = 30, R_HUB = 42;
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (n) => (n === null || n === undefined ? '–' : Number(n).toLocaleString('en-GB'));
+  const initials = (name) => name.split(/[\s-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const logoSrc = (n) => (n.logo ? (window.EMBEDDED_LOGOS || {})[n.logo] || n.logo : null);
+  const SVGNS = 'http://www.w3.org/2000/svg';
+
+  const state = { q: '', families: new Set(), statuses: new Set(), view: 'map' };
+  let DATA, NODES;
+
+  function load() {
+    if (window.DASHBOARD_DATA) return Promise.resolve(window.DASHBOARD_DATA);
+    return fetch('data/dashboard.json', { cache: 'no-store' }).then((r) => r.json());
+  }
+
+  function visible(n) {
+    if (state.q && !n.name.toLowerCase().includes(state.q) && !n.label.toLowerCase().includes(state.q)) return false;
+    if (state.families.size && !state.families.has(n.family)) return false;
+    if (state.statuses.size && !state.statuses.has(n.catalogues.status)) return false;
+    return true;
+  }
+
+  // ---------- header, totals, filters ---------------------------------------
+  function renderHeader() {
+    const s = DATA.suites.catalogues, t = s.totals, run = s.run;
+    const when = run.generated ? new Date(run.generated).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC' : 'unknown';
+    $('#provenance').innerHTML = `Catalogue results: run of ${esc(when)}` +
+      (run.run_url ? ` · <a href="${esc(run.run_url)}" target="_blank" rel="noopener">CI run</a>` : '') +
+      ` · <a href="${esc(s.report_url)}" target="_blank" rel="noopener">full catalogue report</a>`;
+    const k = [
+      [NODES.length, 'EOSC Nodes'],
+      [t.nodes_with_catalogues, 'Nodes with catalogues tested'],
+      [t.catalogues, `catalogues (${t.service_catalogues} service, ${t.research_product_catalogues} research product)`],
+      [t.services, 'services listed'],
+      [t.unique_data_providers, 'unique data providers'],
+      [t.unique_hosting_repositories, 'hosting repositories'],
+    ];
+    $('#kpis').innerHTML = k.map(([v, l]) => `<div class="kpi"><b>${fmt(v)}</b><span>${esc(l)}</span></div>`).join('');
+    $('#foot').innerHTML = `Built ${esc(DATA.built)} · dashboard v${esc(DATA.version)} · data from ` +
+      `<a href="${esc(s.repository)}" target="_blank" rel="noopener">${esc(s.suite)}</a>` +
+      (run.commit ? ` (commit <code>${esc(run.commit.slice(0, 7))}</code>, ${fmt(run.tests.passed)}/${fmt(run.tests.total)} suite tests passed)` : '') +
+      ` · source SHA-256 <code>${esc(s.source.sha256.slice(0, 12))}…</code>`;
+  }
+
+  function renderFilters() {
+    const fam = DATA.families;
+    $('#family-chips').innerHTML = Object.keys(fam).map((f) =>
+      `<button type="button" class="chip" data-family="${f}">${esc(fam[f])} (${NODES.filter((n) => n.family === f).length})</button>`).join('');
+    $('#status-chips').innerHTML = Object.keys(STATUS).map((s) =>
+      `<button type="button" class="chip" data-status="${s}"><span class="dot" style="background:${STATUS[s].color}"></span>${esc(STATUS[s].label)} (${NODES.filter((n) => n.catalogues.status === s).length})</button>`).join('');
+    $('#legend').innerHTML = Object.keys(STATUS).map((s) => `<li><span class="dot" style="background:${STATUS[s].color}"></span>${esc(STATUS[s].label)}</li>`).join('') +
+      '<li>Number on a Node: catalogues tested</li><li>Rings: Infrastructure (centre), e-Infrastructure, Thematic, National</li>';
+    document.querySelectorAll('[data-family]').forEach((b) => b.addEventListener('click', () => toggle(state.families, b.dataset.family, b)));
+    document.querySelectorAll('[data-status]').forEach((b) => b.addEventListener('click', () => toggle(state.statuses, b.dataset.status, b)));
+    $('#q').addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); apply(); });
+    document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+      state.view = b.dataset.view;
+      document.querySelectorAll('[data-view]').forEach((x) => x.classList.toggle('on', x === b));
+      $('#map-view').hidden = state.view !== 'map';
+      $('#list-view').hidden = state.view !== 'list';
+    }));
+  }
+
+  function toggle(set, v, btn) {
+    set.has(v) ? set.delete(v) : set.add(v);
+    btn.classList.toggle('on', set.has(v));
+    apply();
+  }
+
+  function apply() {
+    let shown = 0;
+    NODES.forEach((n) => {
+      const v = visible(n);
+      shown += v;
+      const g = document.getElementById(`node-${n.id}`);
+      if (g) g.classList.toggle('dim', !v);
+      const tr = document.getElementById(`row-${n.id}`);
+      if (tr) tr.hidden = !v;
+    });
+    $('#count').innerHTML = `<b>${shown}</b> of ${NODES.length} nodes`;
+  }
+
+  // ---------- map ------------------------------------------------------------
+  function positions() {
+    const pos = {};
+    Object.keys(RINGS).forEach((fam, fi) => {
+      const ring = NODES.filter((n) => n.family === fam);
+      const offset = Math.PI / ring.length; // half a step, so no Node sits under the ring label at the top
+      ring.forEach((n, i) => {
+        const a = -Math.PI / 2 + offset + (i / ring.length) * Math.PI * 2;
+        pos[n.id] = RINGS[fam] === 0 ? { x: C, y: C } : { x: C + RINGS[fam] * Math.cos(a), y: C + RINGS[fam] * Math.sin(a) };
+      });
+    });
+    return pos;
+  }
+
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(SVGNS, tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, v));
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function renderMap() {
+    const svg = $('#map');
+    svg.setAttribute('viewBox', `0 0 ${SIZE} ${SIZE + 20}`);
+    const defs = el('defs', {}, svg);
+    Object.entries(RINGS).forEach(([fam, r]) => {
+      if (!r) return;
+      el('circle', { cx: C, cy: C, r, class: 'ring-guide' }, svg);
+      const t = el('text', { x: C, y: C - r - 46, class: 'ring-label', 'text-anchor': 'middle' }, svg);
+      t.textContent = DATA.families[fam];
+    });
+    const pos = positions();
+    NODES.forEach((n) => {
+      const p = pos[n.id], r = n.family === 'infra' ? R_HUB : R, st = n.catalogues.status;
+      const g = el('g', { class: 'node', id: `node-${n.id}`, tabindex: 0, role: 'button', 'aria-label': `${n.name}: ${STATUS[st].label}` }, svg);
+      el('circle', { cx: p.x, cy: p.y, r: r + 5, class: 'halo', stroke: STATUS[st].color }, g);
+      el('circle', { cx: p.x, cy: p.y, r, class: 'disc' }, g);
+      const code = n.short || initials(n.name);
+      el('text', { x: p.x, y: p.y, class: 'initials', style: `font-size:${code.length > 4 ? 12 : code.length > 3 ? 14 : 17}px` }, g).textContent = code;
+      const cats = n.catalogues.catalogues.length;
+      if (cats) {
+        el('circle', { cx: p.x + r * 0.78, cy: p.y - r * 0.78, r: 11, fill: STATUS[st].color }, g);
+        el('text', { x: p.x + r * 0.78, y: p.y - r * 0.78, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 12, 'font-weight': 700, fill: '#040204' }, g).textContent = cats;
+      }
+      el('text', { x: p.x, y: p.y + r + 22, class: 'lbl' }, g).textContent = n.label;
+      g.addEventListener('click', () => openNode(n.id));
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNode(n.id); } });
+      g.addEventListener('mousemove', (e) => tip(e, n));
+      g.addEventListener('mouseleave', () => { $('#tooltip').hidden = true; });
+    });
+  }
+
+  function tip(e, n) {
+    const t = $('#tooltip'), c = n.catalogues;
+    t.innerHTML = `<b>${esc(n.name)}</b>${esc(DATA.families[n.family])} Node<br>` +
+      `<span class="status ${c.status}">${esc(c.status)}</span> ${esc(STATUS[c.status].label)}<br>` +
+      (c.catalogues.length ? `${c.counts.service_catalogues} service · ${c.counts.research_product_catalogues} research product catalogue(s)` : 'No catalogue in eosc-catalogues-test');
+    t.hidden = false;
+    t.style.left = Math.min(e.clientX + 14, window.innerWidth - 300) + 'px';
+    t.style.top = e.clientY + 14 + 'px';
+  }
+
+  // ---------- list -----------------------------------------------------------
+  function renderList() {
+    const rows = [...NODES].sort((a, b) => a.name.localeCompare(b.name));
+    $('#node-rows').innerHTML = rows.map((n) => {
+      const c = n.catalogues;
+      return `<tr id="row-${n.id}" tabindex="0" data-node="${n.id}"><td>${esc(n.name)}</td><td>${esc(DATA.families[n.family])}</td>` +
+        `<td>${c.catalogues.length || '–'}</td><td>${c.counts.services || '–'}</td><td>${c.counts.data_providers || '–'}</td>` +
+        `<td><span class="status ${c.status}">${esc(c.status)}</span></td></tr>`;
+    }).join('');
+    document.querySelectorAll('#node-rows tr').forEach((tr) => {
+      tr.addEventListener('click', () => openNode(tr.dataset.node));
+      tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') openNode(tr.dataset.node); });
+    });
+  }
+
+  // ---------- pop-up -----------------------------------------------------------
+  function catalogueCard(c) {
+    const t = TYPE[c.type] || { cls: '', label: c.type };
+    const facts = [
+      ['HTTP status', c.http_status ?? '–'],
+      ['Response time', c.seconds != null ? `${c.seconds} s` : '–'],
+      ['Configuration checks', `${c.checks_passed}/${c.checks_total} passed`],
+      ['Endpoint answer', c.probe_summary || '–'],
+    ];
+    let list = '';
+    if (c.services) {
+      facts.push(['Services listed', `${fmt(c.services.listed)}${c.services.declared != null ? ` of ${fmt(c.services.declared)} declared` : ''}`]);
+      if (c.services.items.length) {
+        list = `<details><summary>List all ${c.services.items.length} services</summary><ul>` +
+          c.services.items.map((s) => `<li>${s.webpage ? `<a href="${esc(s.webpage)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)}` +
+            (s.domains && s.domains.length ? ` <span class="notes">– ${esc(s.domains.join(', '))}</span>` : '') + '</li>').join('') + '</ul></details>';
+      }
+    }
+    if (c.research) {
+      const r = c.research;
+      facts.push(['Repository name', r.repository_name || '–'], ['Earliest datestamp', r.earliest_datestamp || '–'],
+        ['Data providers', fmt(r.data_providers)], ['Hosting repositories', fmt(r.hosting_repositories)]);
+      if (r.records_read) facts.push(['Records read', fmt(r.records_read)]);
+      if (r.providers && r.providers.length) {
+        list = `<details><summary>List all ${r.providers.length} data providers</summary><ul>` +
+          r.providers.map((p) => `<li>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>` : esc(p.name)}` +
+            (p.records != null ? ` <span class="notes">– ${fmt(p.records)} records</span>` : '') + '</li>').join('') + '</ul></details>';
+      }
+    }
+    const notes = [...(c.eosc_a_notes || []), ...((c.research && c.research.notes) || [])];
+    return `<section class="cat">
+      <div class="cat-head"><h3>${esc(c.name)}</h3><span class="type ${t.cls}">${esc(t.label)}</span><span class="status ${c.status}">${esc(c.status)}</span></div>
+      <div class="endpoint">${esc(c.protocol)} · <a href="${esc(c.endpoint)}" target="_blank" rel="noopener">${esc(c.endpoint)}</a></div>
+      <dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      ${c.reasons.length ? `<ul class="reasons ${c.status === 'fail' ? 'fail' : ''}">${c.reasons.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${notes.length ? `<p class="notes">Notes: ${notes.map(esc).join(' · ')}</p>` : ''}
+      ${list}
+    </section>`;
+  }
+
+  function openNode(id) {
+    const n = NODES.find((x) => x.id === id);
+    if (!n) return;
+    const c = n.catalogues, src = logoSrc(n), s = DATA.suites.catalogues;
+    const counts = [
+      [c.counts.service_catalogues, 'Service Catalogues'],
+      [c.counts.research_product_catalogues, 'Research Product Catalogues'],
+      [c.counts.services, 'services listed'],
+      [c.counts.data_providers, 'data providers'],
+      [c.counts.hosting_repositories, 'hosting repositories'],
+    ];
+    $('#modal-body').innerHTML = `
+      <div class="m-head">
+        ${src ? `<img class="m-logo" src="${esc(src)}" alt="${esc(n.name)} logo">` : `<div class="m-initials">${esc(n.short || initials(n.name))}</div>`}
+        <div>
+          <h2 id="m-title">${esc(n.name)}</h2>
+          <div class="m-meta">${esc(DATA.families[n.family])} Node · catalogues: <span class="status ${c.status}">${esc(c.status)}</span> ${esc(STATUS[c.status].label)}</div>
+          <div class="m-links">
+            ${n.eosc_page ? `<a href="${esc(n.eosc_page)}" target="_blank" rel="noopener">Node page on eosc.eu</a>` : ''}
+            ${n.landing_page ? `<a href="${esc(n.landing_page)}" target="_blank" rel="noopener">Node Landing Page</a>` : '<span class="notes">No landing page in the tracking spreadsheet</span>'}
+          </div>
+        </div>
+      </div>
+      ${c.catalogues.length ? `<div class="m-counts">${counts.map(([v, l]) => `<div><b>${fmt(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
+        ${c.catalogues.map(catalogueCard).join('')}`
+        : `<p class="empty">No Service or Research Product Catalogue of this Node is in eosc-catalogues-test yet.</p>`}
+      <p class="m-foot">Source: <a href="${esc(s.report_url)}" target="_blank" rel="noopener">eosc-catalogues-test results</a>, run of ${esc(s.run.generated || 'unknown')}.
+        Status rules: fail = endpoint not answering as expected; warn = answered, with a failed check, an observation or an EOSC-A remark; pass = no remarks.</p>`;
+    $('#modal').hidden = false;
+    $('.modal-box').focus();
+    history.replaceState(null, '', `#node=${encodeURIComponent(id)}`);
+  }
+
+  function closeModal() {
+    $('#modal').hidden = true;
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  // ---------- start ------------------------------------------------------------
+  load().then((data) => {
+    DATA = data;
+    NODES = data.nodes;
+    renderHeader();
+    renderFilters();
+    renderMap();
+    renderList();
+    apply();
+    document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+    const m = location.hash.match(/node=([^&]+)/);
+    if (m) openNode(decodeURIComponent(m[1]));
+  }).catch((e) => {
+    document.querySelector('main').innerHTML = `<p class="empty">Could not load data/dashboard.json: ${esc(e)}</p>`;
+  });
+})();

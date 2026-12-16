@@ -1,0 +1,7 @@
+# Results consumed by the dashboard. Each source is fetched at build time and
+# stored under data/sources/ with its SHA-256, so a build can be traced back.
+catalogues:
+  suite: eosc-catalogues-test
+  results_url: https://raw.githubusercontent.com/marioreale/eosc-catalogues-test/main/results/results.json
+  report_url: https://marioreale.github.io/eosc-catalogues-test/
+  repository: https://github.com/marioreale/eosc-catalogues-test

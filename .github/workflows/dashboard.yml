@@ -1,0 +1,41 @@
+name: dashboard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 6 * * *"   # daily, after the catalogue suite has had a chance to run
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+
+  build:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      # Reads the public results of eosc-catalogues-test (config/sources.yaml).
+      - run: python -m federation_dashboard build --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eosc-federation-dashboard
+          path: dist/
+          retention-days: 30
