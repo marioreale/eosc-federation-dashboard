@@ -674,8 +674,8 @@
     const rows = k.points.map((p) => `<tr>
         <td class="pt-id">${esc(p.point_id)}</td>
         <td>${esc(p.title)}</td>
-        <td>${verdict(p.verdict)}${p.review ? `<span class="rev-mark" title="Reviewer determination; automated verdict ${esc((VERDICT[p.automated_verdict] || {}).label || p.automated_verdict)}">✎</span>` : ''}${p.verdict_depth_1 ? `<div class="notes">depth 1: ${esc((VERDICT[p.verdict_depth_1] || {}).label || p.verdict_depth_1)}</div>` : ''}</td>
-        <td>${p.review ? `<div class="rev-box"><b>✎ Reviewer determination</b> of ${esc(romeDate(p.review.date))}, ${esc(p.review.reviewer)}: ${esc((VERDICT[p.verdict] || {}).label || p.verdict)} (automated: ${esc((VERDICT[p.automated_verdict] || {}).label || p.automated_verdict)}). ${esc(p.review.note || '')}${p.review.evidence.length ? `<ul>${p.review.evidence.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}</div><div class="notes">The checker's own finding:</div>` : ''}${esc(p.message)}${p.reviewer_action && !p.review ? `<div class="reviewer"><b>Reviewer:</b> ${esc(p.reviewer_action)}</div>` : ''}
+        <td>${verdict(p.verdict)}${p.review ? `<span class="rev-mark" title="Maintainer determination; automated verdict ${esc((VERDICT[p.automated_verdict] || {}).label || p.automated_verdict)}">✎</span>` : ''}${p.verdict_depth_1 ? `<div class="notes">depth 1: ${esc((VERDICT[p.verdict_depth_1] || {}).label || p.verdict_depth_1)}</div>` : ''}</td>
+        <td>${p.review ? `<div class="rev-box"><b>✎ Maintainer determination</b> of ${esc(romeDate(p.review.date))}: ${esc((VERDICT[p.verdict] || {}).label || p.verdict)} (automated: ${esc((VERDICT[p.automated_verdict] || {}).label || p.automated_verdict)}). ${esc(p.review.note || '')}${p.review.evidence.length ? `<ul>${p.review.evidence.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}</div><div class="notes">The checker's own finding:</div>` : ''}${esc(p.message)}${p.reviewer_action && !p.review ? `<div class="reviewer"><b>Reviewer:</b> ${esc(p.reviewer_action)}</div>` : ''}
           ${p.evidence.length ? `<details><summary>Evidence (${p.evidence.length + p.evidence_more})</summary><ul>${p.evidence.map((e) => `<li>${esc(e)}</li>`).join('')}${p.evidence_more ? `<li class="notes">… ${p.evidence_more} more in the report</li>` : ''}</ul></details>` : ''}</td>
       </tr>`).join('');
     return `
@@ -695,7 +695,7 @@
         : table(rows)}
       ${k.crawl_note ? `<p class="notes">Crawl: ${esc(k.crawl_note)}</p>` : ''}
       <p class="notes"><a href="${esc(anchor)}" target="_blank" rel="noopener">This Node in the eosc-basic-compliance report</a> · results of ${esc(romeTime(run.generated, 'long'))}.
-        Pass and Fail are automatic verdicts${k.points.some((p) => p.review) ? ', except those marked ✎, which a reviewer decided (the automatic verdict is shown beside them)' : ''}; Review means the checker cannot decide and a person has to look.</p>`;
+        Pass and Fail are automatic verdicts${k.points.some((p) => p.review) ? ', except those marked ✎, which the maintainers decided (the automatic verdict is shown beside them)' : ''}; Review means the checker cannot decide and a person has to look.</p>`;
   }
 
   function openExplorer(id) {

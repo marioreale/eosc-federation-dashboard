@@ -45,17 +45,18 @@ def test_build_carries_compliance_and_still_builds_without_it(tmp_path):
     assert "compliance" not in data["suites"] and all(n["compliance"] is None for n in data["nodes"])
 
 
-def test_a_reviewer_determination_is_carried_with_the_automated_verdict():
+def test_a_maintainer_determination_is_carried_with_the_automated_verdict():
     data = json.loads(FIXTURE.read_text())
     ch = next(n for n in data["nodes"] if n["id"] == "eosc-ch")
     cell = next(r for r in ch["results"] if r["point_id"] == "4")
     cell.update(verdict="PASS", automated_verdict="FAIL", review={
-        "date": "2026-12-17", "reviewer": "A Reviewer", "note": "Linked elsewhere.",
+        "date": "2026-12-17", "reviewer": "A Person", "note": "Linked elsewhere.",
         "evidence": ["the page", "the link"]})
     s = compliance.summarise(data, config.load_nodes(ROOT / "config/nodes.yaml"))
     p = next(p for p in s["nodes"]["eosc-ch"]["points"] if p["point_id"] == "4")
     assert p["verdict"] == "PASS" and p["automated_verdict"] == "FAIL"
-    assert p["review"] == {"date": "2026-12-17", "reviewer": "A Reviewer",
+    # A name in the suite's data (older format) is never carried over.
+    assert p["review"] == {"date": "2026-12-17",
                            "note": "Linked elsewhere.", "evidence": ["the page", "the link"]}
     other = next(p for p in s["nodes"]["eosc-ch"]["points"] if p["point_id"] == "1")
     assert "review" not in other and "automated_verdict" not in other

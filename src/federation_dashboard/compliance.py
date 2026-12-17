@@ -25,8 +25,9 @@ def _point(r: dict) -> dict:
         "reviewer_action": r.get("reviewer_action") or "",
         "evidence": ev[:MAX_EVIDENCE],
         "evidence_more": max(0, len(ev) - MAX_EVIDENCE),
-        # A reviewer determination of the suite (its reviews.yaml): the verdict
-        # above is the reviewer's, and the tool's own is kept here.
+        # A maintainer determination of the suite (its reviews.yaml): the verdict
+        # above is the maintainers', and the tool's own is kept here. It names no
+        # person: the published data carry no personal data.
         **(_review(r) if r.get("review") else {}),
     }
 
@@ -35,7 +36,7 @@ def _review(r: dict) -> dict:
     rv = r["review"]
     return {
         "automated_verdict": r.get("automated_verdict"),
-        "review": {k: rv.get(k) for k in ("date", "reviewer", "note")}
+        "review": {k: rv.get(k) for k in ("date", "note")}
         | {"evidence": (rv.get("evidence") or [])[:MAX_EVIDENCE]},
     }
 
