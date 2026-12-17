@@ -6,7 +6,11 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: "30 6 * * *"   # daily, after the catalogue suite has had a chance to run
+    - cron: "30 6 * * *"     # daily rebuild, 07:30 CET (08:30 CEST in summer)
+    # After every run of eosc-catalogues-test: its workflow cannot start this
+    # one without a personal access token, so this checks every 15 minutes
+    # whether the suite has published new results, and rebuilds only then.
+    - cron: "*/15 * * * *"
 
 permissions:
   contents: read
@@ -16,7 +20,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Decides whether to build: always, except on the 15-minute check when the
+  # suite results are the same as those of the published dashboard.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      rebuild: ${{ steps.check.outputs.rebuild }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        if: github.event.schedule == '*/15 * * * *'
+        with:
+          python-version: "3.12"
+      - id: check
+        run: |
+          if [ "${{ github.event.schedule }}" = "*/15 * * * *" ]; then
+            pip install -q -e .
+            python -m federation_dashboard check \
+              --published https://marioreale.github.io/eosc-federation-dashboard/data/dashboard.json \
+              | tee -a "$GITHUB_STEP_SUMMARY" | grep '^rebuild=' >> "$GITHUB_OUTPUT"
+          else
+            echo "rebuild=true" >> "$GITHUB_OUTPUT"
+          fi
+
   test:
+    needs: check
+    if: needs.check.outputs.rebuild == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -27,8 +56,8 @@ jobs:
       - run: pytest -q
 
   build:
-    needs: test
-    if: github.event_name != 'pull_request'
+    needs: [check, test]
+    if: github.event_name != 'pull_request' && needs.check.outputs.rebuild == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -48,8 +77,8 @@ jobs:
           path: dist/
 
   deploy:
-    needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [check, build]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.check.outputs.rebuild == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

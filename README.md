@@ -74,6 +74,8 @@ for each catalogue's status, so the evidence stays visible next to the judgement
 pip install -e ".[dev]"
 python -m federation_dashboard build                         # latest public results
 python -m federation_dashboard build --catalogues path/to/results.json --out dist
+python -m federation_dashboard build --expect-commit <sha>    # wait until the results come from that suite commit
+python -m federation_dashboard check --published <dashboard URL>/data/dashboard.json   # have the results changed?
 pytest -q
 ```
 
@@ -91,7 +93,7 @@ The pop-up of a Node can be linked directly with `#node=<id>`, e.g.
 `.github/workflows/dashboard.yml` does three things:
 
 - It runs the tests on every push and pull request.
-- It builds the dashboard on push to `main`, daily at 07:30 CET (08:30 CEST in summer; the cron line is 06:30 UTC), and on manual dispatch, then uploads `dist/` as the artifact `eosc-federation-dashboard`.
+- It builds the dashboard on push to `main`, daily at 07:30 CET (08:30 CEST in summer; the cron line is 06:30 UTC), on manual dispatch and after every run of eosc-catalogues-test, then uploads `dist/` as the artifact `eosc-federation-dashboard`. The suite's workflow cannot start this one without a personal access token, so every 15 minutes a `check` job compares the suite's published results with those of the published dashboard (`python -m federation_dashboard check`) and the dashboard is rebuilt only when they differ.
 - It publishes the same `dist/` to GitHub Pages at
   https://marioreale.github.io/eosc-federation-dashboard/.
 
