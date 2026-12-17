@@ -3,8 +3,8 @@
 (function () {
   const STATUS = {
     pass: { label: 'All checks passed', color: '#1fb3bf' },
-    warn: { label: 'Answers, with remarks', color: '#fbbf24' },
-    fail: { label: 'Endpoint failing', color: '#f87171' },
+    warn: { label: 'Answers, with remarks', color: '#ff5b7f' },
+    fail: { label: 'Endpoint failing', color: '#ee2a2a' },
     none: { label: 'No catalogue tested', color: '#6b5f66' },
   };
   const TYPE = {

@@ -12,8 +12,8 @@
   --svc-ink: #1fb3bf;
   --rp: #ff5b7f;
   --pass: #1fb3bf;
-  --warn: #fbbf24;
-  --fail: #f87171;
+  --warn: #ff5b7f; /* EOSC Mild Pink */
+  --fail: #ee2a2a; /* red */
   --none: #6b5f66;
   --font: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
   --mono: ui-monospace, 'JetBrains Mono', Consolas, monospace;
