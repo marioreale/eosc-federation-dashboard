@@ -94,6 +94,12 @@ main { padding: 10px 20px 20px; }
 .node-table tbody tr:hover { background: var(--card); }
 .name-cell { display: flex; align-items: center; gap: 14px; }
 .row-name { min-width: 190px; }
+/* The name sits on a white plate, so black (production) and red (acceptance) read as on the map. */
+.name-plate { display: inline-block; background: #fff; color: #040204; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+.name-plate.acceptance { color: #d0021b; }
+.prod { display: inline-block; padding: 1px 9px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; border-radius: 3px; background: #fff; }
+.prod.production { color: #040204; }
+.prod.acceptance { color: #d0021b; }
 /* The logos are dark on transparent: show them on a small white plate. */
 /* Same width for every logo, so the column looks even; the height follows. */
 .row-logo { width: 220px; height: auto; background: #fff; padding: 3px 6px; display: block; }

@@ -299,8 +299,11 @@
     const rows = [...NODES].sort((a, b) => a.name.localeCompare(b.name));
     $('#node-rows').innerHTML = rows.map((n) => {
       const c = n.catalogues;
-      return `<tr id="row-${n.id}" tabindex="0" data-node="${n.id}"><td><div class="name-cell"><span class="row-name">${esc(n.name)}</span>` +
+      // As on the map: names of Nodes still in acceptance are red, those in production black.
+      const ps = n.production_status === 'acceptance' ? 'acceptance' : 'production';
+      return `<tr id="row-${n.id}" tabindex="0" data-node="${n.id}"><td><div class="name-cell"><span class="row-name"><span class="name-plate ${ps}">${esc(n.name)}</span></span>` +
         `${logoSrc(n) ? `<img class="row-logo" src="${esc(logoSrc(n))}" alt="" loading="lazy">` : ''}</div></td><td>${esc(DATA.families[n.family])}</td>` +
+        `<td><span class="prod ${ps}">${ps === 'acceptance' ? 'Acceptance' : 'Production'}</span></td>` +
         `<td>${c.catalogues.length || '–'}</td><td>${c.counts.services || '–'}</td><td>${c.counts.data_providers || '–'}</td>` +
         `<td>${c.untested.length ? `<span class="status untested">${c.untested.length}</span>` : '–'}</td>` +
         `<td><span class="status ${c.status}">${esc(c.status)}</span></td></tr>`;
