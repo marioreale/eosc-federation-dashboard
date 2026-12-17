@@ -421,6 +421,8 @@
     const n = NODES.find((x) => x.id === id);
     return n ? `<button type="button" class="link-btn" data-open-node="${esc(id)}">${esc(n.name)}</button>` : esc(id);
   };
+  // A file of the suite's repository, on GitLab (/-/blob/) or GitHub (/blob/).
+  const docsUrl = (repo, path) => `${repo.replace(/\/$/, '')}${repo.includes('github.com') ? '/blob' : '/-/blob'}/main/${path}`;
   function listSpec(key) {
     const s = DATA.suites.catalogues, t = s.totals, L = s.lists || {};
     const byName = (a, b) => a.name.localeCompare(b.name);
@@ -460,6 +462,17 @@
       .concat([r.records != null ? fmt(r.records) : '–', r.nodes.map(nodeLink).join(', ') || '–', esc(r.catalogues.join(', '))]));
     if (key === 'data-providers') return { title: `Unique data providers (${fmt(t.unique_data_providers)})`,
       intro: 'Data providers found by the Research Product Catalogues, each counted once across the Federation.',
+      // What a data provider is here, and why it is not the same count as the hosting repositories.
+      explain: [
+        '<b>Data provider:</b> a distinct source of records behind a Research Product Catalogue tested by eosc-catalogues-test. ' +
+          'It is the catalogue itself when it serves its own records, or each source an aggregator harvests ' +
+          '(for B2FIND, each data-provider organisation).',
+        '<b>Hosting repository:</b> the repository that actually holds the records, named by the identifier (re3data, FAIRsharing, OpenDOAR) the records declare.',
+        '<b>Why the two numbers differ:</b> one data provider can gather records held by several repositories ' +
+          '(in B2FIND, CESSDA is one data provider whose records are held by the UK Data Service, GESIS, SND and other archives), ' +
+          'and records that declare no repository identifier add no hosting repository. ' +
+          `<a href="${esc(docsUrl(s.repository, 'docs/README.md#5-repositories'))}" target="_blank" rel="noopener">How both are counted</a>.`,
+      ],
       head: ['Data provider', 'Records', 'Found by Node', 'Catalogue'], rows: repoRows(L.data_providers, false) };
     if (key === 'hosting-repositories') return { title: `Hosting repositories (${fmt(t.unique_hosting_repositories)})`,
       intro: 'Repositories hosting the research products, each counted once across the Federation.',
@@ -475,6 +488,7 @@
     $('#modal-body').innerHTML = `
       <h2 id="m-title">${esc(spec.title)}</h2>
       ${spec.intro ? `<p class="m-meta">${esc(spec.intro)}</p>` : ''}
+      ${spec.explain ? `<div class="m-explain">${spec.explain.map((x) => `<p>${x}</p>`).join('')}</div>` : ''}
       <label class="search list-search"><span>Filter</span><input id="list-q" type="search" placeholder="Type to filter the rows" autocomplete="off"></label>
       <p class="notes" id="list-count">${fmt(spec.rows.length)} rows</p>
       <div class="list-wrap"><table class="node-table list-table"><thead><tr>${spec.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
