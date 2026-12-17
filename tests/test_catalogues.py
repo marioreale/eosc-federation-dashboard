@@ -55,3 +55,18 @@ def test_untested_catalogues_listed_without_changing_status():
     assert fi["untested"][0]["name"] == "Metax" and fi["untested"][0]["source"] == ""
     assert "listed" not in fi["untested"][0]
     assert s["totals"]["untested_catalogues"] == 1 and s["totals"]["nodes_with_untested"] == 1
+
+
+def test_federation_lists_join_providers_to_nodes():
+    results = {"catalogues": [{"id": "b2find", "node": "eudat", "name": "B2FIND", "type": "research-product-catalogue",
+                               "protocol": "oai-pmh", "endpoint": "https://b2find.example/oai", "probe": {"outcome": "pass"}}],
+               "repository_summary": {"total": {"count": 1, "repositories": [
+                   {"name": "PANGAEA", "url": "https://pangaea.example/", "records": 5,
+                    "found_by": [{"catalogue": "B2FIND"}, {"catalogue": "Unknown"}]}]}},
+               "hosting_summary": {"total": {"count": 0, "repositories": [], "notes": ["n"]}}}
+    nodes = [{"id": "eudat"}]
+    out = catalogues.summarise(results, nodes)
+    dp = out["lists"]["data_providers"]
+    assert dp == [{"name": "PANGAEA", "url": "https://pangaea.example/", "id": "", "id_url": "",
+                   "records": 5, "nodes": ["eudat"], "catalogues": ["B2FIND", "Unknown"]}]
+    assert out["lists"]["hosting_repositories"] == [] and out["lists"]["hosting_notes"] == ["n"]

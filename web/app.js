@@ -62,15 +62,18 @@
       (run.run_url ? ` · <a href="${esc(run.run_url)}" target="_blank" rel="noopener">CI run</a>` : '') +
       ` · <a href="${esc(s.report_url)}" target="_blank" rel="noopener">full catalogue report</a>`;
     const k = [
-      [NODES.length, 'EOSC Nodes'],
-      [t.nodes_with_catalogues, 'Nodes with catalogues tested'],
+      [NODES.length, 'EOSC Nodes', 'nodes'],
+      [t.nodes_with_catalogues, 'Nodes with catalogues tested', 'tested-nodes'],
       [t.catalogues, `catalogues tested (${t.service_catalogues} service, ${t.research_product_catalogues} research product)` +
-        (t.untested_catalogues ? `; ${t.untested_catalogues} more registered, not tested` : '')],
-      [t.services, 'services listed'],
-      [t.unique_data_providers, 'unique data providers'],
-      [t.unique_hosting_repositories, 'hosting repositories'],
+        (t.untested_catalogues ? `; ${t.untested_catalogues} more registered, not tested` : ''), 'catalogues'],
+      [t.services, 'services listed', 'services'],
+      [t.unique_data_providers, 'unique data providers', 'data-providers'],
+      [t.unique_hosting_repositories, 'hosting repositories', 'hosting-repositories'],
     ];
-    $('#kpis').innerHTML = k.map(([v, l]) => `<div class="kpi"><b>${fmt(v)}</b><span>${esc(l)}</span></div>`).join('');
+    // Each total opens a pop-up listing the elements it counts.
+    $('#kpis').innerHTML = k.map(([v, l, key]) =>
+      `<button type="button" class="kpi" data-kpi="${key}" title="List them"><b>${fmt(v)}</b><span>${esc(l)}</span><span class="kpi-more">Show the list</span></button>`).join('');
+    document.querySelectorAll('[data-kpi]').forEach((b) => b.addEventListener('click', () => openList(b.dataset.kpi)));
     $('#foot').innerHTML = `Built ${esc(DATA.built)} · dashboard v${esc(DATA.version)} · data from ` +
       `<a href="${esc(s.repository)}" target="_blank" rel="noopener">${esc(s.suite)}</a>` +
       (run.commit ? ` (commit <code>${esc(run.commit.slice(0, 7))}</code>, ${fmt(run.tests.passed)}/${fmt(run.tests.total)} suite tests passed)` : '') +
@@ -411,6 +414,86 @@
     history.replaceState(null, '', `#node=${encodeURIComponent(id)}`);
   }
 
+  // ---------- pop-ups behind the totals ---------------------------------------
+  const TYPE_LABEL = { 'service-catalogue': 'Service', 'research-product-catalogue': 'Research product' };
+  const ext = (url, label) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>` : esc(label);
+  const nodeLink = (id) => {
+    const n = NODES.find((x) => x.id === id);
+    return n ? `<button type="button" class="link-btn" data-open-node="${esc(id)}">${esc(n.name)}</button>` : esc(id);
+  };
+  function listSpec(key) {
+    const s = DATA.suites.catalogues, t = s.totals, L = s.lists || {};
+    const byName = (a, b) => a.name.localeCompare(b.name);
+    const nodeRows = (ns) => ns.sort(byName).map((n) => [nodeLink(n.id), esc(DATA.families[n.family]),
+      n.production_status === 'acceptance' ? 'Enrolment' : 'Production',
+      fmt(n.catalogues.catalogues.length) || '–', `<span class="status ${n.catalogues.status}">${esc(n.catalogues.status)}</span>`]);
+    const nodeHead = ['Node', 'Type', 'Production status', 'Catalogues tested', 'Catalogue status'];
+    if (key === 'nodes') return { title: `EOSC Nodes (${NODES.length})`, head: nodeHead, rows: nodeRows([...NODES]) };
+    if (key === 'tested-nodes') {
+      const ns = NODES.filter((n) => n.catalogues.catalogues.length);
+      return { title: `Nodes with catalogues tested (${ns.length})`, head: nodeHead, rows: nodeRows(ns) };
+    }
+    if (key === 'catalogues') {
+      const rows = [];
+      NODES.forEach((n) => {
+        n.catalogues.catalogues.forEach((c) => rows.push([ext(c.website, c.name), nodeLink(n.id), TYPE_LABEL[c.type] || c.type,
+          `<span class="endpoint">${esc(c.endpoint)}</span>`, `<span class="status ${c.status}">${esc(c.status)}</span>`, n.name, c.name]));
+        n.catalogues.untested.forEach((u) => rows.push([esc(u.name), nodeLink(n.id), TYPE_LABEL[u.type] || u.type,
+          `<span class="endpoint">${esc(u.endpoint)}</span>`, '<span class="status untested">not tested</span>', n.name, u.name]));
+      });
+      rows.sort((a, b) => a[5].localeCompare(b[5]) || a[6].localeCompare(b[6]));
+      return { title: `Catalogues tested (${t.catalogues})`,
+        intro: `${fmt(t.service_catalogues)} Service Catalogues and ${fmt(t.research_product_catalogues)} Research Product Catalogues tested` +
+          (t.untested_catalogues ? `, plus ${fmt(t.untested_catalogues)} registered but not tested (shown last for their Node).` : '.'),
+        head: ['Catalogue', 'Node', 'Type', 'Endpoint', 'Status'], rows: rows.map((r) => r.slice(0, 5)) };
+    }
+    if (key === 'services') {
+      const rows = [];
+      NODES.forEach((n) => n.catalogues.catalogues.forEach((c) => ((c.services && c.services.items) || []).forEach((v) =>
+        rows.push({ name: v.name || '', cells: [ext(v.webpage, v.name || '(no name)'), nodeLink(n.id), esc(c.name), esc((v.domains || []).join(', ')) || '–'] }))));
+      rows.sort(byName);
+      return { title: `Services listed (${fmt(t.services)})`, intro: 'Services listed by the Service Catalogues of the Nodes.',
+        head: ['Service', 'Node', 'Service Catalogue', 'Domains'], rows: rows.map((r) => r.cells) };
+    }
+    const repoRows = (list, withId) => (list || []).map((r) => [ext(r.url, r.name || '(no name)')]
+      .concat(withId ? [r.id ? ext(r.id_url, r.id) : '–'] : [])
+      .concat([r.records != null ? fmt(r.records) : '–', r.nodes.map(nodeLink).join(', ') || '–', esc(r.catalogues.join(', '))]));
+    if (key === 'data-providers') return { title: `Unique data providers (${fmt(t.unique_data_providers)})`,
+      intro: 'Data providers found by the Research Product Catalogues, each counted once across the Federation.',
+      head: ['Data provider', 'Records', 'Found by Node', 'Catalogue'], rows: repoRows(L.data_providers, false) };
+    if (key === 'hosting-repositories') return { title: `Hosting repositories (${fmt(t.unique_hosting_repositories)})`,
+      intro: 'Repositories hosting the research products, each counted once across the Federation.',
+      notes: L.hosting_notes || [],
+      head: ['Hosting repository', 'Identifier', 'Records', 'Found by Node', 'Catalogue'], rows: repoRows(L.hosting_repositories, true) };
+    return null;
+  }
+
+  function openList(key) {
+    const spec = listSpec(key);
+    if (!spec) return;
+    const s = DATA.suites.catalogues;
+    $('#modal-body').innerHTML = `
+      <h2 id="m-title">${esc(spec.title)}</h2>
+      ${spec.intro ? `<p class="m-meta">${esc(spec.intro)}</p>` : ''}
+      <label class="search list-search"><span>Filter</span><input id="list-q" type="search" placeholder="Type to filter the rows" autocomplete="off"></label>
+      <p class="notes" id="list-count">${fmt(spec.rows.length)} rows</p>
+      <div class="list-wrap"><table class="node-table list-table"><thead><tr>${spec.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+        <tbody>${spec.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      ${(spec.notes || []).map((x) => `<p class="notes">Note: ${esc(x)}</p>`).join('')}
+      <p class="m-foot">Source: <a href="${esc(s.report_url)}" target="_blank" rel="noopener">eosc-catalogues-test results</a>, run of ${esc(s.run.generated || 'unknown')}.</p>`;
+    const rows = [...document.querySelectorAll('.list-table tbody tr')];
+    $('#list-q').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      let shown = 0;
+      rows.forEach((tr) => { const ok = !q || tr.textContent.toLowerCase().includes(q); tr.hidden = !ok; shown += ok; });
+      $('#list-count').textContent = q ? `${fmt(shown)} of ${fmt(rows.length)} rows` : `${fmt(rows.length)} rows`;
+    });
+    document.querySelectorAll('[data-open-node]').forEach((b) => b.addEventListener('click', () => openNode(b.dataset.openNode)));
+    $('#modal').hidden = false;
+    $('.modal-box').focus();
+    history.replaceState(null, '', `#list=${encodeURIComponent(key)}`);
+  }
+
   function closeModal() {
     $('#modal').hidden = true;
     history.replaceState(null, '', location.pathname + location.search);
@@ -429,6 +512,8 @@
     apply();
     document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+    const lm = location.hash.match(/list=([^&]+)/);
+    if (lm) openList(decodeURIComponent(lm[1]));
     const m = location.hash.match(/node=([^&]+)/);
     if (m) openNode(decodeURIComponent(m[1]));
   }).catch((e) => {

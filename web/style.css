@@ -34,7 +34,17 @@ h1, h2 { margin: 0; }
 .provenance { margin: 0 0 0 auto; color: var(--faint); font-size: 13px; text-align: right; max-width: 420px; }
 
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
-.kpi { background: var(--bg-2); padding: 14px 20px; }
+.kpi { background: var(--bg-2); padding: 14px 20px; border: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.kpi:hover { background: var(--card); }
+.kpi:focus-visible { outline: 3px solid var(--svc); outline-offset: -3px; }
+.kpi .kpi-more { display: block; margin-top: 4px; font-size: 12px; color: var(--svc-ink); text-decoration: underline; }
+/* Pop-ups behind the totals */
+.list-search { display: block; max-width: 360px; margin: 10px 0 4px; }
+.list-wrap { max-height: 60vh; overflow: auto; margin-top: 6px; }
+.list-table { width: 100%; font-size: 13px; }
+.list-table tr { cursor: default; }
+.list-table td { vertical-align: top; }
+.list-table .link-btn { padding: 0; font-size: inherit; text-align: left; }
 .kpi b { display: block; font-size: 26px; font-weight: 700; }
 .kpi span { color: var(--muted); font-size: 13px; }
 

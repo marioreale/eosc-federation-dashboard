@@ -42,6 +42,7 @@ def build(catalogues_location: str | None, out: Path) -> Path:
                        catalogues=cat["nodes"][n["id"]]) for n in nodes],
         "suites": {"catalogues": {**{k: cat_src[k] for k in ("suite", "report_url", "repository")},
                                   "source": meta, "run": cat["run"], "totals": cat["totals"],
+                                  "lists": cat["lists"],
                                   "unmatched_nodes": cat["unmatched_nodes"]}},
     }
     if out.exists():

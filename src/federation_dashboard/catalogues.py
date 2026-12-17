@@ -121,4 +121,25 @@ def summarise(results: dict, nodes: list[dict], untested: list[dict] | None = No
     run = {"generated": results.get("generated"), "commit": results.get("commit"),
            "run_url": results.get("run_url"), "version": results.get("version"),
            "tests": {k: results.get("tests", {}).get(k) for k in ("total", "passed", "failed", "skipped")}}
-    return {"nodes": summaries, "totals": totals, "run": run, "unmatched_nodes": sorted(set(unmatched))}
+    # The federation-wide lists behind the data provider and hosting repository
+    # totals, each entry with the Nodes (ids) whose catalogues reported it.
+    cat_node = {c["name"]: c["node"] for c in results.get("catalogues", [])}
+    lists = {"data_providers": _federation_list(rs.get("repositories", []), cat_node),
+             "hosting_repositories": _federation_list(hs.get("repositories", []), cat_node),
+             "hosting_notes": list(hs.get("notes", []))}
+    return {"nodes": summaries, "totals": totals, "lists": lists, "run": run,
+            "unmatched_nodes": sorted(set(unmatched))}
+
+
+def _federation_list(reps: list[dict], cat_node: dict[str, str]) -> list[dict]:
+    out = []
+    for r in reps:
+        found = r.get("found_by", [])
+        out.append({
+            "name": r.get("name"), "url": r.get("url") or "",
+            "id": r.get("id") or "", "id_url": r.get("id_url") or "",
+            "records": r.get("records"),
+            "nodes": sorted({cat_node[f["catalogue"]] for f in found if f.get("catalogue") in cat_node}),
+            "catalogues": sorted({f["catalogue"] for f in found if f.get("catalogue")}),
+        })
+    return sorted(out, key=lambda x: (x["name"] or "").lower())
