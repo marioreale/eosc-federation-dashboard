@@ -32,17 +32,17 @@
       <ul class="legend" id="legend"></ul>
       <p class="count" id="count"></p>
       <div class="view-toggle" role="group" aria-label="View">
-        <button type="button" data-view="map">Map</button>
-        <button type="button" data-view="list" class="on">List</button>
+        <button type="button" data-view="map" class="on">Map</button>
+        <button type="button" data-view="list">List</button>
       </div>
     </aside>
 
     <main>
-      <div id="map-view" hidden>
+      <div id="map-view">
         <svg id="map" role="img" aria-label="Map of the EOSC Nodes"></svg>
         <p class="hint">Hover a Node for a preview, click it to open its catalogue status, drag it to move it. <button type="button" id="reset-layout" class="link-btn" title="Put every Node back in its original place" disabled>Reset layout</button></p>
       </div>
-      <div id="list-view">
+      <div id="list-view" hidden>
         <table class="node-table">
           <thead><tr><th>Node</th><th>Type</th><th>Catalogues</th><th>Services</th><th>Data providers</th><th>Untested</th><th>Status</th></tr></thead>
           <tbody id="node-rows"></tbody>

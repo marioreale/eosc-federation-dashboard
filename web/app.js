@@ -30,7 +30,7 @@
   const logoSrc = (n) => (n.logo ? (window.EMBEDDED_LOGOS || {})[n.logo] || n.logo : null);
   const SVGNS = 'http://www.w3.org/2000/svg';
 
-  const state = { q: '', families: new Set(), statuses: new Set(), untested: false, view: 'list' }; // the List view opens first
+  const state = { q: '', families: new Set(), statuses: new Set(), untested: false, view: 'map' }; // the Map view opens first
   let DATA, NODES;
 
   function load() {
