@@ -47,14 +47,17 @@
   const logoSrc = (n) => (n.logo ? (window.EMBEDDED_LOGOS || {})[n.logo] || n.logo : null);
   const shortLogoSrc = (n) => (n.logo_short ? (window.EMBEDDED_LOGOS || {})[n.logo_short.src] || n.logo_short.src : null);
   // Node logos on the Map and Circles: viewBox units per pixel of logos-short
-  // (the word "Node" of the original logo would be 40 px, so 16 units), and the
-  // widest logo per view and Node type: on the Map so each fits its column;
-  // the rings of the Circles leave more room. Long names come on two lines
-  // (scripts/crop_logos.py), so most boxes keep similar widths.
+  // (the word "Node" of the original logo would be 40 px, so 16 units). All the
+  // Node boxes but the European Commission's have the same size: a logo wider
+  // than LOGO_W is scaled down to fit (long names come on two lines, see
+  // scripts/crop_logos.py), and the box height fits the tallest logo.
   const LOGO_SCALE = 0.4;
-  const LOGO_MAX_W = {
-    map: { infra: 166, einfra: 150, thematic: 104, national: 120 },
-    circles: { infra: 200, einfra: 170, thematic: 170, national: 170 },
+  const LOGO_W = 100;
+  const LOGO_MAX_W_INFRA = { map: 166, circles: 200 };
+  const logoSize = (n, view) => {
+    const L = n.logo_short;
+    const k = Math.min(LOGO_SCALE, (n.family === 'infra' ? LOGO_MAX_W_INFRA[view] : LOGO_W) / L.w);
+    return { lw: L.w * k, lh: L.h * k };
   };
   const SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -347,6 +350,8 @@
     if (V.x0) svg.setAttribute('preserveAspectRatio', 'xMinYMid meet');
     V.background(svg, size);
     const pos = V.pos();
+    // The common half-size of the Node boxes (all but the European Commission's).
+    const BOX = { w: LOGO_W / 2 + 8, h: Math.max(Math.round(R * 0.6), ...NODES.filter((n) => n.family !== 'infra' && n.logo_short).map((n) => Math.ceil(logoSize(n, view).lh / 2) + 6)) };
     NODES.forEach((n) => {
       const p = pos[n.id], r = n.family === 'infra' ? R_HUB : R, st = n.catalogues.status;
       const g = el('g', { class: 'node', id: `${view}-node-${n.id}`, 'data-node': n.id, tabindex: 0, role: 'button', 'aria-label': `${n.name}: ${STATUS[st].label}` }, svg);
@@ -358,12 +363,15 @@
       const L = n.logo_short;
       if (L) {
         // All the cropped logos share one type size (scripts/crop_logos.py), so one
-        // scale keeps the names alike; a logo too wide for its column is scaled down.
-        const k = Math.min(LOGO_SCALE, LOGO_MAX_W[view][n.family] / L.w);
-        const lw = L.w * k, lh = L.h * k;
+        // scale keeps the names alike; a logo wider than the box is scaled down.
+        const { lw, lh } = logoSize(n, view);
         txt = el('image', { href: shortLogoSrc(n), x: p.x - lw / 2, y: p.y - lh / 2, width: lw, height: lh, class: `node-logo ${prod}`, ...(prod === 'acceptance' ? { filter: `url(#${view}-pink)` } : {}) }, g);
-        w = Math.ceil(lw / 2) + 8;
-        h = Math.max(Math.round(r * 0.6), Math.ceil(lh / 2) + 6);
+        if (n.family === 'infra') {
+          w = Math.ceil(lw / 2) + 8;
+          h = Math.max(Math.round(r * 0.6), Math.ceil(lh / 2) + 6);
+        } else {
+          ({ w, h } = BOX);
+        }
       } else {
         const lines = wrap(n.map_name || n.name, 13);
         const fs = n.family === 'infra' ? 15 : 13;
