@@ -30,7 +30,7 @@
   const logoSrc = (n) => (n.logo ? (window.EMBEDDED_LOGOS || {})[n.logo] || n.logo : null);
   const SVGNS = 'http://www.w3.org/2000/svg';
 
-  const state = { q: '', families: new Set(), statuses: new Set(), untested: false, view: 'map' }; // the Map view opens first
+  const state = { q: '', families: new Set(), statuses: new Set(), untested: false, production: new Set(), view: 'map' }; // the Map view opens first
   let DATA, NODES;
 
   function load() {
@@ -41,6 +41,7 @@
   function visible(n) {
     if (state.q && !n.name.toLowerCase().includes(state.q) && !n.label.toLowerCase().includes(state.q)) return false;
     if (state.families.size && !state.families.has(n.family)) return false;
+    if (state.production.size && !state.production.has(n.production_status || 'production')) return false;
     // Status chips combine with OR; "Untested catalogues" matches Nodes with a
     // registered catalogue the suite does not test, whatever their status.
     if (state.statuses.size || state.untested) {
@@ -85,6 +86,12 @@
       '<li><span class="name-swatch production">Name</span>Black name: Node in production</li>' +
       '<li><span class="name-swatch acceptance">Name</span>Red name: Node still in acceptance</li>' +
       '<li><span class="ring"></span>Has registered catalogues not tested yet</li><li>Number on a Node: catalogues tested</li><li>Rings: Infrastructure (centre), e-Infrastructure, Thematic, National</li>';
+    // Production status, from the Production Checklist for EOSC Nodes; the
+    // swatch repeats the colour the Node name has on the map.
+    const PROD = { production: 'In production', acceptance: 'In acceptance' };
+    $('#production-chips').innerHTML = Object.keys(PROD).map((s) =>
+      `<button type="button" class="chip" data-production="${s}"><span class="name-swatch ${s}">Name</span>${PROD[s]} (${NODES.filter((n) => (n.production_status || 'production') === s).length})</button>`).join('');
+    document.querySelectorAll('[data-production]').forEach((b) => b.addEventListener('click', () => toggle(state.production, b.dataset.production, b)));
     document.querySelectorAll('[data-family]').forEach((b) => b.addEventListener('click', () => toggle(state.families, b.dataset.family, b)));
     document.querySelectorAll('[data-status]').forEach((b) => b.addEventListener('click', () => toggle(state.statuses, b.dataset.status, b)));
     const u = $('[data-untested]');
