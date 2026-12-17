@@ -19,11 +19,15 @@
 #   eosc_page    Node page on eosc.eu (building-the-eosc-federation)
 #   landing_page Node Landing Page URL, row 20 of the Node tab of the Production
 #                tracking spreadsheet (read 2026-12-16); empty if none is given
+#   resource_hub optional: where the Node's resources and services are accessed
+#                when its catalogues are not in eosc-catalogues-test (the EOSC EU
+#                Node, whose resources are in the EEN Resource Hub)
 nodes:
   # --- Infrastructure (centre) ---------------------------------------------
   - {id: eu-node, name: EOSC EU Node, label: EU Node, map_name: "European Commission", family: infra, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-eu-node,
-     landing_page: https://open-science-cloud.ec.europa.eu/}
+     landing_page: https://open-science-cloud.ec.europa.eu/,
+     resource_hub: https://open-science-cloud.ec.europa.eu/resources/all}
   # --- e-Infrastructure (inner ring) ----------------------------------------
   - {id: egi, name: EGI, label: EGI, map_name: "EGI", family: einfra, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-egi,

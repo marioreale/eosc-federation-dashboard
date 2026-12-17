@@ -290,7 +290,7 @@
     const t = $('#tooltip'), c = n.catalogues;
     t.innerHTML = `<b>${esc(n.name)}</b>${esc(DATA.families[n.family])} Node, ${n.production_status === 'acceptance' ? 'still in enrolment' : 'in production'}<br>` +
       `<span class="status ${c.status}">${esc(c.status)}</span> ${esc(STATUS[c.status].label)}<br>` +
-      (c.catalogues.length ? `${c.counts.service_catalogues} service · ${c.counts.research_product_catalogues} research product catalogue(s)` : 'No catalogue in eosc-catalogues-test') +
+      (c.catalogues.length ? `${c.counts.service_catalogues} service · ${c.counts.research_product_catalogues} research product catalogue(s)` : n.resource_hub ? 'Not in the test suite: see the EEN Resource Hub' : 'No catalogue in eosc-catalogues-test') +
       (c.untested.length ? `<br>${c.untested.length} registered catalogue(s) not tested` : '');
     t.hidden = false;
     t.style.left = Math.min(e.clientX + 14, window.innerWidth - 300) + 'px';
@@ -392,12 +392,15 @@
           <div class="m-links">
             ${n.eosc_page ? `<a href="${esc(n.eosc_page)}" target="_blank" rel="noopener">Node page on eosc.eu</a>` : ''}
             ${n.landing_page ? `<a href="${esc(n.landing_page)}" target="_blank" rel="noopener">Node Landing Page</a>` : '<span class="notes">No landing page in the tracking spreadsheet</span>'}
+            ${n.resource_hub ? `<a href="${esc(n.resource_hub)}" target="_blank" rel="noopener">EEN Resource Hub</a>` : ''}
           </div>
         </div>
       </div>
       ${c.catalogues.length ? `<div class="m-counts">${counts.map(([v, l]) => `<div><b>${fmt(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
         ${c.catalogues.map(catalogueCard).join('')}`
-        : `<p class="empty">No Service or Research Product Catalogue of this Node is in eosc-catalogues-test yet.</p>`}
+        : n.resource_hub
+          ? `<p class="empty">This Node is not included in the eosc-catalogues-test suite, so this dashboard does not list its Service Catalogues or Research Product Catalogues. All its resources and services can be accessed via the <a href="${esc(n.resource_hub)}" target="_blank" rel="noopener">EEN Resource Hub</a>.</p>`
+          : `<p class="empty">No Service or Research Product Catalogue of this Node is in eosc-catalogues-test yet.</p>`}
       ${untested}
       <p class="m-foot">Source: <a href="${esc(s.report_url)}" target="_blank" rel="noopener">eosc-catalogues-test results</a>, run of ${esc(s.run.generated || 'unknown')}.
         Status rules: fail = endpoint not answering as expected; warn = answered, with a failed check or an observation; pass = answered, all checks passed, nothing observed.</p>`;

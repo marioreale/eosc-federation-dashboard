@@ -65,6 +65,8 @@ main { padding: 10px 20px 20px; }
 #map { width: 100%; max-height: 82vh; display: block; user-select: none; -webkit-user-select: none; }
 .link-btn { background: none; border: 0; padding: 0 0 0 8px; color: var(--svc-ink); font: inherit; cursor: pointer; text-decoration: underline; }
 .link-btn:disabled { color: var(--faint); text-decoration: none; cursor: default; }
+/* Notice under the map: the EOSC EU Node is not in the catalogue suite. */
+.een-note { margin: 8px auto 0; max-width: 760px; padding: 8px 12px; font-size: 13px; color: var(--muted); background: var(--card); border-left: 4px solid #003399; border-radius: 4px; }
 .hint { text-align: center; color: var(--faint); font-size: 13px; margin: 4px 0 0; }
 #map-view .hint { position: sticky; bottom: 0; padding: 6px 0; background: var(--bg); }
 .band { stroke: none; }
