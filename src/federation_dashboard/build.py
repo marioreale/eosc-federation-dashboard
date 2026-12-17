@@ -39,7 +39,8 @@ def build(catalogues_location: str | None, out: Path, expect_commit: str | None 
                                   out / "data" / "sources", "catalogues-results",
                                   commit=expect_commit, wait=wait)
     untested = config.load_untested(ROOT / "config" / "untested_catalogues.yaml", nodes)
-    cat = catalogues.summarise(results, nodes, untested)
+    reviews = config.load_catalogue_reviews(ROOT / "config" / "catalogue_reviews.yaml")
+    cat = catalogues.summarise(results, nodes, untested, reviews)
     comp = _compliance(src.get("compliance"), compliance_location, nodes, out)
     logos = {p.stem for p in (WEB / "logos").glob("*.png")}
     data = {

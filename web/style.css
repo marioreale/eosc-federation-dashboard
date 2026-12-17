@@ -179,6 +179,7 @@ main { padding: 10px 20px 20px; }
 .facts dd { margin: 0 0 4px; }
 .reasons { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--warn); }
 .reasons.fail { color: var(--fail); }
+.reasons.obs { color: inherit; opacity: .8; }
 .notes { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 details { margin-top: 8px; font-size: 13px; }
 details summary { cursor: pointer; color: var(--svc-ink); }

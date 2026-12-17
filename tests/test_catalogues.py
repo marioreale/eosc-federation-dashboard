@@ -70,3 +70,29 @@ def test_federation_lists_join_providers_to_nodes():
     assert dp == [{"name": "PANGAEA", "url": "https://pangaea.example/", "id": "", "id_url": "",
                    "records": 5, "nodes": ["eudat"], "catalogues": ["B2FIND", "Unknown"]}]
     assert out["lists"]["hosting_repositories"] == [] and out["lists"]["hosting_notes"] == ["n"]
+
+
+REVIEW = {"eudat-rpc": {"catalogue": "eudat-rpc", "status": "pass", "date": "2026-12-17",
+                        "reviewer": "R", "note": "baseURL is fine"},
+          "dto-svc": {"catalogue": "dto-svc", "status": "pass", "date": "2026-12-17",
+                      "reviewer": "R", "note": "not applied: a check failed"},
+          "dto-rpc": {"catalogue": "dto-rpc", "status": "pass", "date": "2026-12-17",
+                      "reviewer": "R", "note": "not applied: no answer"}}
+
+
+def test_reviewer_determination_only_over_observations():
+    s = catalogues.summarise(RESULTS, NODES, reviews=REVIEW)
+    cats = {c["id"]: c for n in s["nodes"].values() for c in n["catalogues"]}
+    e = cats["eudat-rpc"]
+    assert e["status"] == "pass" and e["reasons"][0].startswith("Observation:")
+    assert e["review"] == {"date": "2026-12-17", "reviewer": "R", "note": "baseURL is fine",
+                           "automated_status": "warn"}
+    assert s["nodes"]["eudat"]["status"] == "pass"
+    assert cats["dto-svc"]["status"] == "warn" and "review" not in cats["dto-svc"]
+    assert cats["dto-rpc"]["status"] == "fail" and "review" not in cats["dto-rpc"]
+
+
+def test_catalogue_reviews_config():
+    r = config.load_catalogue_reviews(ROOT / "config/catalogue_reviews.yaml")
+    assert r["eudat-b2find-oai"]["status"] == "pass" and r["eudat-b2find-oai"]["date"] == "2026-12-17"
+    assert config.load_catalogue_reviews(ROOT / "config/absent.yaml") == {}

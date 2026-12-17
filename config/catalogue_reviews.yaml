@@ -1,0 +1,19 @@
+# Reviewer determinations on catalogue outcomes of eosc-catalogues-test.
+#
+# A determination sets the status shown on the dashboard for one catalogue
+# when the suite only made observations about it (every check passed and the
+# endpoint answered). The observations stay listed; the suite's own status is
+# shown beside the reviewer's. A failed check or an endpoint that does not
+# answer is never overridden: the determination then has no effect.
+#
+# Fields
+#   catalogue  catalogue id, as in the suite's results.json
+#   status     pass | warn
+#   date       YYYY-MM-DD of the determination
+#   reviewer   who decided
+#   note       why (optional)
+reviews:
+  - catalogue: eudat-b2find-oai
+    status: pass
+    date: 2026-12-17
+    reviewer: Mario Reale (EOSC-A Technical Coordination)

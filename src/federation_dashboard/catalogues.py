@@ -6,6 +6,9 @@ Status of a catalogue (worst first):
           observation (e.g. OAI-PMH baseURL differs from the endpoint)
   pass    answered, all checks passed, nothing observed
 Status of a Node: the worst status of its catalogues; "none" if it has none.
+A reviewer determination (config/catalogue_reviews.yaml) may set the status of
+a catalogue whose reasons are all observations; the observations stay listed
+and the suite's own status is kept under "review".
 Registered catalogues that the suite does not test are listed per Node under
 "untested"; they do not change the Node status.
 Comments copied from the production sheet (the "listed" field of
@@ -65,12 +68,22 @@ def _research(c: dict) -> dict | None:
     return out
 
 
-def summarise(results: dict, nodes: list[dict], untested: list[dict] | None = None) -> dict:
+def apply_review(status: str, reasons: list[str], review: dict | None) -> tuple[str, dict | None]:
+    """The reviewer's status, if a determination exists and the suite only made observations."""
+    if not review or status == "fail" or not all(r.startswith("Observation:") for r in reasons):
+        return status, None
+    return review["status"], {"date": review["date"], "reviewer": review["reviewer"],
+                              "note": review["note"], "automated_status": status}
+
+
+def summarise(results: dict, nodes: list[dict], untested: list[dict] | None = None,
+              reviews: dict[str, dict] | None = None) -> dict:
     known = {n["id"] for n in nodes}
     per_node: dict[str, list[dict]] = {n["id"]: [] for n in nodes}
     unmatched = []
     for c in results.get("catalogues", []):
         status, reasons = catalogue_status(c)
+        status, review = apply_review(status, reasons, (reviews or {}).get(c["id"]))
         probe = c.get("probe") or {}
         item = {
             "id": c["id"], "name": c["name"], "type": c["type"], "protocol": c["protocol"],
@@ -81,6 +94,7 @@ def summarise(results: dict, nodes: list[dict], untested: list[dict] | None = No
             "checks_passed": sum(1 for ch in c.get("checks", []) if ch.get("passed")),
             "checks_total": len(c.get("checks", [])),
             "services": _services(c), "research": _research(c),
+            **({"review": review} if review else {}),
         }
         if c["node"] in known:
             per_node[c["node"]].append(item)

@@ -52,5 +52,27 @@ def load_untested(path: str | Path, nodes: list[dict]) -> list[dict]:
     return items
 
 
+REVIEW_REQUIRED = ("catalogue", "status", "date", "reviewer")
+REVIEW_STATUSES = ("pass", "warn")
+
+
+def load_catalogue_reviews(path: str | Path) -> dict[str, dict]:
+    """Reviewer determinations on catalogue outcomes, by catalogue id; {} if the file is absent."""
+    path = Path(path)
+    if not path.exists():
+        return {}
+    out = {}
+    for r in yaml.safe_load(path.read_text()).get("reviews") or []:
+        missing = [k for k in REVIEW_REQUIRED if not r.get(k)]
+        if missing:
+            raise ValueError(f"catalogue review {r.get('catalogue')}: missing {missing}")
+        if r["status"] not in REVIEW_STATUSES:
+            raise ValueError(f"catalogue review {r['catalogue']}: unknown status {r['status']!r}")
+        if r["catalogue"] in out:
+            raise ValueError(f"duplicate catalogue review {r['catalogue']}")
+        out[r["catalogue"]] = {**r, "date": str(r["date"]), "note": r.get("note") or ""}
+    return out
+
+
 def load_sources(path: str | Path) -> dict:
     return yaml.safe_load(Path(path).read_text())
