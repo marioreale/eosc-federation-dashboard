@@ -29,6 +29,11 @@
     const h = Number(d.toLocaleString('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Rome' }));
     return `${txt} ${(h - d.getUTCHours() + 24) % 24 === 2 ? 'CEST' : 'CET'}`;
   };
+  // A calendar date (YYYY-MM-DD, no time) as written for people: 17 Dec 2026.
+  const romeDate = (ymd) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || '');
+    return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12)).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'Europe/Rome' }) : (ymd || '');
+  };
   const fmt = (n) => (n === null || n === undefined ? '–' : Number(n).toLocaleString('en-GB'));
   const initials = (name) => name.split(/[\s-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   // Split a name into lines of about `max` characters, on spaces.
@@ -568,8 +573,8 @@
     const rows = k.points.map((p) => `<tr>
         <td class="pt-id">${esc(p.point_id)}</td>
         <td>${esc(p.title)}</td>
-        <td>${verdict(p.verdict)}${p.verdict_depth_1 ? `<div class="notes">depth 1: ${esc((VERDICT[p.verdict_depth_1] || {}).label || p.verdict_depth_1)}</div>` : ''}</td>
-        <td>${esc(p.message)}${p.reviewer_action ? `<div class="reviewer"><b>Reviewer:</b> ${esc(p.reviewer_action)}</div>` : ''}
+        <td>${verdict(p.verdict)}${p.review ? `<span class="rev-mark" title="Reviewer determination; automated verdict ${esc((VERDICT[p.automated_verdict] || {}).label || p.automated_verdict)}">✎</span>` : ''}${p.verdict_depth_1 ? `<div class="notes">depth 1: ${esc((VERDICT[p.verdict_depth_1] || {}).label || p.verdict_depth_1)}</div>` : ''}</td>
+        <td>${p.review ? `<div class="rev-box"><b>✎ Reviewer determination</b> of ${esc(romeDate(p.review.date))}, ${esc(p.review.reviewer)}: ${esc((VERDICT[p.verdict] || {}).label || p.verdict)} (automated: ${esc((VERDICT[p.automated_verdict] || {}).label || p.automated_verdict)}). ${esc(p.review.note || '')}${p.review.evidence.length ? `<ul>${p.review.evidence.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}</div><div class="notes">The checker's own finding:</div>` : ''}${esc(p.message)}${p.reviewer_action && !p.review ? `<div class="reviewer"><b>Reviewer:</b> ${esc(p.reviewer_action)}</div>` : ''}
           ${p.evidence.length ? `<details><summary>Evidence (${p.evidence.length + p.evidence_more})</summary><ul>${p.evidence.map((e) => `<li>${esc(e)}</li>`).join('')}${p.evidence_more ? `<li class="notes">… ${p.evidence_more} more in the report</li>` : ''}</ul></details>` : ''}</td>
       </tr>`).join('');
     return `
@@ -589,7 +594,7 @@
         : table(rows)}
       ${k.crawl_note ? `<p class="notes">Crawl: ${esc(k.crawl_note)}</p>` : ''}
       <p class="notes"><a href="${esc(anchor)}" target="_blank" rel="noopener">This Node in the eosc-basic-compliance report</a> · results of ${esc(romeTime(run.generated, 'long'))}.
-        Pass and Fail are automatic verdicts; Review means the checker cannot decide and a person has to look.</p>`;
+        Pass and Fail are automatic verdicts${k.points.some((p) => p.review) ? ', except those marked ✎, which a reviewer decided (the automatic verdict is shown beside them)' : ''}; Review means the checker cannot decide and a person has to look.</p>`;
   }
 
   function openExplorer(id) {

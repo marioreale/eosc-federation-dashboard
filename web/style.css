@@ -206,6 +206,9 @@ details ul { margin: 6px 0 0; padding-left: 18px; max-height: 240px; overflow: a
 .nlp-table td:nth-child(2) { width: 26%; }
 .nlp-table td:nth-child(3) { width: 1%; }
 .reviewer { margin-top: 4px; color: var(--muted); }
+.rev-mark { margin-left: 6px; font-weight: 700; color: var(--pass); cursor: help; }
+.rev-box { margin: 0 0 6px; padding: 6px 9px; background: rgba(31, 179, 191, .10); border-left: 3px solid var(--pass); border-radius: 0 4px 4px 0; }
+.rev-box ul { margin: 4px 0 0; padding-left: 18px; }
 .reviewer b { color: var(--rp); }
 .nlp-table details ul { max-height: 160px; }
 
