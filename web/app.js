@@ -15,6 +15,8 @@
   // e-Infrastructure, Thematic and National.
   const RINGS = { infra: 0, einfra: 185, thematic: 330, national: 480 };
   const SIZE = 1100, C = SIZE / 2, R = 30, R_HUB = 42;
+  // The central Node (European Commission) has a blue outline, whatever its catalogue status.
+  const HUB_BLUE = '#003399';
 
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -83,6 +85,7 @@
       `<button type="button" class="chip" data-status="${s}"><span class="dot" style="background:${STATUS[s].color}"></span>${esc(STATUS[s].label)} (${NODES.filter((n) => n.catalogues.status === s).length})</button>`).join('') +
       `<button type="button" class="chip" data-untested title="Nodes with a registered catalogue that eosc-catalogues-test does not test yet"><span class="ring"></span>Untested catalogues (${NODES.filter((n) => n.catalogues.untested.length).length})</button>`;
     $('#legend').innerHTML = Object.keys(STATUS).map((s) => `<li><span class="dot" style="background:${STATUS[s].color}"></span>${esc(STATUS[s].label)}</li>`).join('') +
+      `<li><span class="outline-swatch" style="border-color:${HUB_BLUE}"></span>Blue outline: central Node (European Commission)</li>` +
       '<li><span class="name-swatch production">Name</span>Black name: Node in production</li>' +
       '<li><span class="name-swatch acceptance">Name</span>Pink name: Node in acceptance</li>' +
       '<li><span class="ring"></span>Has registered catalogues not tested yet</li><li>Number on a Node: catalogues tested</li><li>Rings: Infrastructure (centre), e-Infrastructure, Thematic, National</li>';
@@ -183,7 +186,7 @@
       const h = Math.max(Math.round(r * 0.8), Math.ceil(lines.length * (fs + 2) / 2) + 8);
       const box = (pad, cls, extra = {}) => g.insertBefore(el('rect', { x: p.x - w - pad, y: p.y - h - pad, width: 2 * (w + pad), height: 2 * (h + pad), rx: 12 + pad, class: cls, ...extra }, g), txt);
       if (n.catalogues.untested.length) box(12, 'untested-ring');
-      box(5, 'halo', { stroke: STATUS[st].color });
+      box(5, 'halo', { stroke: n.family === 'infra' ? HUB_BLUE : STATUS[st].color });
       box(0, 'disc');
       const cats = n.catalogues.catalogues.length;
       if (cats) {

@@ -77,6 +77,7 @@ main { padding: 10px 20px 20px; }
 .node .initials { fill: #040204; font-weight: 700; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
 .node .initials.acceptance { fill: #ff5b7f; }
 .name-swatch { display: inline-block; background: #fff; color: #040204; font-weight: 700; font-size: 12px; padding: 0 6px; margin-right: 8px; border-radius: 4px; }
+.outline-swatch { display: inline-block; width: 18px; height: 12px; border: 3px solid; border-radius: 4px; background: #fff; margin-right: 8px; vertical-align: -2px; box-sizing: border-box; }
 .name-swatch.acceptance { color: #ff5b7f; }
 .node .untested-ring { fill: none; stroke: #e4e4e3; stroke-width: 2; stroke-dasharray: 5 4; }
 .node:hover .halo, .node:focus .halo { stroke-width: 8; }
