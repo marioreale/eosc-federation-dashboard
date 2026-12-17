@@ -43,7 +43,7 @@ def test_missing_field_rejected(tmp_path):
 def test_untested_catalogues_yaml_is_valid():
     nodes = config.load_nodes(ROOT / "config/nodes.yaml")
     items = config.load_untested(ROOT / "config/untested_catalogues.yaml", nodes)
-    assert {(c["node"], c["name"]) for c in items} == {("eosc-fi", "Metax"), ("eosc-pl", "ODIS")}
+    assert {(c["node"], c["name"]) for c in items} == set()
 
 
 def test_untested_unknown_node_rejected(tmp_path):

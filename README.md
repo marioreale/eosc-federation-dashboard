@@ -29,7 +29,7 @@ as more sources and more sections of the pop-up.
 | Source | Where | Used for |
 |---|---|---|
 | `config/nodes.yaml` | this repository | the 28 Nodes: id, name, family (ring), eosc.eu page, Landing Page (row 20 of each Node tab of the Production tracking spreadsheet) |
-| `config/untested_catalogues.yaml` | this repository | catalogues a Node has registered that eosc-catalogues-test does not test yet (now Finland's Metax and Poland's ODIS, registered as web pages, not OAI-PMH endpoints) |
+| `config/untested_catalogues.yaml` | this repository | catalogues a Node has registered that eosc-catalogues-test does not test yet (none at the moment) |
 | eosc-catalogues-test `results/results.json` | `config/sources.yaml` | catalogues per Node, endpoint answers, checks, services, data providers, hosting repositories |
 
 Each build stores a copy of every source under `dist/data/sources/`, with its

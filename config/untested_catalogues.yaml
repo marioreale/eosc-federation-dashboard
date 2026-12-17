@@ -10,20 +10,9 @@
 #   reason     why the suite does not test it
 #   source     where the entry comes from
 #
-# Source: the header of eosc-catalogues-test's catalogues.yaml, which leaves
-# these two rows of production_env_node_services.xlsx (October 2026 snapshot,
-# tab "Research product catalogues") out because they are web pages, not
-# OAI-PMH endpoints. Remove an entry when the suite starts testing it.
-catalogues:
-  - node: eosc-fi
-    name: Metax
-    type: research-product-catalogue
-    endpoint: https://metax.fairdata.fi/
-    reason: Registered as a web page, not an OAI-PMH endpoint
-    source: production_env_node_services.xlsx (October 2026), via eosc-catalogues-test catalogues.yaml
-  - node: eosc-pl
-    name: ODIS
-    type: research-product-catalogue
-    endpoint: https://odis.ecudo.pl/
-    reason: Registered as a web page, not an OAI-PMH endpoint
-    source: production_env_node_services.xlsx (October 2026), via eosc-catalogues-test catalogues.yaml
+# None for now. The two research product catalogue rows of
+# production_env_node_services.xlsx (October 2026) that eosc-catalogues-test
+# leaves out as web pages (Finland's https://metax.fairdata.fi/ and Poland's
+# https://odis.ecudo.pl/) are not in the suite's list of catalogues and are
+# not listed here.
+catalogues: []
