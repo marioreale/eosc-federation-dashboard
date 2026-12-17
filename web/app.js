@@ -194,7 +194,7 @@
   const SLICE_COLS = { infra: 1, einfra: 1, thematic: 2, national: 3 };
   // Relative slice widths: the one-column slices are a little wider, so their titles fit.
   const SLICE_W = { infra: 1.3, einfra: 1.3, thematic: 2, national: 3 };
-  const FLAT = { W: 1200, TOP: 78, ROW: 96, GAP: 10, PAD: 10 };
+  const FLAT = { W: 1200, TOP: 78, ROW: 96, GAP: 10, PAD: 10, BOX_GAP: 50 }; // BOX_GAP: EEN band to the pop-up box, about 1 cm more than GAP on screen
 
   function circlePositions() {
     const pos = {};
@@ -252,7 +252,7 @@
           // under it, and the Node information pop-up box fills the rest.
           const h = f === 'infra' ? FLAT.TOP + FLAT.ROW + FLAT.PAD : size.h;
           el('rect', { x: s.x, y: 0, width: s.w, height: h, rx: 10, class: `band band-${f}` }, svg);
-          if (f === 'infra') explorerBox(svg, s.x, h + FLAT.GAP, s.w, size.h - h - FLAT.GAP);
+          if (f === 'infra') explorerBox(svg, s.x, h + FLAT.BOX_GAP, s.w, size.h - h - FLAT.BOX_GAP);
           const n = NODES.filter((x) => x.family === f).length;
           const t = el('text', { x: s.x + s.w / 2, y: 34, class: 'ring-label slice-label', 'text-anchor': 'middle' }, svg);
           t.textContent = DATA.families[f];
