@@ -27,6 +27,8 @@ h1, h2 { margin: 0; }
 
 .top { display: flex; gap: 18px; align-items: center; padding: 18px 28px; border-bottom: 3px solid var(--svc); flex-wrap: wrap; }
 .fed-logo { height: 46px; background: #fff; padding: 4px 8px; }
+.fed-logo-link { display: inline-flex; line-height: 0; }
+.fed-logo-link:focus-visible { outline: 3px solid #008691; outline-offset: 2px; }
 .top h1 { font-size: 24px; letter-spacing: .01em; }
 .sub { margin: 2px 0 0; color: var(--muted); }
 .provenance { margin: 0 0 0 auto; color: var(--faint); font-size: 13px; text-align: right; max-width: 420px; }
