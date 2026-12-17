@@ -20,6 +20,15 @@
 
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Every date and time is shown in Rome time: CET, or CEST in summer.
+  // The data keeps UTC ISO 8601 timestamps; only the display is converted.
+  const romeTime = (iso, style = 'medium') => {
+    const d = new Date(iso);
+    if (!iso || isNaN(d)) return iso || 'unknown';
+    const txt = d.toLocaleString('en-GB', { dateStyle: style, timeStyle: 'short', timeZone: 'Europe/Rome' }).replace(' at ', ', ');
+    const h = Number(d.toLocaleString('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Rome' }));
+    return `${txt} ${(h - d.getUTCHours() + 24) % 24 === 2 ? 'CEST' : 'CET'}`;
+  };
   const fmt = (n) => (n === null || n === undefined ? '–' : Number(n).toLocaleString('en-GB'));
   const initials = (name) => name.split(/[\s-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   // Split a name into lines of about `max` characters, on spaces.
@@ -57,7 +66,7 @@
   // ---------- header, totals, filters ---------------------------------------
   function renderHeader() {
     const s = DATA.suites.catalogues, t = s.totals, run = s.run;
-    const when = run.generated ? new Date(run.generated).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC' : 'unknown';
+    const when = romeTime(run.generated);
     $('#provenance').innerHTML = `Catalogue results: run of ${esc(when)}` +
       (run.run_url ? ` · <a href="${esc(run.run_url)}" target="_blank" rel="noopener">CI run</a>` : '') +
       ` · <a href="${esc(s.report_url)}" target="_blank" rel="noopener">full catalogue report</a>`;
@@ -74,7 +83,7 @@
     $('#kpis').innerHTML = k.map(([v, l, key]) =>
       `<button type="button" class="kpi" data-kpi="${key}" title="List them"><b>${fmt(v)}</b><span>${esc(l)}</span><span class="kpi-more">Show the list</span></button>`).join('');
     document.querySelectorAll('[data-kpi]').forEach((b) => b.addEventListener('click', () => openList(b.dataset.kpi)));
-    $('#foot').innerHTML = `Built ${esc(DATA.built)} · dashboard v${esc(DATA.version)} · data from ` +
+    $('#foot').innerHTML = `Built ${esc(romeTime(DATA.built))} · dashboard v${esc(DATA.version)} · data from ` +
       `<a href="${esc(s.repository)}" target="_blank" rel="noopener">${esc(s.suite)}</a>` +
       (run.commit ? ` (commit <code>${esc(run.commit.slice(0, 7))}</code>, ${fmt(run.tests.passed)}/${fmt(run.tests.total)} suite tests passed)` : '') +
       ` · source SHA-256 <code>${esc(s.source.sha256.slice(0, 12))}…</code>`;
@@ -476,7 +485,7 @@
           ? `<p class="empty">This Node is not included in the eosc-catalogues-test suite, so this dashboard does not list its Service Catalogues or Research Product Catalogues. All its resources and services can be accessed via the <a href="${esc(n.resource_hub)}" target="_blank" rel="noopener">EEN Resource Hub</a>.</p>`
           : `<p class="empty">No Service or Research Product Catalogue of this Node is in eosc-catalogues-test yet.</p>`}
       ${untested}
-      <p class="m-foot">Source: <a href="${esc(s.report_url)}" target="_blank" rel="noopener">eosc-catalogues-test results</a>, run of ${esc(s.run.generated || 'unknown')}.
+      <p class="m-foot">Source: <a href="${esc(s.report_url)}" target="_blank" rel="noopener">eosc-catalogues-test results</a>, run of ${esc(romeTime(s.run.generated, 'long'))}.
         Status rules: fail = endpoint not answering as expected; warn = answered, with a failed check or an observation; pass = answered, all checks passed, nothing observed.</p>`;
     $('#modal').hidden = false;
     $('.modal-box').focus();
@@ -563,7 +572,7 @@
       <div class="list-wrap"><table class="node-table list-table"><thead><tr>${spec.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
         <tbody>${spec.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       ${(spec.notes || []).map((x) => `<p class="notes">Note: ${esc(x)}</p>`).join('')}
-      <p class="m-foot">Source: <a href="${esc(s.report_url)}" target="_blank" rel="noopener">eosc-catalogues-test results</a>, run of ${esc(s.run.generated || 'unknown')}.</p>`;
+      <p class="m-foot">Source: <a href="${esc(s.report_url)}" target="_blank" rel="noopener">eosc-catalogues-test results</a>, run of ${esc(romeTime(s.run.generated, 'long'))}.</p>`;
     const rows = [...document.querySelectorAll('.list-table tbody tr')];
     $('#list-q').addEventListener('input', (e) => {
       const q = e.target.value.trim().toLowerCase();

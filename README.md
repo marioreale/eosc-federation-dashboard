@@ -91,7 +91,7 @@ The pop-up of a Node can be linked directly with `#node=<id>`, e.g.
 `.github/workflows/dashboard.yml` does three things:
 
 - It runs the tests on every push and pull request.
-- It builds the dashboard on push to `main`, daily at 06:30 UTC, and on manual dispatch, then uploads `dist/` as the artifact `eosc-federation-dashboard`.
+- It builds the dashboard on push to `main`, daily at 07:30 CET (08:30 CEST in summer; the cron line is 06:30 UTC), and on manual dispatch, then uploads `dist/` as the artifact `eosc-federation-dashboard`.
 - It publishes the same `dist/` to GitHub Pages at
   https://marioreale.github.io/eosc-federation-dashboard/.
 
