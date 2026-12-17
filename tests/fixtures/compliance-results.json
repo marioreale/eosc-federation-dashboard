@@ -1,0 +1,1020 @@
+{
+ "run_id": "web-51",
+ "generated_at": "2026-12-17T18:26:02+00:00",
+ "checklist": {
+  "checklist_version": "3.2",
+  "checklist_date": "2026-09-28"
+ },
+ "approved_names": {
+  "supplied": true,
+  "scoped": false,
+  "count": 20,
+  "source": "checklist/approved-names.txt",
+  "default_used": true,
+  "sha256": "8e6e0cdcec527c4570a2784ba06091c096e46028765fbae6c352dc0985075173",
+  "strict_separators": false
+ },
+ "selection": [],
+ "skipped": [],
+ "approved_names_supplied": true,
+ "nodes": [
+  {
+   "id": "egi",
+   "name": "EGI",
+   "url": "https://www.egi.eu/egi-node",
+   "ad_hoc": false,
+   "fetch": {
+    "http_status": 200,
+    "final_url": "https://www.egi.eu/egi-node",
+    "fetched_at": "2026-12-17T18:21:48+00:00",
+    "error": "",
+    "robots_note": "robots.txt consulted",
+    "screenshot": "egi.png",
+    "crawl_depth": 2,
+    "crawl_note": "depth 2: 192 link(s) on the landing page, 5 followed because they matched a checklist point, 31 matched but dropped by a cap, the rest not relevant to any point; depth 2 added 1 page(s); fetch budget: 36 of 60 used",
+    "children": [
+     {
+      "url": "https://www.egi.eu/terms-of-use",
+      "final_url": "https://www.egi.eu/terms-of-use",
+      "depth": 1,
+      "parent_url": "",
+      "selected_for": [
+       "5b"
+      ],
+      "link_text": "Acceptable Use Policy and Conditions of Use (AUP)",
+      "http_status": 200,
+      "title": "Terms of Use - EGI",
+      "chars": 2362,
+      "error": ""
+     },
+     {
+      "url": "https://www.egi.eu/contact-us/",
+      "final_url": "https://www.egi.eu/contact-us",
+      "depth": 1,
+      "parent_url": "",
+      "selected_for": [
+       "6"
+      ],
+      "link_text": "Contact Us",
+      "http_status": 200,
+      "title": "Contact us - EGI",
+      "chars": 1409,
+      "error": ""
+     },
+     {
+      "url": "https://www.egi.eu/about/",
+      "final_url": "https://www.egi.eu/about",
+      "depth": 1,
+      "parent_url": "",
+      "selected_for": [
+       "2"
+      ],
+      "link_text": "About",
+      "http_status": 200,
+      "title": "About - EGI",
+      "chars": 5696,
+      "error": ""
+     }
+    ],
+    "children_skipped": [
+     "https://www.egi.eu/services/business/ (cap for point 5s)",
+     "https://www.egi.eu/services/federation/ (cap for point 5s)",
+     "https://www.egi.eu/service-contracts/ (cap for point 5s)",
+     "https://www.egi.eu/resources/ (cap for point 5s)",
+     "https://www.egi.eu/services/business/ (cap for point 5s)",
+     "https://www.egi.eu/services/federation/ (cap for point 5s)",
+     "https://www.egi.eu/service-contracts/ (cap for point 5s)",
+     "https://www.egi.eu/resources/ (cap for point 5s)",
+     "https://www.egi.eu/service/check-in/ (cap for point 5s)",
+     "https://www.egi.eu/service/cloud-compute/ (cap for point 5s)",
+     "https://www.egi.eu/service/cloud-container-compute/ (cap for point 5s)",
+     "https://www.egi.eu/service/datahub/ (cap for point 5s)",
+     "https://www.egi.eu/service/data-transfer/ (cap for point 5s)",
+     "https://www.egi.eu/service/fitsm-training/ (cap for point 5s)",
+     "https://www.egi.eu/service/high-throughput-compute/ (cap for point 5s)",
+     "https://www.egi.eu/service/infrastructure-manager/ (cap for point 5s)",
+     "https://www.egi.eu/service/iso-27001-training/ (cap for point 5s)",
+     "https://www.egi.eu/service/notebooks/ (cap for point 5s)",
+     "https://www.egi.eu/service/online-storage/ (cap for point 5s)",
+     "https://www.egi.eu/service/replay/ (cap for point 5s)",
+     "https://www.egi.eu/service/secrets-store/ (cap for point 5s)",
+     "https://www.egi.eu/service/software-distribution/ (cap for point 5s)",
+     "https://www.egi.eu/service/training-infrastructure/ (cap for point 5s)",
+     "https://www.egi.eu/service/workload-manager/ (cap for point 5s)",
+     "https://www.egi.eu/egi-for-eosc/ (cap for point 5s)",
+     "https://www.egi.eu/services-enabling-federated-computing-in-eosc/ (cap for point 5s)",
+     "https://www.egi.eu/services/business/ (cap for point 5s)",
+     "https://www.egi.eu/services/federation/ (cap for point 5s)",
+     "https://www.egi.eu/solution/service-hosting/ (cap for point 5s)",
+     "https://www.egi.eu/resources/ (cap for point 5s)",
+     "https://www.egi.eu/service-contracts/ (cap for point 5s)",
+     "https://www.egi.eu/contact-us/ (already fetched at depth 1)",
+     "https://www.egi.eu/contact-us/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/contact-us/ (already fetched at depth 1)",
+     "https://www.egi.eu/contact-us/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/contact-us/ (already fetched at depth 1)",
+     "https://www.egi.eu/contact-us/ (already fetched at depth 1)",
+     "https://www.egi.eu/contact-us/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/contact-us/ (already fetched at depth 1)",
+     "https://www.egi.eu/contact-us/ (already fetched at depth 1)",
+     "https://www.egi.eu/contact-us/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/about/ (already fetched at depth 1)",
+     "https://www.egi.eu/contact-us/ (already fetched at depth 1)"
+    ]
+   },
+   "results": [
+    {
+     "point_id": "1",
+     "title": "NLP publicly accessible or via EOSC AAI",
+     "verdict": "PASS",
+     "message": "Served content to an anonymous request, satisfying branch (a).",
+     "evidence": [
+      "HTTP 200 anonymously, 7766 characters of text rendered"
+     ],
+     "reviewer_action": ""
+    },
+    {
+     "point_id": "1R",
+     "title": "Linked resources public or via EOSC AAI",
+     "verdict": "MANUAL_REVIEW",
+     "message": "Not assessable in full: it quantifies over every Node Exchange resource reachable through the landing page, including through intermediate pages, and whether a given login is genuinely EOSC AAI compliant is settled under requirement [P.2] of the Production 1.0 Checklist rather than by reading HTML. One level of crawling narrows this but cannot close it.",
+     "evidence": [
+      "7 distinct external host(s) linked from the landing page",
+      "bsky.app",
+      "cdn.egi.eu (EGI User Access Policy (UAP))",
+      "doi.org (Handbook)",
+      "github.com",
+      "www.linkedin.com",
+      "www.youtube.com",
+      "zenodo.org (EGI on Zenodo)",
+      "depth 1: 6 of 6 followed page(s) were served anonymously, so those are publicly accessible"
+     ],
+     "reviewer_action": "Walk the external hosts above; for each resource, confirm it is either anonymous or behind EOSC AAI."
+    },
+    {
+     "point_id": "2",
+     "title": "Scope, users and responsible organisation stated",
+     "verdict": "MANUAL_REVIEW",
+     "message": "Requires reading the page: \"clearly state\" is a judgement about whether the prose conveys scope, intended users, and the responsible organisation to a researcher. Evidence is extracted below so the decision is quick.",
+     "evidence": [
+      "opening main text: \"EGI for EOSC EGI Node Operated by the EGI Foundation on behalf of the EGI Federation, the Node provides scalable compute, storage, data management and advanced digital research services for data-intensive science. It delivers EOSC Core and Federating Capabilities including AAI, catalogue, monitoring, accounting, helpdesk and application deployment management, while supporting multi-node use cases ...\"",
+      "organisation-like names found: About About Us EGI Foundation; About EGI Foundation; EGI Digital Innovation Hub Foundation; EGI Foundation; EGI Infrastructure EGI Community Foundation; EOSC Association",
+      "about page one level down: https://www.egi.eu/about/ (HTTP 200) opening text: \"EGI: Open Ecosystem for Research and Innovation We support data-intensive research with a wide range of advanced computing services EGI is the federation of computing and storage resource providers united by a mission of delivering advanced computing and data ...\""
+     ],
+     "reviewer_action": "Read the extracted text and confirm all three elements are present and clear."
+    },
+    {
+     "point_id": "3",
+     "title": "EOSC logo and official node name visible",
+     "verdict": "MANUAL_REVIEW",
+     "message": "An EOSC-referencing image asset is present, so the logo requirement is likely met. Two things remain human judgements: whether it is \"clearly and visibly\" shown, and whether the node name on the page is the official Tripartite-approved one — it was looked for and not found in the page body, which is not proof of absence, since the <title> is not searched.",
+     "evidence": [
+      "EOSC-referencing image asset(s): 1",
+      "img: EOSC Node EGI in operation",
+      "NONE of the 20 approved name(s) for this node appear in the page body — the phrase \"EOSC Node\" does occur 3 times, but never followed by an approved name — note the <title> is not searched"
+     ],
+     "reviewer_action": "Confirm the logo is visible without scrolling, and check the node name against the Tripartite-approved list."
+    },
+    {
+     "point_id": "4",
+     "title": "Link to the node's page on eosc.eu",
+     "verdict": "PASS",
+     "message": "Links to a specific node entry under eosc.eu/building-the-eosc-federation.",
+     "evidence": [
+      "\"EGI EOSC Node on EOSC Association's website\" -> https://eosc.eu/building-the-eosc-federation/eosc-node-egi"
+     ],
+     "reviewer_action": ""
+    },
+    {
+     "point_id": "5a",
+     "title": "Purpose description for research resources",
+     "verdict": "MANUAL_REVIEW",
+     "message": "Quantifies over \"all Node Exchange research resources offered by the Node\", which cannot be enumerated from the landing page alone. Since checklist v3.2 each resource's purpose description must be on the NLP that presents it (directly or on a page the NLP links to) and in the resource's metadata in the EOSC Catalogue; the tool reads neither the resource list nor the Catalogue.",
+     "evidence": [
+      "192 outbound link(s) on the landing page",
+      "main text length: 5530 characters"
+     ],
+     "reviewer_action": "List the node's Node Exchange resources, then confirm each has an English purpose description on the NLP (or a page it links to) and in its EOSC Catalogue metadata."
+    },
+    {
+     "point_id": "5b",
+     "title": "Acceptable Use Policy (AUP) accessible",
+     "verdict": "PASS",
+     "message": "The landing page links to an Acceptable Use Policy, and the target was fetched and reads like a policy document.",
+     "evidence": [
+      "\"Acceptable Use Policy and Conditions of Use (AUP)\" -> https://www.egi.eu/terms-of-use",
+      "\"terms of use\" -> https://www.egi.eu/terms-of-use/",
+      "followed: https://www.egi.eu/terms-of-use -> HTTP 200, 2362 chars, title: Terms of Use - EGI",
+      "policy wording found: Conditions, Policy, Terms, You shall"
+     ],
+     "reviewer_action": "Confirm it covers all the node's resources and is in English. Checklist v3.2 also requires it in each resource's metadata in the EOSC Catalogue, which this tool does not read."
+    },
+    {
+     "point_id": "5c",
+     "title": "User Access Policy (UAP) accessible",
+     "verdict": "PASS",
+     "message": "The landing page links to what appears to be a User Access Policy. The link target was not fetched (it is a PDF document, which the tool does not download or read), so this is a pointer, not a verified document.",
+     "evidence": [
+      "\"EGI User Access Policy (UAP)\" -> https://cdn.egi.eu/app/uploads/2026/09/EGI-User-Access-Policy-v1.0.pdf"
+     ],
+     "reviewer_action": "Open the PDF and confirm it is a User Access Policy, in English. No --depth setting will fetch it. Checklist v3.2 also requires it in each resource's metadata in the EOSC Catalogue, which this tool does not read."
+    },
+    {
+     "point_id": "6",
+     "title": "Means of contacting the node helpdesk",
+     "verdict": "PASS",
+     "message": "The landing page links to a route identified as a helpdesk or user support.",
+     "evidence": [
+      "\"EGI EOSC Node Helpdesk\" -> mailto:helpdesk@ggus.org",
+      "\"EGI EOSC Node Helpdesk\" -> mailto:helpdesk@ggus.org"
+     ],
+     "reviewer_action": "Confirm the route reaches the node's user support. A helpdesk behind a sign-in form is still a means of contact, but note it."
+    },
+    {
+     "point_id": "7",
+     "title": "The page is in English",
+     "verdict": "PASS",
+     "message": "The main content is English and the page declares English.",
+     "evidence": [
+      "declared lang attribute: \"en\"",
+      "detected language: en (confidence 1.0)"
+     ],
+     "reviewer_action": ""
+    }
+   ],
+   "results_depth_1": [
+    {
+     "point_id": "1",
+     "title": "NLP publicly accessible or via EOSC AAI",
+     "verdict": "PASS",
+     "message": "Served content to an anonymous request, satisfying branch (a).",
+     "evidence": [
+      "HTTP 200 anonymously, 7766 characters of text rendered"
+     ],
+     "reviewer_action": ""
+    },
+    {
+     "point_id": "1R",
+     "title": "Linked resources public or via EOSC AAI",
+     "verdict": "MANUAL_REVIEW",
+     "message": "Not assessable in full: it quantifies over every Node Exchange resource reachable through the landing page, including through intermediate pages, and whether a given login is genuinely EOSC AAI compliant is settled under requirement [P.2] of the Production 1.0 Checklist rather than by reading HTML. One level of crawling narrows this but cannot close it.",
+     "evidence": [
+      "7 distinct external host(s) linked from the landing page",
+      "bsky.app",
+      "cdn.egi.eu (EGI User Access Policy (UAP))",
+      "doi.org (Handbook)",
+      "github.com",
+      "www.linkedin.com",
+      "www.youtube.com",
+      "zenodo.org (EGI on Zenodo)",
+      "depth 1: 5 of 5 followed page(s) were served anonymously, so those are publicly accessible"
+     ],
+     "reviewer_action": "Walk the external hosts above; for each resource, confirm it is either anonymous or behind EOSC AAI."
+    },
+    {
+     "point_id": "2",
+     "title": "Scope, users and responsible organisation stated",
+     "verdict": "MANUAL_REVIEW",
+     "message": "Requires reading the page: \"clearly state\" is a judgement about whether the prose conveys scope, intended users, and the responsible organisation to a researcher. Evidence is extracted below so the decision is quick.",
+     "evidence": [
+      "opening main text: \"EGI for EOSC EGI Node Operated by the EGI Foundation on behalf of the EGI Federation, the Node provides scalable compute, storage, data management and advanced digital research services for data-intensive science. It delivers EOSC Core and Federating Capabilities including AAI, catalogue, monitoring, accounting, helpdesk and application deployment management, while supporting multi-node use cases ...\"",
+      "organisation-like names found: About About Us EGI Foundation; About EGI Foundation; EGI Digital Innovation Hub Foundation; EGI Foundation; EGI Infrastructure EGI Community Foundation; EOSC Association",
+      "about page one level down: https://www.egi.eu/about/ (HTTP 200) opening text: \"EGI: Open Ecosystem for Research and Innovation We support data-intensive research with a wide range of advanced computing services EGI is the federation of computing and storage resource providers united by a mission of delivering advanced computing and data ...\""
+     ],
+     "reviewer_action": "Read the extracted text and confirm all three elements are present and clear."
+    },
+    {
+     "point_id": "3",
+     "title": "EOSC logo and official node name visible",
+     "verdict": "MANUAL_REVIEW",
+     "message": "An EOSC-referencing image asset is present, so the logo requirement is likely met. Two things remain human judgements: whether it is \"clearly and visibly\" shown, and whether the node name on the page is the official Tripartite-approved one — it was looked for and not found in the page body, which is not proof of absence, since the <title> is not searched.",
+     "evidence": [
+      "EOSC-referencing image asset(s): 1",
+      "img: EOSC Node EGI in operation",
+      "NONE of the 20 approved name(s) for this node appear in the page body — the phrase \"EOSC Node\" does occur 3 times, but never followed by an approved name — note the <title> is not searched"
+     ],
+     "reviewer_action": "Confirm the logo is visible without scrolling, and check the node name against the Tripartite-approved list."
+    },
+    {
+     "point_id": "4",
+     "title": "Link to the node's page on eosc.eu",
+     "verdict": "PASS",
+     "message": "Links to a specific node entry under eosc.eu/building-the-eosc-federation.",
+     "evidence": [
+      "\"EGI EOSC Node on EOSC Association's website\" -> https://eosc.eu/building-the-eosc-federation/eosc-node-egi"
+     ],
+     "reviewer_action": ""
+    },
+    {
+     "point_id": "5a",
+     "title": "Purpose description for research resources",
+     "verdict": "MANUAL_REVIEW",
+     "message": "Quantifies over \"all Node Exchange research resources offered by the Node\", which cannot be enumerated from the landing page alone. Since checklist v3.2 each resource's purpose description must be on the NLP that presents it (directly or on a page the NLP links to) and in the resource's metadata in the EOSC Catalogue; the tool reads neither the resource list nor the Catalogue.",
+     "evidence": [
+      "192 outbound link(s) on the landing page",
+      "main text length: 5530 characters"
+     ],
+     "reviewer_action": "List the node's Node Exchange resources, then confirm each has an English purpose description on the NLP (or a page it links to) and in its EOSC Catalogue metadata."
+    },
+    {
+     "point_id": "5b",
+     "title": "Acceptable Use Policy (AUP) accessible",
+     "verdict": "PASS",
+     "message": "The landing page links to an Acceptable Use Policy, and the target was fetched and reads like a policy document.",
+     "evidence": [
+      "\"Acceptable Use Policy and Conditions of Use (AUP)\" -> https://www.egi.eu/terms-of-use",
+      "\"terms of use\" -> https://www.egi.eu/terms-of-use/",
+      "followed: https://www.egi.eu/terms-of-use -> HTTP 200, 2362 chars, title: Terms of Use - EGI",
+      "policy wording found: Conditions, Policy, Terms, You shall"
+     ],
+     "reviewer_action": "Confirm it covers all the node's resources and is in English. Checklist v3.2 also requires it in each resource's metadata in the EOSC Catalogue, which this tool does not read."
+    },
+    {
+     "point_id": "5c",
+     "title": "User Access Policy (UAP) accessible",
+     "verdict": "PASS",
+     "message": "The landing page links to what appears to be a User Access Policy. The link target was not fetched (it is a PDF document, which the tool does not download or read), so this is a pointer, not a verified document.",
+     "evidence": [
+      "\"EGI User Access Policy (UAP)\" -> https://cdn.egi.eu/app/uploads/2026/09/EGI-User-Access-Policy-v1.0.pdf"
+     ],
+     "reviewer_action": "Open the PDF and confirm it is a User Access Policy, in English. No --depth setting will fetch it. Checklist v3.2 also requires it in each resource's metadata in the EOSC Catalogue, which this tool does not read."
+    },
+    {
+     "point_id": "6",
+     "title": "Means of contacting the node helpdesk",
+     "verdict": "PASS",
+     "message": "The landing page links to a route identified as a helpdesk or user support.",
+     "evidence": [
+      "\"EGI EOSC Node Helpdesk\" -> mailto:helpdesk@ggus.org",
+      "\"EGI EOSC Node Helpdesk\" -> mailto:helpdesk@ggus.org"
+     ],
+     "reviewer_action": "Confirm the route reaches the node's user support. A helpdesk behind a sign-in form is still a means of contact, but note it."
+    },
+    {
+     "point_id": "7",
+     "title": "The page is in English",
+     "verdict": "PASS",
+     "message": "The main content is English and the page declares English.",
+     "evidence": [
+      "declared lang attribute: \"en\"",
+      "detected language: en (confidence 1.0)"
+     ],
+     "reviewer_action": ""
+    }
+   ]
+  },
+  {
+   "id": "geant",
+   "name": "GÉANT",
+   "url": "https://geant.org/geant-eosc-node/",
+   "ad_hoc": false,
+   "fetch": {
+    "http_status": 403,
+    "final_url": "https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+    "fetched_at": "2026-12-17T18:22:14+00:00",
+    "error": "",
+    "robots_note": "no robots.txt (HTTP 403); nothing disallowed",
+    "screenshot": "geant.png",
+    "crawl_depth": 2,
+    "crawl_note": "depth 2: 2 link(s) on the landing page, 0 followed because they matched a checklist point, 0 matched but dropped by a cap, the rest not relevant to any point; depth 2 added 0 page(s); fetch budget: 36 of 60 used",
+    "children": [],
+    "children_skipped": []
+   },
+   "results": [
+    {
+     "point_id": "1",
+     "title": "NLP publicly accessible or via EOSC AAI",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "1R",
+     "title": "Linked resources public or via EOSC AAI",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "2",
+     "title": "Scope, users and responsible organisation stated",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "3",
+     "title": "EOSC logo and official node name visible",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "4",
+     "title": "Link to the node's page on eosc.eu",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "5a",
+     "title": "Purpose description for research resources",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "5b",
+     "title": "Acceptable Use Policy (AUP) accessible",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "5c",
+     "title": "User Access Policy (UAP) accessible",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "6",
+     "title": "Means of contacting the node helpdesk",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "7",
+     "title": "The page is in English",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    }
+   ],
+   "results_depth_1": [
+    {
+     "point_id": "1",
+     "title": "NLP publicly accessible or via EOSC AAI",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "1R",
+     "title": "Linked resources public or via EOSC AAI",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "2",
+     "title": "Scope, users and responsible organisation stated",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "3",
+     "title": "EOSC logo and official node name visible",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "4",
+     "title": "Link to the node's page on eosc.eu",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "5a",
+     "title": "Purpose description for research resources",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "5b",
+     "title": "Acceptable Use Policy (AUP) accessible",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "5c",
+     "title": "User Access Policy (UAP) accessible",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "6",
+     "title": "Means of contacting the node helpdesk",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    },
+    {
+     "point_id": "7",
+     "title": "The page is in English",
+     "verdict": "FIREWALL",
+     "message": "HTTP 403: the site answered with a bot-protection challenge (Cloudflare's \"Performing security verification\" page) instead of the landing page. The server is up and responding, but the challenge is all this tool was shown, so nothing can be asserted about this point, either way.",
+     "evidence": [
+      "HTTP 403",
+      "page title: 'Just a moment...'",
+      "challenge wording seen: Just a moment, Performing security verification, verifies you are not a bot, ?ki-cf-, Cloudflare",
+      "final URL: https://geant.org/geant-eosc-node/?ki-cf-botcl=1",
+      "text captured: 313 characters (the challenge page)"
+     ],
+     "reviewer_action": "Open the URL in a normal browser and assess the page by hand; a later run may be served the page."
+    }
+   ]
+  },
+  {
+   "id": "eosc-ch",
+   "name": "EOSC Node Switzerland",
+   "url": "https://eosc.ch/",
+   "ad_hoc": false,
+   "fetch": {
+    "http_status": 200,
+    "final_url": "https://eosc.ch/",
+    "fetched_at": "2026-12-17T18:25:36+00:00",
+    "error": "",
+    "robots_note": "robots.txt consulted",
+    "screenshot": "eosc-ch.png",
+    "crawl_depth": 2,
+    "crawl_note": "depth 2: 18 link(s) on the landing page, 6 followed because they matched a checklist point, 2 matched but dropped by a cap, the rest not relevant to any point; depth 2 added 2 page(s); fetch budget: 39 of 60 used",
+    "children": [
+     {
+      "url": "https://eosc.ch/user-access-policy/",
+      "final_url": "https://eosc.ch/user-access-policy/",
+      "depth": 1,
+      "parent_url": "",
+      "selected_for": [
+       "5c"
+      ],
+      "link_text": "User access policy",
+      "http_status": 200,
+      "title": "User access policy – EOSC-CH",
+      "chars": 47,
+      "error": ""
+     },
+     {
+      "url": "https://eosc.ch/contact/",
+      "final_url": "https://eosc.ch/contact/",
+      "depth": 1,
+      "parent_url": "",
+      "selected_for": [
+       "6"
+      ],
+      "link_text": "Contact",
+      "http_status": 200,
+      "title": "Contact – EOSC-CH",
+      "chars": 98,
+      "error": ""
+     },
+     {
+      "url": "https://eosc.ch/about/",
+      "final_url": "https://eosc.ch/about/",
+      "depth": 1,
+      "parent_url": "",
+      "selected_for": [
+       "2"
+      ],
+      "link_text": "EOSC Node Switzerland",
+      "http_status": 200,
+      "title": "EOSC Node Switzerland – EOSC-CH",
+      "chars": 2788,
+      "error": ""
+     }
+    ],
+    "children_skipped": [
+     "https://eosc.ch/about/consortium/ (cap for point 2)",
+     "https://eosc.ch/about/eosc-ch-charter/ (cap for point 2)",
+     "https://eosc.ch/user-access-policy/ (already fetched at depth 1)",
+     "https://eosc.ch/contact/ (already fetched at depth 1)",
+     "https://eosc.ch/about/ (already fetched at depth 1)",
+     "https://eosc.ch/about/eosc-federation/ (already fetched at depth 1)",
+     "https://eosc.ch/about/eosc-ch-charter/ (depth 2 cap for point 2)",
+     "https://eosc.ch/user-access-policy/ (already fetched at depth 1)",
+     "https://eosc.ch/contact/ (already fetched at depth 1)",
+     "https://eosc.ch/about/ (already fetched at depth 1)",
+     "https://eosc.ch/about/eosc-federation/ (already fetched at depth 1)",
+     "https://eosc.ch/about/consortium/ (already fetched at depth 1)",
+     "https://eosc.ch/user-access-policy/ (already fetched at depth 1)",
+     "https://eosc.ch/contact/ (already fetched at depth 1)",
+     "https://eosc.ch/about/ (already fetched at depth 1)",
+     "https://eosc.ch/about/eosc-federation/ (already fetched at depth 1)",
+     "https://eosc.ch/about/consortium/ (already fetched at depth 1)",
+     "https://eosc.ch/about/eosc-ch-charter/ (already fetched at depth 1)",
+     "https://eosc.ch/user-access-policy/ (already fetched at depth 1)",
+     "https://eosc.ch/contact/ (already fetched at depth 1)",
+     "https://eosc.ch/about/ (already fetched at depth 1)",
+     "https://eosc.ch/about/eosc-federation/ (already fetched at depth 1)",
+     "https://eosc.ch/about/consortium/ (already fetched at depth 1)",
+     "https://eosc.ch/about/eosc-ch-charter/ (already fetched at depth 1)",
+     "https://eosc.ch/user-access-policy/ (already fetched at depth 1)",
+     "https://eosc.ch/contact/ (already fetched at depth 1)",
+     "https://eosc.ch/about/ (already fetched at depth 1)",
+     "https://eosc.ch/about/eosc-federation/ (already fetched at depth 1)",
+     "https://eosc.ch/about/consortium/ (already fetched at depth 1)",
+     "https://eosc.ch/about/eosc-ch-charter/ (already fetched at depth 1)",
+     "https://eosc.ch/user-access-policy/ (already fetched at depth 1)",
+     "https://eosc.ch/contact/ (already fetched at depth 1)",
+     "https://eosc.ch/about/ (already fetched at depth 1)",
+     "https://eosc.ch/about/eosc-federation/ (already fetched at depth 1)",
+     "https://eosc.ch/about/consortium/ (already fetched at depth 1)",
+     "https://eosc.ch/about/eosc-ch-charter/ (already fetched at depth 1)"
+    ]
+   },
+   "results": [
+    {
+     "point_id": "1",
+     "title": "NLP publicly accessible or via EOSC AAI",
+     "verdict": "PASS",
+     "message": "Served content to an anonymous request, satisfying branch (a).",
+     "evidence": [
+      "HTTP 200 anonymously, 1233 characters of text rendered"
+     ],
+     "reviewer_action": ""
+    },
+    {
+     "point_id": "1R",
+     "title": "Linked resources public or via EOSC AAI",
+     "verdict": "MANUAL_REVIEW",
+     "message": "Not assessable in full: it quantifies over every Node Exchange resource reachable through the landing page, including through intermediate pages, and whether a given login is genuinely EOSC AAI compliant is settled under requirement [P.2] of the Production 1.0 Checklist rather than by reading HTML. One level of crawling narrows this but cannot close it.",
+     "evidence": [
+      "0 distinct external host(s) linked from the landing page",
+      "depth 1: 8 of 8 followed page(s) were served anonymously, so those are publicly accessible"
+     ],
+     "reviewer_action": "Walk the external hosts above; for each resource, confirm it is either anonymous or behind EOSC AAI."
+    },
+    {
+     "point_id": "2",
+     "title": "Scope, users and responsible organisation stated",
+     "verdict": "MANUAL_REVIEW",
+     "message": "Requires reading the page: \"clearly state\" is a judgement about whether the prose conveys scope, intended users, and the responsible organisation to a researcher. Evidence is extracted below so the decision is quick.",
+     "evidence": [
+      "opening main text: \"Welcome to EOSC Node Switzerland EOSC Node Switzerland is your gateway to Swiss research data, services and infrastructures. The node connects researchers at Swiss institutions with resources across the EOSC Federation, and makes Swiss resources available to researchers across Europe. EOSC Node Switzerland (EOSC-CH) is part of the EOSC Federation and is coordinated by ETH Zurich, with SERI, the SN...\"",
+      "organisation-like names found: Node Switzerland EOSC Federation Consortium",
+      "about page one level down: https://eosc.ch/about/ (HTTP 200) opening text: \"EOSC Node Switzerland Connecting Swiss research to the European Open Science Cloud. EOSC-CH is Switzerland’s national entry point to the EOSC Federation. It connects Swiss data, services and infrastructures to Europe – and European resources to Swiss researche...\""
+     ],
+     "reviewer_action": "Read the extracted text and confirm all three elements are present and clear."
+    },
+    {
+     "point_id": "3",
+     "title": "EOSC logo and official node name visible",
+     "verdict": "MANUAL_REVIEW",
+     "message": "An EOSC-referencing image asset is present, so the logo requirement is likely met. Two things remain human judgements: whether it is \"clearly and visibly\" shown, and whether the name found is this node's own — an approved name was found in the page body, but the list supplied is unscoped, so it does not say which node the name belongs to.",
+     "evidence": [
+      "EOSC-referencing image asset(s): 2",
+      "img: EOSC Node Switzerland",
+      "img: EOSC Node Switzerland",
+      "approved name matched from the unscoped list: \"EOSC Node | Switzerland\" (the page writes it \"EOSC Node Switzerland\") — the list does not say which name belongs to which node, so this does not establish it is this node's own name"
+     ],
+     "reviewer_action": "Confirm the EOSC logo is visible without scrolling. Confirm the matched name is this node's own; the list supplied does not say."
+    },
+    {
+     "point_id": "4",
+     "title": "Link to the node's page on eosc.eu",
+     "verdict": "FAIL",
+     "message": "No link to eosc.eu was found on the landing page.",
+     "evidence": [
+      "18 link(s) examined, none pointing to eosc.eu",
+      "the node's dedicated page exists at https://eosc.eu/building-the-eosc-federation/eosc-node-switzerland/ but is not linked from here",
+      "note: only 18 links captured, low for a landing page — the DOM was nonetheless complete, so absence stands"
+     ],
+     "reviewer_action": ""
+    },
+    {
+     "point_id": "5a",
+     "title": "Purpose description for research resources",
+     "verdict": "MANUAL_REVIEW",
+     "message": "Quantifies over \"all Node Exchange research resources offered by the Node\", which cannot be enumerated from the landing page alone. Since checklist v3.2 each resource's purpose description must be on the NLP that presents it (directly or on a page the NLP links to) and in the resource's metadata in the EOSC Catalogue; the tool reads neither the resource list nor the Catalogue.",
+     "evidence": [
+      "18 outbound link(s) on the landing page",
+      "main text length: 1006 characters"
+     ],
+     "reviewer_action": "List the node's Node Exchange resources, then confirm each has an English purpose description on the NLP (or a page it links to) and in its EOSC Catalogue metadata."
+    },
+    {
+     "point_id": "5b",
+     "title": "Acceptable Use Policy (AUP) accessible",
+     "verdict": "MANUAL_REVIEW",
+     "message": "No pointer to an Acceptable Use Policy was found on the NLP, but it links to a User Access Policy. Checklist v3.2 allows the AUP and the UAP to be provided through the same, single document, so this may satisfy the point.",
+     "evidence": [
+      "18 link(s) on the landing page examined, none matching an Acceptable Use Policy",
+      "8 linked page(s) read, none linking to an Acceptable Use Policy: https://eosc.ch/user-access-policy/, https://eosc.ch/contact/, https://eosc.ch/about/, https://eosc.ch/about/eosc-federation/, https://eosc.ch/resource-catalogue/ ...",
+      "a User Access Policy: \"User access policy\" -> https://eosc.ch/user-access-policy/",
+      "a User Access Policy via https://eosc.ch/user-access-policy/: \"User access policy – EOSC-CH\" -> https://eosc.ch/user-access-policy/"
+     ],
+     "reviewer_action": "Open the linked a User Access Policy and confirm it also serves as an Acceptable Use Policy for every Node Exchange resource the page presents. Checklist v3.2 also requires it in each resource's metadata in the EOSC Catalogue, which this tool does not read."
+    },
+    {
+     "point_id": "5c",
+     "title": "User Access Policy (UAP) accessible",
+     "verdict": "MANUAL_REVIEW",
+     "message": "The link target was fetched but does not read like a User Access Policy: 47 characters of main text and little substance. It may be a landing stub that points further on.",
+     "evidence": [
+      "followed: https://eosc.ch/user-access-policy/ -> HTTP 200",
+      "title: User access policy – EOSC-CH"
+     ],
+     "reviewer_action": "Open the target and find where a User Access Policy is actually published."
+    },
+    {
+     "point_id": "6",
+     "title": "Means of contacting the node helpdesk",
+     "verdict": "MANUAL_REVIEW",
+     "message": "A contact page exists and offers a way to get in touch, but nothing on it identifies a helpdesk specifically. The checklist asks for the node helpdesk, and general enquiries may not satisfy that.",
+     "evidence": [
+      "\"Contact\" -> https://eosc.ch/contact/",
+      "followed: https://eosc.ch/contact/ -> HTTP 200",
+      "address given: mailto:eosc@sl.ethz.ch"
+     ],
+     "reviewer_action": "Confirm whether any route reaches the node's user support, not a general mailbox or an unrelated service."
+    },
+    {
+     "point_id": "7",
+     "title": "The page is in English",
+     "verdict": "PASS",
+     "message": "The main content is English and the page declares English.",
+     "evidence": [
+      "declared lang attribute: \"en-GB\"",
+      "detected language: en (confidence 1.0)"
+     ],
+     "reviewer_action": ""
+    }
+   ],
+   "results_depth_1": [
+    {
+     "point_id": "1",
+     "title": "NLP publicly accessible or via EOSC AAI",
+     "verdict": "PASS",
+     "message": "Served content to an anonymous request, satisfying branch (a).",
+     "evidence": [
+      "HTTP 200 anonymously, 1233 characters of text rendered"
+     ],
+     "reviewer_action": ""
+    },
+    {
+     "point_id": "1R",
+     "title": "Linked resources public or via EOSC AAI",
+     "verdict": "MANUAL_REVIEW",
+     "message": "Not assessable in full: it quantifies over every Node Exchange resource reachable through the landing page, including through intermediate pages, and whether a given login is genuinely EOSC AAI compliant is settled under requirement [P.2] of the Production 1.0 Checklist rather than by reading HTML. One level of crawling narrows this but cannot close it.",
+     "evidence": [
+      "0 distinct external host(s) linked from the landing page",
+      "depth 1: 6 of 6 followed page(s) were served anonymously, so those are publicly accessible"
+     ],
+     "reviewer_action": "Walk the external hosts above; for each resource, confirm it is either anonymous or behind EOSC AAI."
+    },
+    {
+     "point_id": "2",
+     "title": "Scope, users and responsible organisation stated",
+     "verdict": "MANUAL_REVIEW",
+     "message": "Requires reading the page: \"clearly state\" is a judgement about whether the prose conveys scope, intended users, and the responsible organisation to a researcher. Evidence is extracted below so the decision is quick.",
+     "evidence": [
+      "opening main text: \"Welcome to EOSC Node Switzerland EOSC Node Switzerland is your gateway to Swiss research data, services and infrastructures. The node connects researchers at Swiss institutions with resources across the EOSC Federation, and makes Swiss resources available to researchers across Europe. EOSC Node Switzerland (EOSC-CH) is part of the EOSC Federation and is coordinated by ETH Zurich, with SERI, the SN...\"",
+      "organisation-like names found: Node Switzerland EOSC Federation Consortium",
+      "about page one level down: https://eosc.ch/about/ (HTTP 200) opening text: \"EOSC Node Switzerland Connecting Swiss research to the European Open Science Cloud. EOSC-CH is Switzerland’s national entry point to the EOSC Federation. It connects Swiss data, services and infrastructures to Europe – and European resources to Swiss researche...\""
+     ],
+     "reviewer_action": "Read the extracted text and confirm all three elements are present and clear."
+    },
+    {
+     "point_id": "3",
+     "title": "EOSC logo and official node name visible",
+     "verdict": "MANUAL_REVIEW",
+     "message": "An EOSC-referencing image asset is present, so the logo requirement is likely met. Two things remain human judgements: whether it is \"clearly and visibly\" shown, and whether the name found is this node's own — an approved name was found in the page body, but the list supplied is unscoped, so it does not say which node the name belongs to.",
+     "evidence": [
+      "EOSC-referencing image asset(s): 2",
+      "img: EOSC Node Switzerland",
+      "img: EOSC Node Switzerland",
+      "approved name matched from the unscoped list: \"EOSC Node | Switzerland\" (the page writes it \"EOSC Node Switzerland\") — the list does not say which name belongs to which node, so this does not establish it is this node's own name"
+     ],
+     "reviewer_action": "Confirm the EOSC logo is visible without scrolling. Confirm the matched name is this node's own; the list supplied does not say."
+    },
+    {
+     "point_id": "4",
+     "title": "Link to the node's page on eosc.eu",
+     "verdict": "FAIL",
+     "message": "No link to eosc.eu was found on the landing page.",
+     "evidence": [
+      "18 link(s) examined, none pointing to eosc.eu",
+      "the node's dedicated page exists at https://eosc.eu/building-the-eosc-federation/eosc-node-switzerland/ but is not linked from here",
+      "note: only 18 links captured, low for a landing page — the DOM was nonetheless complete, so absence stands"
+     ],
+     "reviewer_action": ""
+    },
+    {
+     "point_id": "5a",
+     "title": "Purpose description for research resources",
+     "verdict": "MANUAL_REVIEW",
+     "message": "Quantifies over \"all Node Exchange research resources offered by the Node\", which cannot be enumerated from the landing page alone. Since checklist v3.2 each resource's purpose description must be on the NLP that presents it (directly or on a page the NLP links to) and in the resource's metadata in the EOSC Catalogue; the tool reads neither the resource list nor the Catalogue.",
+     "evidence": [
+      "18 outbound link(s) on the landing page",
+      "main text length: 1006 characters"
+     ],
+     "reviewer_action": "List the node's Node Exchange resources, then confirm each has an English purpose description on the NLP (or a page it links to) and in its EOSC Catalogue metadata."
+    },
+    {
+     "point_id": "5b",
+     "title": "Acceptable Use Policy (AUP) accessible",
+     "verdict": "MANUAL_REVIEW",
+     "message": "No pointer to an Acceptable Use Policy was found on the NLP, but it links to a User Access Policy. Checklist v3.2 allows the AUP and the UAP to be provided through the same, single document, so this may satisfy the point.",
+     "evidence": [
+      "18 link(s) on the landing page examined, none matching an Acceptable Use Policy",
+      "6 linked page(s) read, none linking to an Acceptable Use Policy: https://eosc.ch/user-access-policy/, https://eosc.ch/contact/, https://eosc.ch/about/, https://eosc.ch/about/eosc-federation/, https://eosc.ch/resource-catalogue/ ...",
+      "a User Access Policy: \"User access policy\" -> https://eosc.ch/user-access-policy/",
+      "a User Access Policy via https://eosc.ch/user-access-policy/: \"User access policy – EOSC-CH\" -> https://eosc.ch/user-access-policy/"
+     ],
+     "reviewer_action": "Open the linked a User Access Policy and confirm it also serves as an Acceptable Use Policy for every Node Exchange resource the page presents. Checklist v3.2 also requires it in each resource's metadata in the EOSC Catalogue, which this tool does not read."
+    },
+    {
+     "point_id": "5c",
+     "title": "User Access Policy (UAP) accessible",
+     "verdict": "MANUAL_REVIEW",
+     "message": "The link target was fetched but does not read like a User Access Policy: 47 characters of main text and little substance. It may be a landing stub that points further on.",
+     "evidence": [
+      "followed: https://eosc.ch/user-access-policy/ -> HTTP 200",
+      "title: User access policy – EOSC-CH"
+     ],
+     "reviewer_action": "Open the target and find where a User Access Policy is actually published."
+    },
+    {
+     "point_id": "6",
+     "title": "Means of contacting the node helpdesk",
+     "verdict": "MANUAL_REVIEW",
+     "message": "A contact page exists and offers a way to get in touch, but nothing on it identifies a helpdesk specifically. The checklist asks for the node helpdesk, and general enquiries may not satisfy that.",
+     "evidence": [
+      "\"Contact\" -> https://eosc.ch/contact/",
+      "followed: https://eosc.ch/contact/ -> HTTP 200",
+      "address given: mailto:eosc@sl.ethz.ch"
+     ],
+     "reviewer_action": "Confirm whether any route reaches the node's user support, not a general mailbox or an unrelated service."
+    },
+    {
+     "point_id": "7",
+     "title": "The page is in English",
+     "verdict": "PASS",
+     "message": "The main content is English and the page declares English.",
+     "evidence": [
+      "declared lang attribute: \"en-GB\"",
+      "detected language: en (confidence 1.0)"
+     ],
+     "reviewer_action": ""
+    }
+   ]
+  }
+ ]
+}

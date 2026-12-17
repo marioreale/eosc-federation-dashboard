@@ -201,7 +201,11 @@
         const sl = slices();
         FAMILIES.forEach((f) => {
           const s = sl[f];
-          el('rect', { x: s.x, y: 0, width: s.w, height: size.h, rx: 10, class: `band band-${f}` }, svg);
+          // The Infrastructure slice holds one Node (the EEN): its band stops
+          // under it, and the Node Explorer magic box fills the rest.
+          const h = f === 'infra' ? FLAT.TOP + FLAT.ROW + FLAT.PAD : size.h;
+          el('rect', { x: s.x, y: 0, width: s.w, height: h, rx: 10, class: `band band-${f}` }, svg);
+          if (f === 'infra') explorerBox(svg, s.x, h + FLAT.GAP, s.w, size.h - h - FLAT.GAP);
           const n = NODES.filter((x) => x.family === f).length;
           const t = el('text', { x: s.x + s.w / 2, y: 34, class: 'ring-label slice-label', 'text-anchor': 'middle' }, svg);
           t.textContent = DATA.families[f];
@@ -231,6 +235,29 @@
       },
     },
   };
+
+  // ---------- Node Explorer magic box ----------------------------------------
+  // A drop target under the EEN in the Map view: dropping a Node there opens
+  // the Node Explorer pop-up, and the Node goes back where it was.
+  const DROP = {};
+  function explorerBox(svg, x, y, w, h) {
+    Object.assign(DROP, { x, y, w, h });
+    const g = el('g', { class: 'magic-box', id: 'magic-box' }, svg);
+    el('rect', { x, y, width: w, height: h, rx: 10, class: 'magic-bg' }, g);
+    el('rect', { x: x + 8, y: y + 8, width: w - 16, height: h - 16, rx: 8, class: 'magic-target' }, g);
+    const cx = x + w / 2;
+    const t = el('text', { x: cx, y: y + 40, class: 'ring-label slice-label magic-title', 'text-anchor': 'middle' }, g);
+    ['Node Explorer', 'magic box'].forEach((s, k) => { el('tspan', { x: cx, dy: k ? 20 : 0 }, t).textContent = s; });
+    const cap = el('text', { x: cx, y: y + 92, class: 'magic-caption', 'text-anchor': 'middle' }, g);
+    wrap('drag and drop a node here to get more information about it', 22).forEach((s, k) => {
+      el('tspan', { x: cx, dy: k ? 17 : 0 }, cap).textContent = s;
+    });
+    // A Node-shaped dashed outline with an arrow, in the middle of the free space.
+    const my = y + 92 + (h - 92) / 2;
+    el('rect', { x: cx - 52, y: my - 26, width: 104, height: 52, rx: 12, class: 'magic-slot' }, g);
+    el('path', { d: `M ${cx} ${my - 14} v 22 m -9 -9 l 9 9 l 9 -9`, class: 'magic-arrow' }, g);
+  }
+  const inDrop = (at) => DROP.w && at.x >= DROP.x && at.x <= DROP.x + DROP.w && at.y >= DROP.y && at.y <= DROP.y + DROP.h;
 
   function el(tag, attrs, parent) {
     const e = document.createElementNS(SVGNS, tag);
@@ -320,7 +347,7 @@
   function draggable(view, svg, g, n, p) {
     const o = offsets[view][n.id];
     if (o) moveNode(view, g, n, p, o.x, o.y);
-    let start = null;
+    let start = null, last = null;
     const point = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
     const end = () => {
       if (!start) return;
@@ -332,7 +359,14 @@
         g.classList.remove('dragging');
         g.dataset.dragged = '1'; // swallow the click that follows the release
         setTimeout(() => delete g.dataset.dragged, 0);
-        saveOffsets(view);
+        const box = view === 'map' && $('#magic-box');
+        if (box) box.classList.remove('armed', 'over');
+        if (box && last && inDrop(last)) {
+          // Dropped on the Node Explorer magic box: back to where it was, and explore it.
+          moveNode(view, g, n, p, start.from.x, start.from.y);
+          saveOffsets(view);
+          openExplorer(n.id);
+        } else saveOffsets(view);
       }
       start = null;
     };
@@ -344,15 +378,19 @@
         g.classList.add('dragging');
         svg.appendChild(g); // bring the moved Node to the front
         $('#tooltip').hidden = true;
+        if (view === 'map') $('#magic-box').classList.add('armed');
       }
       e.preventDefault();
       const at = point(e);
+      last = at;
+      if (view === 'map') $('#magic-box').classList.toggle('over', inDrop(at));
       moveNode(view, g, n, p, at.x - start.x, at.y - start.y);
     };
     g.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || !e.isPrimary) return;
       const at = point(e), cur = offsets[view][n.id] || { x: 0, y: 0 };
-      start = { x: at.x - cur.x, y: at.y - cur.y, cx: e.clientX, cy: e.clientY, id: e.pointerId };
+      start = { x: at.x - cur.x, y: at.y - cur.y, cx: e.clientX, cy: e.clientY, id: e.pointerId, from: { ...cur } };
+      last = null;
       // Listen on the window so a release outside the Node still ends the drag.
       window.addEventListener('pointermove', move);
       window.addEventListener('pointerup', end);
@@ -476,6 +514,7 @@
             ${n.eosc_page ? `<a href="${esc(n.eosc_page)}" target="_blank" rel="noopener">Node page on eosc.eu</a>` : ''}
             ${n.landing_page ? `<a href="${esc(n.landing_page)}" target="_blank" rel="noopener">Node Landing Page</a>` : '<span class="notes">No landing page in the tracking spreadsheet</span>'}
             ${n.resource_hub ? `<a href="${esc(n.resource_hub)}" target="_blank" rel="noopener">EEN Resource Hub</a>` : ''}
+            <button type="button" class="link-btn" data-explore="${esc(n.id)}">Open in the Node Explorer</button>
           </div>
         </div>
       </div>
@@ -487,9 +526,126 @@
       ${untested}
       <p class="m-foot">Source: <a href="${esc(s.report_url)}" target="_blank" rel="noopener">eosc-catalogues-test results</a>, run of ${esc(romeTime(s.run.generated, 'long'))}.
         Status rules: fail = endpoint not answering as expected; warn = answered, with a failed check or an observation; pass = answered, all checks passed, nothing observed.</p>`;
-    $('#modal').hidden = false;
-    $('.modal-box').focus();
+    $('[data-explore]').addEventListener('click', () => openExplorer(id));
+    showModal(false);
     history.replaceState(null, '', `#node=${encodeURIComponent(id)}`);
+  }
+
+  function showModal(wide) {
+    $('.modal-box').classList.toggle('explorer', wide);
+    $('#modal').hidden = false;
+    $('.modal-box').scrollTop = 0;
+    $('.modal-box').focus();
+  }
+
+  // ---------- Node Explorer pop-up ---------------------------------------------
+  // Everything the dashboard knows about one Node on one page: identity and
+  // links, catalogue counts and records, every catalogue, and the Node's row of
+  // eosc-basic-compliance (the 10 points of the Node Landing Page checklist).
+  const VERDICT = {
+    PASS: { cls: 'v-pass', label: 'Pass' },
+    FAIL: { cls: 'v-fail', label: 'Fail' },
+    MANUAL_REVIEW: { cls: 'v-review', label: 'Review' },
+    FIREWALL: { cls: 'v-firewall', label: 'Firewall' },
+    ERROR: { cls: 'v-error', label: 'Error' },
+  };
+  const verdict = (v) => `<span class="verdict ${(VERDICT[v] || {}).cls || ''}">${esc((VERDICT[v] || {}).label || v)}</span>`;
+
+  const table = (rows) => `<table class="nlp-table">
+        <thead><tr><th>Point</th><th>Requirement</th><th>Verdict</th><th>Finding</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+
+  function complianceSection(n) {
+    const suite = DATA.suites.compliance, k = n.compliance;
+    if (!suite) return `<p class="empty">The eosc-basic-compliance results could not be read when this dashboard was built.</p>`;
+    const run = suite.run;
+    if (!k) {
+      return `<p class="empty">This Node is not checked by eosc-basic-compliance${n.landing_page ? '' : ', and no landing page is recorded for it in the tracking spreadsheet'}.</p>`;
+    }
+    const t = k.tally;
+    const anchor = `${suite.report_url}#${encodeURIComponent(n.id)}`;
+    const rows = k.points.map((p) => `<tr>
+        <td class="pt-id">${esc(p.point_id)}</td>
+        <td>${esc(p.title)}</td>
+        <td>${verdict(p.verdict)}${p.verdict_depth_1 ? `<div class="notes">depth 1: ${esc((VERDICT[p.verdict_depth_1] || {}).label || p.verdict_depth_1)}</div>` : ''}</td>
+        <td>${esc(p.message)}${p.reviewer_action ? `<div class="reviewer"><b>Reviewer:</b> ${esc(p.reviewer_action)}</div>` : ''}
+          ${p.evidence.length ? `<details><summary>Evidence (${p.evidence.length + p.evidence_more})</summary><ul>${p.evidence.map((e) => `<li>${esc(e)}</li>`).join('')}${p.evidence_more ? `<li class="notes">… ${p.evidence_more} more in the report</li>` : ''}</ul></details>` : ''}</td>
+      </tr>`).join('');
+    return `
+      <div class="nlp-meta">
+        <div><span>Landing page tested</span><a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.url)}</a>${k.final_url && k.final_url.replace(/\/$/, '') !== k.url.replace(/\/$/, '') ? ` <span class="notes">→ ${esc(k.final_url)}</span>` : ''}</div>
+        <div><span>HTTP status</span>${esc(k.http_status ?? '–')}${k.error ? ` <span class="notes">${esc(k.error)}</span>` : ''}</div>
+        <div><span>Fetched</span>${esc(romeTime(k.fetched_at))}</div>
+        <div><span>Run</span>${esc(run.run_id)} · checklist v${esc(run.checklist_version)} · crawl depth ${esc(run.depth ?? '–')}</div>
+      </div>
+      <div class="tally">
+        ${['PASS', 'FAIL', 'MANUAL_REVIEW', 'FIREWALL', 'ERROR'].filter((v) => t[v]).map((v) => `<span class="verdict ${VERDICT[v].cls}">${t[v]} ${esc(VERDICT[v].label)}</span>`).join('')}
+        <span class="notes">of ${k.points.length} checklist points</span>
+      </div>
+      ${t.FIREWALL ? `<p class="notes">Firewall: the landing page answered the checker with a bot challenge, so its content could not be read; a person has to check these points.</p>` : ''}
+      ${t.FIREWALL === k.points.length
+        ? `<details><summary>Show the ${k.points.length} points (all Firewall)</summary>${table(rows)}</details>`
+        : table(rows)}
+      ${k.crawl_note ? `<p class="notes">Crawl: ${esc(k.crawl_note)}</p>` : ''}
+      <p class="notes"><a href="${esc(anchor)}" target="_blank" rel="noopener">This Node in the eosc-basic-compliance report</a> · results of ${esc(romeTime(run.generated, 'long'))}.
+        Pass and Fail are automatic verdicts; Review means the checker cannot decide and a person has to look.</p>`;
+  }
+
+  function openExplorer(id) {
+    const n = NODES.find((x) => x.id === id);
+    if (!n) return;
+    $('#tooltip').hidden = true;
+    const c = n.catalogues, src = logoSrc(n), s = DATA.suites.catalogues, k = n.compliance;
+    const ps = n.production_status === 'acceptance' ? 'acceptance' : 'production';
+    // Records: the per-provider counts the suite reports, else the records it read.
+    const records = c.catalogues.reduce((t, x) => {
+      const r = x.research;
+      if (!r) return t;
+      const per = (r.providers || []).map((p) => p.records).filter((v) => v != null);
+      return t + (per.length ? per.reduce((a, b) => a + b, 0) : r.records_read || 0);
+    }, 0);
+    const tested = c.catalogues.length > 0;
+    const kpis = [
+      [c.catalogues.length, 'catalogues tested'],
+      [c.counts.services, 'services listed'],
+      [c.counts.data_providers, 'data providers'],
+      [c.counts.hosting_repositories, 'hosting repositories'],
+      [records || null, 'records counted'],
+      [c.untested.length, 'registered, not tested'],
+    ];
+    const nlp = k ? `${k.tally.PASS}/${k.points.length}` : '–';
+    $('#modal-body').innerHTML = `
+      <div class="x-kicker">Node Explorer</div>
+      <div class="m-head">
+        ${src ? `<img class="m-logo" src="${esc(src)}" alt="${esc(n.name)} logo">` : `<div class="m-initials">${esc(n.map_name || initials(n.name))}</div>`}
+        <div>
+          <h2 id="m-title">${esc(n.name)}</h2>
+          <div class="m-meta">${esc(DATA.families[n.family])} Node · <span class="prod ${ps}">${ps === 'acceptance' ? 'Enrolment' : 'Production'}</span>
+            · catalogues <span class="status ${c.status}">${esc(c.status)}</span>
+            · landing page ${k ? `<b>${esc(nlp)}</b> points pass` : 'not checked'}</div>
+          <div class="m-links">
+            ${n.eosc_page ? `<a href="${esc(n.eosc_page)}" target="_blank" rel="noopener">Node page on eosc.eu</a>` : ''}
+            ${n.landing_page ? `<a href="${esc(n.landing_page)}" target="_blank" rel="noopener">Node Landing Page</a>` : ''}
+            ${n.resource_hub ? `<a href="${esc(n.resource_hub)}" target="_blank" rel="noopener">EEN Resource Hub</a>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="m-counts x-kpis">${kpis.map(([v, l], i) => `<div><b>${tested || i === 5 ? fmt(v) : '–'}</b><span>${esc(l)}</span></div>`).join('')}</div>
+
+      <h3 class="x-head">Node Landing Page compliance <span class="x-sub">eosc-basic-compliance</span></h3>
+      ${complianceSection(n)}
+
+      <h3 class="x-head">Catalogues <span class="x-sub">eosc-catalogues-test</span></h3>
+      ${c.catalogues.length ? c.catalogues.map(catalogueCard).join('')
+        : n.resource_hub
+          ? `<p class="empty">Not in eosc-catalogues-test: all its resources and services are in the <a href="${esc(n.resource_hub)}" target="_blank" rel="noopener">EEN Resource Hub</a>.</p>`
+          : `<p class="empty">No Service or Research Product Catalogue of this Node is in eosc-catalogues-test yet.</p>`}
+      ${c.untested.length ? `<h3 class="untested-head">Registered, not tested (${c.untested.length})</h3>${c.untested.map(untestedCard).join('')}` : ''}
+
+      <p class="m-foot">Sources: <a href="${esc(s.report_url)}" target="_blank" rel="noopener">eosc-catalogues-test</a>, run of ${esc(romeTime(s.run.generated, 'long'))}${DATA.suites.compliance ? `; <a href="${esc(DATA.suites.compliance.report_url)}" target="_blank" rel="noopener">eosc-basic-compliance</a>, run ${esc(DATA.suites.compliance.run.run_id)} of ${esc(romeTime(DATA.suites.compliance.run.generated, 'long'))}` : ''}.</p>`;
+    showModal(true);
+    history.replaceState(null, '', `#explore=${encodeURIComponent(id)}`);
   }
 
   // ---------- pop-ups behind the totals ---------------------------------------
@@ -581,8 +737,7 @@
       $('#list-count').textContent = q ? `${fmt(shown)} of ${fmt(rows.length)} rows` : `${fmt(rows.length)} rows`;
     });
     document.querySelectorAll('[data-open-node]').forEach((b) => b.addEventListener('click', () => openNode(b.dataset.openNode)));
-    $('#modal').hidden = false;
-    $('.modal-box').focus();
+    showModal(false);
     history.replaceState(null, '', `#list=${encodeURIComponent(key)}`);
   }
 
@@ -610,6 +765,8 @@
     if (lm) openList(decodeURIComponent(lm[1]));
     const m = location.hash.match(/node=([^&]+)/);
     if (m) openNode(decodeURIComponent(m[1]));
+    const xm = location.hash.match(/explore=([^&]+)/);
+    if (xm) openExplorer(decodeURIComponent(xm[1]));
   }).catch((e) => {
     document.querySelector('main').innerHTML = `<p class="empty">Could not load data/dashboard.json: ${esc(e)}</p>`;
   });

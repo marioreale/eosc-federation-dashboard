@@ -22,14 +22,14 @@ import os
 import shutil
 from pathlib import Path
 
-from . import __version__, catalogues, config, sources
+from . import __version__, catalogues, compliance, config, sources
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
 
 
 def build(catalogues_location: str | None, out: Path, expect_commit: str | None = None,
-          wait: float = 900) -> Path:
+          wait: float = 900, compliance_location: str | None = None) -> Path:
     nodes = config.load_nodes(ROOT / "config" / "nodes.yaml")
     src = config.load_sources(ROOT / "config" / "sources.yaml")
     cat_src = src["catalogues"]
@@ -38,18 +38,22 @@ def build(catalogues_location: str | None, out: Path, expect_commit: str | None 
                                   commit=expect_commit, wait=wait)
     untested = config.load_untested(ROOT / "config" / "untested_catalogues.yaml", nodes)
     cat = catalogues.summarise(results, nodes, untested)
+    comp = _compliance(src.get("compliance"), compliance_location, nodes, out)
     logos = {p.stem for p in (WEB / "logos").glob("*.png")}
     data = {
         "built": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "version": __version__,
         "families": config.FAMILY_LABEL,
         "nodes": [dict(n, logo=f"logos/{n['id']}.png" if n["id"] in logos else None,
-                       catalogues=cat["nodes"][n["id"]]) for n in nodes],
+                       catalogues=cat["nodes"][n["id"]],
+                       compliance=(comp["nodes"].get(n["id"]) if comp else None)) for n in nodes],
         "suites": {"catalogues": {**{k: cat_src[k] for k in ("suite", "report_url", "repository")},
                                   "source": meta, "run": cat["run"], "totals": cat["totals"],
                                   "lists": cat["lists"],
                                   "unmatched_nodes": cat["unmatched_nodes"]}},
     }
+    if comp:
+        data["suites"]["compliance"] = comp["suite"]
     if out.exists():
         for p in out.iterdir():
             if p.name != "data":
@@ -58,6 +62,27 @@ def build(catalogues_location: str | None, out: Path, expect_commit: str | None 
     (out / "data" / "dashboard.json").write_text(json.dumps(data, indent=1, ensure_ascii=False))
     standalone(out, data)
     return out
+
+
+def _compliance(cfg: dict | None, location: str | None, nodes: list[dict], out: Path) -> dict | None:
+    """Landing page compliance from eosc-basic-compliance, or None.
+
+    Optional: when the results cannot be read the dashboard is built without
+    them, and the Node Explorer says so, rather than failing the build.
+    """
+    if not cfg and not location:
+        return None
+    cfg = cfg or {}
+    try:
+        results, meta = sources.fetch(location or cfg["results_url"], out / "data" / "sources",
+                                      "compliance-results")
+    except Exception as exc:  # network, HTTP or JSON error
+        print(f"compliance results not read ({exc.__class__.__name__}: {exc}); building without them")
+        return None
+    s = compliance.summarise(results, nodes)
+    suite = {**{k: cfg.get(k) for k in ("suite", "report_url", "repository")},
+             "source": meta, "run": s["run"], "unmatched_nodes": s["unmatched_nodes"]}
+    return {"suite": suite, "nodes": s["nodes"]}
 
 
 def standalone(out: Path, data: dict) -> Path:
@@ -85,6 +110,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
     b.add_argument("--catalogues", help="results.json of eosc-catalogues-test (URL or path); default from config/sources.yaml")
+    b.add_argument("--compliance", help="results.json of eosc-basic-compliance (URL or path); default from config/sources.yaml")
     b.add_argument("--out", default="dist")
     b.add_argument("--expect-commit", default=os.environ.get("SUITE_COMMIT") or None,
                    help="wait until the suite results come from this commit (default: $SUITE_COMMIT, "
@@ -101,7 +127,7 @@ def main() -> None:
         print(f"rebuild={'true' if rebuild else 'false'}")
         return
     try:
-        out = build(a.catalogues, Path(a.out), a.expect_commit, a.wait)
+        out = build(a.catalogues, Path(a.out), a.expect_commit, a.wait, a.compliance)
     except sources.StaleResults as exc:
         raise SystemExit(f"not built: {exc}") from None
     print(f"built {out}/index.html and {out}/dashboard-standalone.html")

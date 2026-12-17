@@ -7,7 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_build_writes_site_and_standalone(tmp_path):
-    out = build(str(ROOT / "tests/fixtures/results.json"), tmp_path / "dist")
+    out = build(str(ROOT / "tests/fixtures/results.json"), tmp_path / "dist",
+                compliance_location=str(ROOT / "tests/fixtures/compliance-results.json"))
     data = json.loads((out / "data/dashboard.json").read_text())
     assert len(data["nodes"]) == 28
     assert data["suites"]["catalogues"]["source"]["sha256"]
