@@ -15,7 +15,7 @@
 #                tab of the "Production Checklist for EOSC Nodes" spreadsheet
 #                (read 2026-12-17; "Production" there is production here, and
 #                "Enrolment" is acceptance). The map writes the names of Nodes
-#                in acceptance in red.
+#                in acceptance in EOSC pink.
 #   eosc_page    Node page on eosc.eu (building-the-eosc-federation)
 #   landing_page Node Landing Page URL, row 20 of the Node tab of the Production
 #                tracking spreadsheet (read 2026-12-16); empty if none is given

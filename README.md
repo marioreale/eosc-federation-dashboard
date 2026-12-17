@@ -14,8 +14,8 @@ Node opens a pop-up with:
 In the map view you can drag a Node to move it, or move the selected Node with
 the arrow keys. Your browser keeps the layout until you press "Reset layout".
 
-On the map, the names of Nodes in production are written in black and those
-still in acceptance in red. This comes from the "Node Status" column of the
+On the map and in the list, the names of Nodes in production are written in black and those
+still in acceptance in EOSC pink. This comes from the "Node Status" column of the
 Overview tab of the Production Checklist for EOSC Nodes spreadsheet, copied
 into `production_status` in `config/nodes.yaml`.
 

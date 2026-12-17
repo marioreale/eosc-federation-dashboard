@@ -75,9 +75,9 @@ main { padding: 10px 20px 20px; }
 .node .halo { fill: none; stroke-width: 5; }
 .node .disc { fill: #fff; }
 .node .initials { fill: #040204; font-weight: 700; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
-.node .initials.acceptance { fill: #d0021b; }
+.node .initials.acceptance { fill: #ff5b7f; }
 .name-swatch { display: inline-block; background: #fff; color: #040204; font-weight: 700; font-size: 12px; padding: 0 6px; margin-right: 8px; border-radius: 4px; }
-.name-swatch.acceptance { color: #d0021b; }
+.name-swatch.acceptance { color: #ff5b7f; }
 .node .untested-ring { fill: none; stroke: #e4e4e3; stroke-width: 2; stroke-dasharray: 5 4; }
 .node:hover .halo, .node:focus .halo { stroke-width: 8; }
 .node:focus { outline: none; }
@@ -94,12 +94,12 @@ main { padding: 10px 20px 20px; }
 .node-table tbody tr:hover { background: var(--card); }
 .name-cell { display: flex; align-items: center; gap: 14px; }
 .row-name { min-width: 190px; }
-/* The name sits on a white plate, so black (production) and red (acceptance) read as on the map. */
+/* The name sits on a white plate, so black (production) and EOSC pink (acceptance) read as on the map. */
 .name-plate { display: inline-block; background: #fff; color: #040204; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
-.name-plate.acceptance { color: #d0021b; }
+.name-plate.acceptance { color: #ff5b7f; }
 .prod { display: inline-block; padding: 1px 9px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; border-radius: 3px; background: #fff; }
 .prod.production { color: #040204; }
-.prod.acceptance { color: #d0021b; }
+.prod.acceptance { color: #ff5b7f; }
 /* The logos are dark on transparent: show them on a small white plate. */
 /* Same width for every logo, so the column looks even; the height follows. */
 .row-logo-link { display: block; line-height: 0; }

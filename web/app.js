@@ -84,7 +84,7 @@
       `<button type="button" class="chip" data-untested title="Nodes with a registered catalogue that eosc-catalogues-test does not test yet"><span class="ring"></span>Untested catalogues (${NODES.filter((n) => n.catalogues.untested.length).length})</button>`;
     $('#legend').innerHTML = Object.keys(STATUS).map((s) => `<li><span class="dot" style="background:${STATUS[s].color}"></span>${esc(STATUS[s].label)}</li>`).join('') +
       '<li><span class="name-swatch production">Name</span>Black name: Node in production</li>' +
-      '<li><span class="name-swatch acceptance">Name</span>Red name: Node still in acceptance</li>' +
+      '<li><span class="name-swatch acceptance">Name</span>Pink name: Node still in acceptance</li>' +
       '<li><span class="ring"></span>Has registered catalogues not tested yet</li><li>Number on a Node: catalogues tested</li><li>Rings: Infrastructure (centre), e-Infrastructure, Thematic, National</li>';
     // Production status, from the Production Checklist for EOSC Nodes; the
     // swatch repeats the colour the Node name has on the map.
@@ -171,7 +171,7 @@
       // the box is sized to the name, which wraps onto two lines when long.
       const lines = wrap(n.map_name || n.name, 13);
       const fs = n.family === 'infra' ? 15 : 13;
-      // Names of Nodes still in acceptance are written in red, those in production in black.
+      // Names of Nodes still in acceptance are written in EOSC pink, those in production in black.
       const txt = el('text', { x: p.x, y: p.y, class: `initials ${n.production_status === 'acceptance' ? 'acceptance' : 'production'}`, style: `font-size:${fs}px` }, g);
       lines.forEach((s, k) => {
         el('tspan', { x: p.x, y: p.y + (k - (lines.length - 1) / 2) * (fs + 2) }, txt).textContent = s;
@@ -299,7 +299,7 @@
     const rows = [...NODES].sort((a, b) => a.name.localeCompare(b.name));
     $('#node-rows').innerHTML = rows.map((n) => {
       const c = n.catalogues;
-      // As on the map: names of Nodes still in acceptance are red, those in production black.
+      // As on the map: names of Nodes still in acceptance are EOSC pink, those in production black.
       const ps = n.production_status === 'acceptance' ? 'acceptance' : 'production';
       return `<tr id="row-${n.id}" tabindex="0" data-node="${n.id}"><td><div class="name-cell"><span class="row-name"><span class="name-plate ${ps}">${esc(n.name)}</span></span>` +
         `${logoSrc(n) ? (n.eosc_page
