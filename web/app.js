@@ -252,7 +252,7 @@
           // The Infrastructure slice holds one Node (the EEN): its band stops
           // under it, and the Node information pop-up box fills the rest.
           const h = f === 'infra' ? FLAT.TOP + FLAT.ROW + FLAT.PAD : size.h;
-          el('rect', { x: s.x, y: 0, width: s.w, height: h, rx: 10, class: `band band-${f}` }, svg);
+          el('rect', { x: s.x, y: 0, width: s.w, height: h, class: `band band-${f}` }, svg);
           if (f === 'infra') explorerBox('map', svg, s.x, h + FLAT.BOX_GAP, s.w, size.h - h - FLAT.BOX_GAP);
           const n = NODES.filter((x) => x.family === f).length;
           const t = el('text', { x: s.x + s.w / 2, y: 34, class: 'ring-label slice-label', 'text-anchor': 'middle' }, svg);
@@ -296,8 +296,8 @@
   function explorerBox(view, svg, x, y, w, h) {
     DROP[view] = { x, y, w, h };
     const g = el('g', { class: 'info-box', id: `${view}-info-box` }, svg);
-    el('rect', { x, y, width: w, height: h, rx: 10, class: 'info-box-bg' }, g);
-    el('rect', { x: x + 8, y: y + 8, width: w - 16, height: h - 16, rx: 8, class: 'info-box-target' }, g);
+    el('rect', { x, y, width: w, height: h, class: 'info-box-bg' }, g);
+    el('rect', { x: x + 8, y: y + 8, width: w - 16, height: h - 16, class: 'info-box-target' }, g);
     const cx = x + w / 2;
     const t = el('text', { x: cx, y: y + 40, class: 'ring-label slice-label info-box-title', 'text-anchor': 'middle' }, g);
     ['Node information', 'pop-up box'].forEach((s, k) => { el('tspan', { x: cx, dy: k ? 20 : 0 }, t).textContent = s; });
@@ -307,7 +307,7 @@
     });
     // A Node-shaped dashed outline with an arrow, in the middle of the free space.
     const my = y + 92 + (h - 92) / 2;
-    el('rect', { x: cx - 52, y: my - 26, width: 104, height: 52, rx: 12, class: 'info-box-slot' }, g);
+    el('rect', { x: cx - 52, y: my - 26, width: 104, height: 52, class: 'info-box-slot' }, g);
     el('path', { d: `M ${cx} ${my - 14} v 22 m -9 -9 l 9 9 l 9 -9`, class: 'info-box-arrow' }, g);
   }
   const inDrop = (view, at) => {
@@ -334,7 +334,7 @@
     NODES.forEach((n) => {
       const p = pos[n.id], r = n.family === 'infra' ? R_HUB : R, st = n.catalogues.status;
       const g = el('g', { class: 'node', id: `${view}-node-${n.id}`, 'data-node': n.id, tabindex: 0, role: 'button', 'aria-label': `${n.name}: ${STATUS[st].label}` }, svg);
-      // A rounded rectangle per Node holding its name as written in its logo;
+      // A square-cornered rectangle per Node holding its name as written in its logo;
       // the box is sized to the name, which wraps onto two lines when long.
       const lines = wrap(n.map_name || n.name, 13);
       const fs = n.family === 'infra' ? 15 : 13;
@@ -349,7 +349,7 @@
       const est = Math.max(...lines.map((s) => s.length)) * fs * 0.68;
       const w = Math.max(n.family === 'infra' ? 70 : 40, Math.ceil(Math.max(txt.getBBox().width, est) / 2) + 12);
       const h = Math.max(Math.round(r * 0.8), Math.ceil(lines.length * (fs + 2) / 2) + 8);
-      const box = (pad, cls, extra = {}) => g.insertBefore(el('rect', { x: p.x - w - pad, y: p.y - h - pad, width: 2 * (w + pad), height: 2 * (h + pad), rx: 12 + pad, class: cls, ...extra }, g), txt);
+      const box = (pad, cls, extra = {}) => g.insertBefore(el('rect', { x: p.x - w - pad, y: p.y - h - pad, width: 2 * (w + pad), height: 2 * (h + pad), class: cls, ...extra }, g), txt);
       if (n.catalogues.untested.length) box(12, 'untested-ring');
       box(5, 'halo', { stroke: n.family === 'infra' ? HUB_BLUE : STATUS[st].color });
       box(0, 'disc');
