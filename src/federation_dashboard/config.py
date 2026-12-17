@@ -9,6 +9,7 @@ FAMILIES = ("infra", "einfra", "thematic", "national")
 FAMILY_LABEL = {"infra": "Infrastructure", "einfra": "e-Infrastructure",
                 "thematic": "Thematic", "national": "National"}
 REQUIRED = ("id", "name", "label", "map_name", "family", "eosc_page", "landing_page")
+PRODUCTION_STATUSES = ("production", "acceptance")
 
 
 def load_nodes(path: str | Path) -> list[dict]:
@@ -20,6 +21,9 @@ def load_nodes(path: str | Path) -> list[dict]:
             raise ValueError(f"node {n.get('id')}: missing {missing}")
         if n["family"] not in FAMILIES:
             raise ValueError(f"node {n['id']}: unknown family {n['family']!r}")
+        n.setdefault("production_status", "production")
+        if n["production_status"] not in PRODUCTION_STATUSES:
+            raise ValueError(f"node {n['id']}: unknown production_status {n['production_status']!r}")
         if n["id"] in ids:
             raise ValueError(f"duplicate node id {n['id']}")
         ids.add(n["id"])

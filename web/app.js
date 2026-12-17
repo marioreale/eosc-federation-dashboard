@@ -82,6 +82,8 @@
       `<button type="button" class="chip" data-status="${s}"><span class="dot" style="background:${STATUS[s].color}"></span>${esc(STATUS[s].label)} (${NODES.filter((n) => n.catalogues.status === s).length})</button>`).join('') +
       `<button type="button" class="chip" data-untested title="Nodes with a registered catalogue that eosc-catalogues-test does not test yet"><span class="ring"></span>Untested catalogues (${NODES.filter((n) => n.catalogues.untested.length).length})</button>`;
     $('#legend').innerHTML = Object.keys(STATUS).map((s) => `<li><span class="dot" style="background:${STATUS[s].color}"></span>${esc(STATUS[s].label)}</li>`).join('') +
+      '<li><span class="name-swatch production">Name</span>Black name: Node in production</li>' +
+      '<li><span class="name-swatch acceptance">Name</span>Red name: Node still in acceptance</li>' +
       '<li><span class="ring"></span>Has registered catalogues not tested yet</li><li>Number on a Node: catalogues tested</li><li>Rings: Infrastructure (centre), e-Infrastructure, Thematic, National</li>';
     document.querySelectorAll('[data-family]').forEach((b) => b.addEventListener('click', () => toggle(state.families, b.dataset.family, b)));
     document.querySelectorAll('[data-status]').forEach((b) => b.addEventListener('click', () => toggle(state.statuses, b.dataset.status, b)));
@@ -162,7 +164,8 @@
       // the box is sized to the name, which wraps onto two lines when long.
       const lines = wrap(n.map_name || n.name, 13);
       const fs = n.family === 'infra' ? 15 : 13;
-      const txt = el('text', { x: p.x, y: p.y, class: 'initials', style: `font-size:${fs}px` }, g);
+      // Names of Nodes still in acceptance are written in red, those in production in black.
+      const txt = el('text', { x: p.x, y: p.y, class: `initials ${n.production_status === 'acceptance' ? 'acceptance' : 'production'}`, style: `font-size:${fs}px` }, g);
       lines.forEach((s, k) => {
         el('tspan', { x: p.x, y: p.y + (k - (lines.length - 1) / 2) * (fs + 2) }, txt).textContent = s;
       });
@@ -275,7 +278,7 @@
 
   function tip(e, n) {
     const t = $('#tooltip'), c = n.catalogues;
-    t.innerHTML = `<b>${esc(n.name)}</b>${esc(DATA.families[n.family])} Node<br>` +
+    t.innerHTML = `<b>${esc(n.name)}</b>${esc(DATA.families[n.family])} Node, ${n.production_status === 'acceptance' ? 'still in acceptance' : 'in production'}<br>` +
       `<span class="status ${c.status}">${esc(c.status)}</span> ${esc(STATUS[c.status].label)}<br>` +
       (c.catalogues.length ? `${c.counts.service_catalogues} service · ${c.counts.research_product_catalogues} research product catalogue(s)` : 'No catalogue in eosc-catalogues-test') +
       (c.untested.length ? `<br>${c.untested.length} registered catalogue(s) not tested` : '');

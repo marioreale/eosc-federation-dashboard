@@ -14,6 +14,11 @@ Node opens a pop-up with:
 In the map view you can drag a Node to move it, or move the selected Node with
 the arrow keys. Your browser keeps the layout until you press "Reset layout".
 
+On the map, the names of Nodes in production are written in black and those
+still in acceptance in red. This comes from the "Node Status" column of the
+Overview tab of the Production Checklist for EOSC Nodes spreadsheet, copied
+into `production_status` in `config/nodes.yaml`.
+
 Version 0.1 uses one source, the results of
 [eosc-catalogues-test](https://github.com/marioreale/eosc-catalogues-test). The
 structure allows further suites (landing-page compliance, AAI proxy) to be added
