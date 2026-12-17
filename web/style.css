@@ -101,8 +101,9 @@ main { padding: 10px 20px 20px; }
 .node-table th { color: var(--faint); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
 .node-table tr { cursor: pointer; }
 .node-table tbody tr:hover { background: var(--card); }
-.name-cell { display: flex; align-items: center; gap: 14px; }
-.row-name { min-width: 190px; }
+/* Name and logo are two cells of one column pair, so all logos line up. */
+.node-table td.name-td { white-space: nowrap; min-width: 190px; padding-right: 4px; }
+.node-table td.logo-td { padding-left: 10px; }
 /* The name sits on a white plate, so black (production) and EOSC pink (acceptance) read as on the map. */
 .name-plate { display: inline-block; background: #fff; color: #040204; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
 .name-plate.acceptance { color: #ff5b7f; }

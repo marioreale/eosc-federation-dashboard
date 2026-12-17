@@ -303,11 +303,13 @@
     $('#node-rows').innerHTML = rows.map((n) => {
       const c = n.catalogues;
       // As on the map: names of Nodes still in enrolment are EOSC pink, those in production black.
+      // Name and logo sit in two cells of the same column pair, so every logo
+      // starts at the same x whatever the font makes of the longest name.
       const ps = n.production_status === 'acceptance' ? 'acceptance' : 'production';
-      return `<tr id="row-${n.id}" tabindex="0" data-node="${n.id}"><td><div class="name-cell"><span class="row-name"><span class="name-plate ${ps}">${esc(n.name)}</span></span>` +
+      return `<tr id="row-${n.id}" tabindex="0" data-node="${n.id}"><td class="name-td"><span class="name-plate ${ps}">${esc(n.name)}</span></td><td class="logo-td">` +
         `${logoSrc(n) ? (n.eosc_page
           ? `<a class="row-logo-link" href="${esc(n.eosc_page)}" target="_blank" rel="noopener" title="${esc(n.name)}: Node page on eosc.eu"><img class="row-logo" src="${esc(logoSrc(n))}" alt="${esc(n.name)} Node page on eosc.eu" loading="lazy"></a>`
-          : `<img class="row-logo" src="${esc(logoSrc(n))}" alt="" loading="lazy">`) : ''}</div></td><td>${esc(DATA.families[n.family])}</td>` +
+          : `<img class="row-logo" src="${esc(logoSrc(n))}" alt="" loading="lazy">`) : ''}</td><td>${esc(DATA.families[n.family])}</td>` +
         `<td><span class="prod ${ps}">${ps === 'acceptance' ? 'Enrolment' : 'Production'}</span></td>` +
         `<td>${c.catalogues.length || '–'}</td><td>${c.counts.services || '–'}</td><td>${c.counts.data_providers || '–'}</td>` +
         `<td>${c.untested.length ? `<span class="status untested">${c.untested.length}</span>` : '–'}</td>` +
