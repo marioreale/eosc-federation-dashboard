@@ -24,8 +24,9 @@ results", each open a pop-up with a link to the results page of a test suite:
 and [eosc-catalogues-test](https://marioreale.github.io/eosc-catalogues-test/),
 with the run the dashboard shows.
 
-In the Map view, the lower part of the Infrastructure slice is the Node
-information pop-up box: drag a Node onto it to open everything the dashboard
+The Node information pop-up box is in the Map view, as the lower part of the
+Infrastructure slice, and in the bottom left corner of the Circles view: drag a
+Node onto it to open everything the dashboard
 knows about that Node (its Landing Page compliance and its catalogues); the
 Node then goes back where it was.
 

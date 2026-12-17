@@ -15,6 +15,7 @@
   // e-Infrastructure, Thematic and National.
   const RINGS = { infra: 0, einfra: 185, thematic: 330, national: 480 };
   const SIZE = 1100, C = SIZE / 2, R = 30, R_HUB = 42;
+  const CIRCLES_LEFT = 280; // margin left of the circles, in the Circles view, holding the Node information pop-up box
   // The central Node (European Commission) has a blue outline, whatever its catalogue status.
   const HUB_BLUE = '#003399';
 
@@ -252,7 +253,7 @@
           // under it, and the Node information pop-up box fills the rest.
           const h = f === 'infra' ? FLAT.TOP + FLAT.ROW + FLAT.PAD : size.h;
           el('rect', { x: s.x, y: 0, width: s.w, height: h, rx: 10, class: `band band-${f}` }, svg);
-          if (f === 'infra') explorerBox(svg, s.x, h + FLAT.BOX_GAP, s.w, size.h - h - FLAT.BOX_GAP);
+          if (f === 'infra') explorerBox('map', svg, s.x, h + FLAT.BOX_GAP, s.w, size.h - h - FLAT.BOX_GAP);
           const n = NODES.filter((x) => x.family === f).length;
           const t = el('text', { x: s.x + s.w / 2, y: 34, class: 'ring-label slice-label', 'text-anchor': 'middle' }, svg);
           t.textContent = DATA.families[f];
@@ -263,8 +264,8 @@
     },
     circles: {
       svg: '#circles', key: 'eosc-federation-dashboard:map-layout', pos: circlePositions, // the key of the former Map view, so saved layouts stay
-      size: () => ({ w: SIZE, h: SIZE + 20 }),
-      background(svg) {
+      size: () => ({ x0: -CIRCLES_LEFT, w: SIZE + CIRCLES_LEFT, h: SIZE + 20 }), // a margin on the left for the pop-up box
+      background(svg, size) {
         // Concentric bands behind the rings, from the outer National band to the
         // European Commission at the centre: Lively Green, darker towards the edge.
         // Each band edge sits halfway between two rings.
@@ -279,17 +280,22 @@
           const t = el('text', { x: C, y: C - r + dy, class: 'ring-label', 'text-anchor': 'middle' }, svg);
           t.textContent = DATA.families[fam];
         });
+        // The Node information pop-up box in the bottom left corner, in the
+        // margin left of the circles.
+        const bw = CIRCLES_LEFT - 30, bh = 250;
+        explorerBox('circles', svg, size.x0 + 6, size.h - bh - 6, bw, bh);
       },
     },
   };
 
   // ---------- Node information pop-up box ---------------------------------
-  // A drop target under the EEN in the Map view: dropping a Node there opens
-  // the Node Explorer pop-up, and the Node goes back where it was.
+  // A drop target in the Map view (under the EEN) and in the Circles view
+  // (bottom left corner): dropping a Node there opens the Node Explorer
+  // pop-up, and the Node goes back where it was.
   const DROP = {};
-  function explorerBox(svg, x, y, w, h) {
-    Object.assign(DROP, { x, y, w, h });
-    const g = el('g', { class: 'info-box', id: 'info-box' }, svg);
+  function explorerBox(view, svg, x, y, w, h) {
+    DROP[view] = { x, y, w, h };
+    const g = el('g', { class: 'info-box', id: `${view}-info-box` }, svg);
     el('rect', { x, y, width: w, height: h, rx: 10, class: 'info-box-bg' }, g);
     el('rect', { x: x + 8, y: y + 8, width: w - 16, height: h - 16, rx: 8, class: 'info-box-target' }, g);
     const cx = x + w / 2;
@@ -304,7 +310,10 @@
     el('rect', { x: cx - 52, y: my - 26, width: 104, height: 52, rx: 12, class: 'info-box-slot' }, g);
     el('path', { d: `M ${cx} ${my - 14} v 22 m -9 -9 l 9 9 l 9 -9`, class: 'info-box-arrow' }, g);
   }
-  const inDrop = (at) => DROP.w && at.x >= DROP.x && at.x <= DROP.x + DROP.w && at.y >= DROP.y && at.y <= DROP.y + DROP.h;
+  const inDrop = (view, at) => {
+    const D = DROP[view];
+    return !!(D && at.x >= D.x && at.x <= D.x + D.w && at.y >= D.y && at.y <= D.y + D.h);
+  };
 
   function el(tag, attrs, parent) {
     const e = document.createElementNS(SVGNS, tag);
@@ -315,8 +324,11 @@
 
   function renderGraph(view) {
     const V = VIEWS[view], svg = $(V.svg), size = V.size();
-    V.w = size.w; V.h = size.h;
-    svg.setAttribute('viewBox', `0 0 ${size.w} ${size.h}`);
+    V.x0 = size.x0 || 0; V.w = size.w; V.h = size.h;
+    svg.setAttribute('viewBox', `${V.x0} 0 ${size.w} ${size.h}`);
+    // With a left margin (Circles), the drawing starts at the left edge of the
+    // view, so the pop-up box sits in the bottom left corner, under the logo.
+    if (V.x0) svg.setAttribute('preserveAspectRatio', 'xMinYMid meet');
     V.background(svg, size);
     const pos = V.pos();
     NODES.forEach((n) => {
@@ -381,7 +393,7 @@
   function moveNode(view, g, n, p, dx, dy) {
     // Keep the Node centre inside the view.
     const V = VIEWS[view];
-    dx = Math.min(Math.max(dx, 20 - p.x), V.w - 20 - p.x);
+    dx = Math.min(Math.max(dx, V.x0 + 20 - p.x), V.x0 + V.w - 20 - p.x);
     dy = Math.min(Math.max(dy, 20 - p.y), V.h - 20 - p.y);
     if (dx || dy) offsets[view][n.id] = { x: Math.round(dx), y: Math.round(dy) };
     else delete offsets[view][n.id];
@@ -406,9 +418,9 @@
         g.classList.remove('dragging');
         g.dataset.dragged = '1'; // swallow the click that follows the release
         setTimeout(() => delete g.dataset.dragged, 0);
-        const box = view === 'map' && $('#info-box');
+        const box = $(`#${view}-info-box`);
         if (box) box.classList.remove('armed', 'over');
-        if (box && last && inDrop(last)) {
+        if (box && last && inDrop(view, last)) {
           // Dropped on the Node information pop-up box: back to where it was, and explore it.
           moveNode(view, g, n, p, start.from.x, start.from.y);
           saveOffsets(view);
@@ -425,12 +437,14 @@
         g.classList.add('dragging');
         svg.appendChild(g); // bring the moved Node to the front
         $('#tooltip').hidden = true;
-        if (view === 'map') $('#info-box').classList.add('armed');
+        const box = $(`#${view}-info-box`);
+        if (box) box.classList.add('armed');
       }
       e.preventDefault();
       const at = point(e);
       last = at;
-      if (view === 'map') $('#info-box').classList.toggle('over', inDrop(at));
+      const box = $(`#${view}-info-box`);
+      if (box) box.classList.toggle('over', inDrop(view, at));
       moveNode(view, g, n, p, at.x - start.x, at.y - start.y);
     };
     g.addEventListener('pointerdown', (e) => {
