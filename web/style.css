@@ -66,7 +66,7 @@ main { padding: 10px 20px 20px; }
 .band-thematic { fill: #003c43; }
 .band-national { fill: #021e22; }
 .ring-guide { fill: none; stroke: rgba(255, 255, 255, .10); stroke-dasharray: 4 6; }
-.ring-label { fill: var(--rp); font-weight: 600; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+.ring-label { fill: var(--rp); font-weight: 700; font-size: 17px; letter-spacing: .08em; text-transform: uppercase; }
 .node { cursor: grab; touch-action: none; }
 .node.dragging { cursor: grabbing; }
 .node.dragging .halo { stroke-width: 8; }

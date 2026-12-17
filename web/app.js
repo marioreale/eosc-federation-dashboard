@@ -149,7 +149,9 @@
     Object.entries(RINGS).forEach(([fam, r]) => {
       if (!r) return;
       el('circle', { cx: C, cy: C, r, class: 'ring-guide' }, svg);
-      const t = el('text', { x: C, y: C - r + 24, class: 'ring-label', 'text-anchor': 'middle' }, svg);
+      // Each title sits in its band, above the top Nodes of its ring.
+      const dy = { einfra: 2, thematic: -28, national: -34 }[fam];
+      const t = el('text', { x: C, y: C - r + dy, class: 'ring-label', 'text-anchor': 'middle' }, svg);
       t.textContent = DATA.families[fam];
     });
     const pos = positions();
