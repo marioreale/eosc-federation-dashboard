@@ -73,19 +73,19 @@ def test_federation_lists_join_providers_to_nodes():
 
 
 REVIEW = {"eudat-rpc": {"catalogue": "eudat-rpc", "status": "pass", "date": "2026-12-17",
-                        "reviewer": "R", "note": "baseURL is fine"},
+                        "note": "baseURL is fine"},
           "dto-svc": {"catalogue": "dto-svc", "status": "pass", "date": "2026-12-17",
-                      "reviewer": "R", "note": "not applied: a check failed"},
+                      "note": "not applied: a check failed"},
           "dto-rpc": {"catalogue": "dto-rpc", "status": "pass", "date": "2026-12-17",
-                      "reviewer": "R", "note": "not applied: no answer"}}
+                      "note": "not applied: no answer"}}
 
 
-def test_reviewer_determination_only_over_observations():
+def test_maintainer_determination_only_over_observations():
     s = catalogues.summarise(RESULTS, NODES, reviews=REVIEW)
     cats = {c["id"]: c for n in s["nodes"].values() for c in n["catalogues"]}
     e = cats["eudat-rpc"]
     assert e["status"] == "pass" and e["reasons"][0].startswith("Observation:")
-    assert e["review"] == {"date": "2026-12-17", "reviewer": "R", "note": "baseURL is fine",
+    assert e["review"] == {"date": "2026-12-17", "note": "baseURL is fine",
                            "automated_status": "warn"}
     assert s["nodes"]["eudat"]["status"] == "pass"
     assert cats["dto-svc"]["status"] == "warn" and "review" not in cats["dto-svc"]

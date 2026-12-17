@@ -62,7 +62,7 @@ as more sources and more sections of the pop-up.
 |---|---|---|
 | `config/nodes.yaml` | this repository | the 28 Nodes: id, name, family (ring), eosc.eu page, Landing Page (row 20 of each Node tab of the Production tracking spreadsheet) |
 | `config/untested_catalogues.yaml` | this repository | catalogues a Node has registered that eosc-catalogues-test does not test yet (none at the moment) |
-| `config/catalogue_reviews.yaml` | this repository | reviewer determinations on catalogue outcomes: the status shown for a catalogue on which the suite only made observations (the observations stay listed, the suite's own status is shown beside it) |
+| `config/catalogue_reviews.yaml` | this repository | maintainer determinations on catalogue outcomes: the status shown for a catalogue on which the suite only made observations (the observations stay listed, the suite's own status is shown beside it) |
 | eosc-catalogues-test `results/results.json` | `config/sources.yaml` | catalogues per Node, endpoint answers, checks, services, data providers, hosting repositories |
 
 Each build stores a copy of every source under `dist/data/sources/`, with its

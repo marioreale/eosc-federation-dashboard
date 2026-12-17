@@ -6,7 +6,7 @@ Status of a catalogue (worst first):
           observation (e.g. OAI-PMH baseURL differs from the endpoint)
   pass    answered, all checks passed, nothing observed
 Status of a Node: the worst status of its catalogues; "none" if it has none.
-A reviewer determination (config/catalogue_reviews.yaml) may set the status of
+A maintainer determination (config/catalogue_reviews.yaml) may set the status of
 a catalogue whose reasons are all observations; the observations stay listed
 and the suite's own status is kept under "review".
 Registered catalogues that the suite does not test are listed per Node under
@@ -69,10 +69,10 @@ def _research(c: dict) -> dict | None:
 
 
 def apply_review(status: str, reasons: list[str], review: dict | None) -> tuple[str, dict | None]:
-    """The reviewer's status, if a determination exists and the suite only made observations."""
+    """The maintainer's status, if a determination exists and the suite only made observations."""
     if not review or status == "fail" or not all(r.startswith("Observation:") for r in reasons):
         return status, None
-    return review["status"], {"date": review["date"], "reviewer": review["reviewer"],
+    return review["status"], {"date": review["date"],
                               "note": review["note"], "automated_status": status}
 
 

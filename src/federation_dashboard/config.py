@@ -52,12 +52,12 @@ def load_untested(path: str | Path, nodes: list[dict]) -> list[dict]:
     return items
 
 
-REVIEW_REQUIRED = ("catalogue", "status", "date", "reviewer")
+REVIEW_REQUIRED = ("catalogue", "status", "date")
 REVIEW_STATUSES = ("pass", "warn")
 
 
 def load_catalogue_reviews(path: str | Path) -> dict[str, dict]:
-    """Reviewer determinations on catalogue outcomes, by catalogue id; {} if the file is absent."""
+    """Maintainer determinations on catalogue outcomes, by catalogue id; {} if the file is absent."""
     path = Path(path)
     if not path.exists():
         return {}
