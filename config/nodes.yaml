@@ -106,9 +106,11 @@ nodes:
   - {id: eosc-se, name: Sweden, label: Sweden, map_name: "Sweden", family: national, production_status: acceptance,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-sweden,
      landing_page: ""}
+  # Landing page not yet in the tracking spreadsheet; the one eosc-basic-compliance
+  # checks since 17 December 2026.
   - {id: eosc-ch, name: Switzerland, label: Switzerland, map_name: "Switzerland", family: national, production_status: acceptance,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-switzerland,
-     landing_page: ""}
+     landing_page: https://eosc.ch/}
   - {id: eosc-tr, name: Türkiye, label: Türkiye, map_name: "Türkiye", family: national, production_status: acceptance,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-turkiye,
      landing_page: ""}
