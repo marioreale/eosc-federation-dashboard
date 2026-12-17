@@ -106,16 +106,33 @@ Anyone can download the code, run the test suite and look at the dashboard on
 their own computer. No account and no credentials are needed: the build reads
 the suites' published results, the same ones the live dashboard shows.
 
+The project is managed with [`uv`](https://docs.astral.sh/uv/), as
+eosc-basic-compliance is: no virtualenv to create and no `pip install` to run.
+`uv` installs the dependencies from `uv.lock` into `.venv`, so everyone gets
+the same versions, and it downloads a suitable Python itself (3.11 or later) if
+the system has none.
+
+### Prerequisites
+
+| | Ubuntu 24.04 LTS | macOS (13 Ventura or later) |
+|---|---|---|
+| git, curl | `sudo apt update && sudo apt install -y git curl` | `xcode-select --install` |
+| uv | `curl -LsSf https://astral.sh/uv/install.sh \| sh` | the same, or `brew install uv` |
+| Check | `uv --version` | `uv --version` |
+
+After installing `uv`, open a new terminal (or run `source $HOME/.local/bin/env`)
+so that `uv` is on the `PATH`.
+
 ### Quick start
 
 `Linux-macOS-installer-runner.sh` does everything in one go. It:
 
-1. checks for git and Python 3.11 or later;
+1. checks for git and uv;
 2. clones this repository into `./eosc-federation-dashboard`, unless it is run
    inside a clone already;
-3. creates a virtual environment in `.venv` and installs the dependencies;
-4. runs the test suite;
-5. builds the dashboard into `dist/`;
+3. installs the dependencies (`uv sync --locked --extra dev`);
+4. runs the test suite (`uv run pytest -q`);
+5. builds the dashboard into `dist/` (`uv run federation-dashboard build`);
 6. serves it at http://localhost:8000/ until you press Ctrl+C.
 
 ```bash
@@ -125,29 +142,17 @@ bash Linux-macOS-installer-runner.sh --no-serve   # stop after the build
 ```
 
 Inside a clone, run `./Linux-macOS-installer-runner.sh` from its root folder.
-Running it again is safe: it reuses the clone and the virtual environment.
-
-### Prerequisites
-
-| | Ubuntu 24.04 LTS | macOS (13 Ventura or later) |
-|---|---|---|
-| Python | 3.12 is preinstalled; add the venv module | Install Python 3.11 or later from [Homebrew](https://brew.sh). The `python3` of Apple's Command Line Tools is 3.9, too old |
-| Commands | `sudo apt update && sudo apt install -y git python3 python3-venv python3-pip` | `xcode-select --install`, then `brew install git python@3.12` |
-| Check | `python3 --version` shows 3.12 | `python3.12 --version` |
-
-The script picks the newest `python3.13`, `python3.12`, `python3.11` or `python3`
-that is at least 3.11; set `PYTHON=/path/to/python3` to choose another.
+Running it again is safe: it reuses the clone and `.venv`.
 
 ### Step by step, without the script
 
 ```bash
 git clone https://github.com/marioreale/eosc-federation-dashboard.git
 cd eosc-federation-dashboard
-python3 -m venv .venv                      # macOS: python3.12 -m venv .venv
-.venv/bin/python -m pip install -e ".[dev]"
-.venv/bin/python -m pytest -q              # the test suite, offline
-.venv/bin/python -m federation_dashboard build --out dist
-.venv/bin/python -m http.server 8000 --bind 127.0.0.1 -d dist
+uv sync --locked --extra dev                       # dependencies, from uv.lock
+uv run pytest -q                                   # the test suite, offline
+uv run federation-dashboard build --out dist       # the dashboard, into dist/
+uv run python -m http.server 8000 --bind 127.0.0.1 -d dist
 ```
 
 Then open http://localhost:8000/. `dist/dashboard-standalone.html` is the same
@@ -161,7 +166,6 @@ The script reads these environment variables, e.g. `PORT=8080 bash Linux-macOS-i
 |---|---|---|
 | `PORT` | `8000` | port of the local web server (it listens on 127.0.0.1 only) |
 | `OUT` | `dist` | build folder |
-| `PYTHON` | newest Python 3.11+ found | interpreter used to create `.venv` |
 | `REPO_URL` | this repository | repository to clone |
 | `CATALOGUES` | from `config/sources.yaml` | `results.json` of eosc-catalogues-test, as a URL or a local path |
 | `COMPLIANCE` | from `config/sources.yaml` | `results.json` of eosc-basic-compliance, as a URL or a local path |
@@ -170,19 +174,21 @@ What the dashboard shows is set by the files in `config/` (see
 [Data sources](#data-sources)):
 
 - `config/sources.yaml`: where the suites' published results are read. Point
-  it, or `CATALOGUES` and `COMPLIANCE`, at a local `results.json` to build
-  from your own run of a suite.
+  it, or `CATALOGUES` and `COMPLIANCE` (`--catalogues` and `--compliance` of
+  `build`), at a local `results.json` to build from your own run of a suite.
 - `config/nodes.yaml`: the Nodes, their type, status and pages.
 - `config/untested_catalogues.yaml` and `config/catalogue_reviews.yaml`:
   registered catalogues not tested yet, and maintainer determinations.
 
 The test suite needs no network access. The build needs it, unless both
-results files are local paths.
+results files are local paths. To pin another Python, run
+`uv python pin 3.12` (or pass `--python 3.12` to `uv sync`).
 
 ### Troubleshooting
 
-- "Python 3.11 or later not found": install it as shown above.
-- "could not create the virtual environment" (Ubuntu): `sudo apt install -y python3-venv`.
+- "uv not found": install it as shown above, then open a new terminal.
+- "The lockfile needs to be updated" (`uv sync --locked` fails after you
+  changed `pyproject.toml`): run `uv lock`, then sync again.
 - "Address already in use": another program uses the port; try `PORT=8080`.
 - The compliance section is missing from the Node information pop-up box: the
   eosc-basic-compliance results could not be read. The build still completes
@@ -191,17 +197,20 @@ results files are local paths.
 ## Usage
 
 ```bash
-pip install -e ".[dev]"
-python -m federation_dashboard build                         # latest public results
-python -m federation_dashboard build --catalogues path/to/results.json --out dist
-python -m federation_dashboard build --expect-commit <sha>    # wait until the results come from that suite commit
-python -m federation_dashboard check --published <dashboard URL>/data/dashboard.json   # have the results changed?
-pytest -q
+uv sync --locked --extra dev
+uv run federation-dashboard build                         # latest public results
+uv run federation-dashboard build --catalogues path/to/results.json --out dist
+uv run federation-dashboard build --expect-commit <sha>    # wait until the results come from that suite commit
+uv run federation-dashboard check --published <dashboard URL>/data/dashboard.json   # have the results changed?
+uv run pytest -q
 ```
+
+`uv run python -m federation_dashboard ...` is the same command. The CI jobs
+install the package with `pip` instead (`pip install -e .`), which also works.
 
 Outputs in `dist/`:
 
-- `index.html`, `app.js`, `style.css`, `logos/`: the site, which reads `data/dashboard.json`. Serve it with e.g. `python -m http.server -d dist`.
+- `index.html`, `app.js`, `style.css`, `logos/`: the site, which reads `data/dashboard.json`. Serve it with e.g. `uv run python -m http.server -d dist`.
 - `data/dashboard.json`: everything the page shows.
 - `dashboard-standalone.html`: one self-contained file, with data, styles, script and logos inlined. It opens straight from disk.
 
@@ -222,7 +231,8 @@ the pop-up of a suite's results page with `#suite=compliance` or
 ## Layout
 
 ```
-Linux-macOS-installer-runner.sh   install, test, build and serve locally (Ubuntu 24.04, macOS)
+Linux-macOS-installer-runner.sh   install (uv), test, build and serve locally (Ubuntu 24.04, macOS)
+pyproject.toml, uv.lock           package, dependencies, locked versions
 config/nodes.yaml, sources.yaml   Nodes and sources
 src/federation_dashboard/         config, sources (fetch + SHA-256), catalogues (status rules), build
 web/                              index.html, app.js, style.css, logos
