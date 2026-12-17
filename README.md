@@ -34,8 +34,18 @@ In the Map and Circles views you can drag a Node to move it, or move the
 selected Node with the arrow keys. Your browser keeps the layout of each view
 until you press its "Reset layout".
 
+On the Map and in the Circles, each Node box shows the Node's logo without the
+part common to all of them ("EOSC Node |"): the images in `web/logos-short/`,
+made from those in `web/logos/` by `scripts/crop_logos.py` (run it with
+`uv run --with pillow python scripts/crop_logos.py` after adding or changing a
+logo). The script cuts at the logo's vertical separator, keeps only the Node's
+name (not the subtitle under it, e.g. "Health & Food") and scales each crop
+so that all names come out in the same type size; a logo too wide for its
+column of the Map is drawn smaller.
+
 In every view, the names of Nodes in production are written in black and those
-still in enrolment in EOSC pink. This comes from the "Node Status" column of the
+still in enrolment in EOSC pink (on the Map and in the Circles, the logo is
+drawn in pink). This comes from the "Node Status" column of the
 Overview tab of the Production Checklist for EOSC Nodes spreadsheet, copied
 into `production_status` in `config/nodes.yaml`.
 

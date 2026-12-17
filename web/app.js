@@ -45,6 +45,17 @@
     return out;
   }, []);
   const logoSrc = (n) => (n.logo ? (window.EMBEDDED_LOGOS || {})[n.logo] || n.logo : null);
+  const shortLogoSrc = (n) => (n.logo_short ? (window.EMBEDDED_LOGOS || {})[n.logo_short.src] || n.logo_short.src : null);
+  // Node logos on the Map and Circles: viewBox units per pixel of logos-short
+  // (the word "Node" of the original logo would be 40 px, so 16 units), and the
+  // widest logo per view and Node type: on the Map so each fits its column;
+  // the rings of the Circles leave more room, less on the e-Infrastructure ring
+  // (Scholarly Commons sits next to METROFOOD-RI on the Thematic ring).
+  const LOGO_SCALE = 0.4;
+  const LOGO_MAX_W = {
+    map: { infra: 166, einfra: 150, thematic: 110, national: 110 },
+    circles: { infra: 200, einfra: 120, thematic: 150, national: 170 },
+  };
   const SVGNS = 'http://www.w3.org/2000/svg';
 
   const state = { q: '', families: new Set(), statuses: new Set(), untested: false, production: new Set(), view: 'map' }; // the Map view (one slice per Node type) opens first
@@ -326,6 +337,11 @@
     const V = VIEWS[view], svg = $(V.svg), size = V.size();
     V.x0 = size.x0 || 0; V.w = size.w; V.h = size.h;
     svg.setAttribute('viewBox', `${V.x0} 0 ${size.w} ${size.h}`);
+    // Recolours a logo (dark ink on transparent) in EOSC pink: Nodes in enrolment.
+    const defs = el('defs', {}, svg);
+    const f = el('filter', { id: `${view}-pink`, 'color-interpolation-filters': 'sRGB' }, defs);
+    el('feFlood', { 'flood-color': '#ff5b7f' }, f);
+    el('feComposite', { in2: 'SourceAlpha', operator: 'in' }, f);
     // With a left margin (Circles), the drawing starts at the left edge of the
     // view, so the pop-up box sits in the bottom left corner, under the logo.
     if (V.x0) svg.setAttribute('preserveAspectRatio', 'xMinYMid meet');
@@ -334,21 +350,34 @@
     NODES.forEach((n) => {
       const p = pos[n.id], r = n.family === 'infra' ? R_HUB : R, st = n.catalogues.status;
       const g = el('g', { class: 'node', id: `${view}-node-${n.id}`, 'data-node': n.id, tabindex: 0, role: 'button', 'aria-label': `${n.name}: ${STATUS[st].label}` }, svg);
-      // A square-cornered rectangle per Node holding its name as written in its logo;
-      // the box is sized to the name, which wraps onto two lines when long.
-      const lines = wrap(n.map_name || n.name, 13);
-      const fs = n.family === 'infra' ? 15 : 13;
-      // Names of Nodes still in enrolment are written in EOSC pink, those in production in black.
-      const txt = el('text', { x: p.x, y: p.y, class: `initials ${n.production_status === 'acceptance' ? 'acceptance' : 'production'}`, style: `font-size:${fs}px` }, g);
-      lines.forEach((s, k) => {
-        el('tspan', { x: p.x, y: p.y + (k - (lines.length - 1) / 2) * (fs + 2) }, txt).textContent = s;
-      });
-      // Width from the rendered text, or from a bold-font estimate when the web
-      // font is not loaded yet (getBBox would then measure the fallback font,
-      // or nothing at all while the view is hidden).
-      const est = Math.max(...lines.map((s) => s.length)) * fs * 0.68;
-      const w = Math.max(n.family === 'infra' ? 70 : 40, Math.ceil(Math.max(txt.getBBox().width, est) / 2) + 12);
-      const h = Math.max(Math.round(r * 0.8), Math.ceil(lines.length * (fs + 2) / 2) + 8);
+      // A square-cornered rectangle per Node holding its logo without the
+      // common "EOSC Node |" part (logos-short), or its name when there is no logo.
+      // Names of Nodes still in enrolment are drawn in EOSC pink, those in production in black.
+      const prod = n.production_status === 'acceptance' ? 'acceptance' : 'production';
+      let txt, w, h;
+      const L = n.logo_short;
+      if (L) {
+        // All the cropped logos share one type size (scripts/crop_logos.py), so one
+        // scale keeps the names alike; a logo too wide for its column is scaled down.
+        const k = Math.min(LOGO_SCALE, LOGO_MAX_W[view][n.family] / L.w);
+        const lw = L.w * k, lh = L.h * k;
+        txt = el('image', { href: shortLogoSrc(n), x: p.x - lw / 2, y: p.y - lh / 2, width: lw, height: lh, class: `node-logo ${prod}`, ...(prod === 'acceptance' ? { filter: `url(#${view}-pink)` } : {}) }, g);
+        w = Math.ceil(lw / 2) + 8;
+        h = Math.max(Math.round(r * 0.6), Math.ceil(lh / 2) + 6);
+      } else {
+        const lines = wrap(n.map_name || n.name, 13);
+        const fs = n.family === 'infra' ? 15 : 13;
+        txt = el('text', { x: p.x, y: p.y, class: `initials ${prod}`, style: `font-size:${fs}px` }, g);
+        lines.forEach((s, k) => {
+          el('tspan', { x: p.x, y: p.y + (k - (lines.length - 1) / 2) * (fs + 2) }, txt).textContent = s;
+        });
+        // Width from the rendered text, or from a bold-font estimate when the web
+        // font is not loaded yet (getBBox would then measure the fallback font,
+        // or nothing at all while the view is hidden).
+        const est = Math.max(...lines.map((s) => s.length)) * fs * 0.68;
+        w = Math.max(n.family === 'infra' ? 70 : 40, Math.ceil(Math.max(txt.getBBox().width, est) / 2) + 12);
+        h = Math.max(Math.round(r * 0.8), Math.ceil(lines.length * (fs + 2) / 2) + 8);
+      }
       const box = (pad, cls, extra = {}) => g.insertBefore(el('rect', { x: p.x - w - pad, y: p.y - h - pad, width: 2 * (w + pad), height: 2 * (h + pad), class: cls, ...extra }, g), txt);
       if (n.catalogues.untested.length) box(12, 'untested-ring');
       box(5, 'halo', { stroke: n.family === 'infra' ? HUB_BLUE : STATUS[st].color });

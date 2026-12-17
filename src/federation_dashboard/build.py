@@ -5,7 +5,8 @@
     python -m federation_dashboard check --published URL_OR_PATH [--catalogues URL_OR_PATH]
 
 Writes:
-  dist/index.html, app.js, style.css, logos/   the site (reads data/dashboard.json)
+  dist/index.html, app.js, style.css, logos/,  the site (reads data/dashboard.json)
+  logos-short/
   dist/data/dashboard.json                     everything the page shows
   dist/data/sources/                           copies of the suite results + SHA-256
   dist/dashboard-standalone.html               one self-contained file (data, styles,
@@ -20,6 +21,7 @@ import datetime as dt
 import json
 import os
 import shutil
+import struct
 from pathlib import Path
 
 from . import __version__, catalogues, compliance, config, sources
@@ -45,6 +47,7 @@ def build(catalogues_location: str | None, out: Path, expect_commit: str | None 
         "version": __version__,
         "families": config.FAMILY_LABEL,
         "nodes": [dict(n, logo=f"logos/{n['id']}.png" if n["id"] in logos else None,
+                       logo_short=short_logo(n["id"]),
                        catalogues=cat["nodes"][n["id"]],
                        compliance=(comp["nodes"].get(n["id"]) if comp else None)) for n in nodes],
         "suites": {"catalogues": {**{k: cat_src[k] for k in ("suite", "report_url", "repository")},
@@ -85,14 +88,33 @@ def _compliance(cfg: dict | None, location: str | None, nodes: list[dict], out: 
     return {"suite": suite, "nodes": s["nodes"]}
 
 
+def short_logo(node_id: str) -> dict | None:
+    """The Node's logo without "EOSC Node |" (web/logos-short, made by
+    scripts/crop_logos.py), drawn in the Node boxes of the Map and Circles,
+    with its size in pixels; None when there is none."""
+    p = WEB / "logos-short" / f"{node_id}.png"
+    if not p.exists():
+        return None
+    w, h = png_size(p)
+    return {"src": f"logos-short/{node_id}.png", "w": w, "h": h}
+
+
+def png_size(p: Path) -> tuple[int, int]:
+    head = p.read_bytes()[:24]
+    if head[:8] != b"\x89PNG\r\n\x1a\n" or head[12:16] != b"IHDR":
+        raise ValueError(f"{p} is not a PNG file")
+    return struct.unpack(">II", head[16:24])
+
+
 def standalone(out: Path, data: dict) -> Path:
     html = (WEB / "index.html").read_text()
     css = (WEB / "style.css").read_text()
     js = (WEB / "app.js").read_text()
     embedded = {}
     for n in data["nodes"]:
-        if n["logo"]:
-            embedded[n["logo"]] = "data:image/png;base64," + base64.b64encode((WEB / n["logo"]).read_bytes()).decode()
+        for src in (n["logo"], (n.get("logo_short") or {}).get("src")):
+            if src:
+                embedded[src] = "data:image/png;base64," + base64.b64encode((WEB / src).read_bytes()).decode()
     fed = "data:image/png;base64," + base64.b64encode((WEB / "eosc-federation-logo.png").read_bytes()).decode()
     html = html.replace('<link rel="stylesheet" href="style.css?v=dev">', f"<style>{css}</style>")
     html = html.replace('src="eosc-federation-logo.png"', f'src="{fed}"')
