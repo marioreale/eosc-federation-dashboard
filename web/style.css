@@ -51,7 +51,7 @@ h1, h2 { margin: 0; }
 .legend li { margin: 4px 0; }
 .count { margin: 18px 0 10px; color: var(--muted); }
 .count b { color: #fff; font-size: 20px; }
-.view-toggle { display: flex; }
+.view-toggle { display: flex; margin-bottom: 18px; }
 .view-toggle button { flex: 1; padding: 6px; background: var(--card); color: var(--muted); border: 1px solid var(--line); font: inherit; cursor: pointer; }
 .view-toggle button.on { background: var(--svc); color: #fff; border-color: var(--svc); }
 
@@ -102,6 +102,9 @@ main { padding: 10px 20px 20px; }
 .prod.acceptance { color: #d0021b; }
 /* The logos are dark on transparent: show them on a small white plate. */
 /* Same width for every logo, so the column looks even; the height follows. */
+.row-logo-link { display: block; line-height: 0; }
+.row-logo-link:hover .row-logo { outline: 2px solid var(--svc); }
+.row-logo-link:focus-visible { outline: 3px solid var(--svc); outline-offset: 2px; }
 .row-logo { width: 220px; height: auto; background: #fff; padding: 3px 6px; display: block; }
 
 .status { display: inline-block; padding: 1px 9px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #040204; }

@@ -20,6 +20,10 @@
 
   <div class="layout">
     <aside class="panel" aria-label="Filters">
+      <div class="view-toggle" role="group" aria-label="View">
+        <button type="button" data-view="map" class="on">Map</button>
+        <button type="button" data-view="list">List</button>
+      </div>
       <label class="search">
         <span>Search</span>
         <input id="q" type="search" placeholder="Node name" autocomplete="off">
@@ -33,10 +37,6 @@
       <h2>Legend</h2>
       <ul class="legend" id="legend"></ul>
       <p class="count" id="count"></p>
-      <div class="view-toggle" role="group" aria-label="View">
-        <button type="button" data-view="map" class="on">Map</button>
-        <button type="button" data-view="list">List</button>
-      </div>
     </aside>
 
     <main>

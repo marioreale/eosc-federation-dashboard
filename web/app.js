@@ -302,15 +302,17 @@
       // As on the map: names of Nodes still in acceptance are red, those in production black.
       const ps = n.production_status === 'acceptance' ? 'acceptance' : 'production';
       return `<tr id="row-${n.id}" tabindex="0" data-node="${n.id}"><td><div class="name-cell"><span class="row-name"><span class="name-plate ${ps}">${esc(n.name)}</span></span>` +
-        `${logoSrc(n) ? `<img class="row-logo" src="${esc(logoSrc(n))}" alt="" loading="lazy">` : ''}</div></td><td>${esc(DATA.families[n.family])}</td>` +
+        `${logoSrc(n) ? (n.eosc_page
+          ? `<a class="row-logo-link" href="${esc(n.eosc_page)}" target="_blank" rel="noopener" title="${esc(n.name)}: Node page on eosc.eu"><img class="row-logo" src="${esc(logoSrc(n))}" alt="${esc(n.name)} Node page on eosc.eu" loading="lazy"></a>`
+          : `<img class="row-logo" src="${esc(logoSrc(n))}" alt="" loading="lazy">`) : ''}</div></td><td>${esc(DATA.families[n.family])}</td>` +
         `<td><span class="prod ${ps}">${ps === 'acceptance' ? 'Acceptance' : 'Production'}</span></td>` +
         `<td>${c.catalogues.length || '–'}</td><td>${c.counts.services || '–'}</td><td>${c.counts.data_providers || '–'}</td>` +
         `<td>${c.untested.length ? `<span class="status untested">${c.untested.length}</span>` : '–'}</td>` +
         `<td><span class="status ${c.status}">${esc(c.status)}</span></td></tr>`;
     }).join('');
     document.querySelectorAll('#node-rows tr').forEach((tr) => {
-      tr.addEventListener('click', () => openNode(tr.dataset.node));
-      tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') openNode(tr.dataset.node); });
+      tr.addEventListener('click', (e) => { if (!e.target.closest('a')) openNode(tr.dataset.node); });
+      tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.target.closest('a')) openNode(tr.dataset.node); });
     });
   }
 
