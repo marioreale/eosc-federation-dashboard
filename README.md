@@ -40,8 +40,10 @@ made from those in `web/logos/` by `scripts/crop_logos.py` (run it with
 `uv run --with pillow python scripts/crop_logos.py` after adding or changing a
 logo). The script cuts at the logo's vertical separator, keeps only the Node's
 name (not the subtitle under it, e.g. "Health & Food") and scales each crop
-so that all names come out in the same type size; a logo too wide for its
-column of the Map is drawn smaller.
+so that all names come out in the same type size. Long names (e.g. "Scholarly
+Commons", "North Macedonia") are set on two lines, so the boxes keep similar
+widths; a logo still too wide for its column of the Map (METROFOOD-RI, a
+single word) is drawn smaller.
 
 In every view, the names of Nodes in production are written in black and those
 still in enrolment in EOSC pink (on the Map and in the Circles, the logo is

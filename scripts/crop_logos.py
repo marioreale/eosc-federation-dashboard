@@ -10,6 +10,9 @@ The logos use different type sizes, so each crop is then scaled so that the
 word "Node" of the original logo, set in the same size as the Node's name,
 would be NODE_PX pixels high: on the Map and Circles the names then come out
 the same size.
+A name wider than SPLIT_PX (e.g. "Scholarly Commons", "North Macedonia") is
+set on two lines, broken at the space between words that gives the narrowest
+result, with the lines centred: the Node boxes then keep similar widths.
 Needs Pillow (not a dependency of the dashboard): uv run --with pillow python scripts/crop_logos.py
 """
 from pathlib import Path
@@ -20,6 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC, OUT = ROOT / "web" / "logos", ROOT / "web" / "logos-short"
 NODE_PX = 40
 ALPHA = 40  # opacity above which a pixel counts as ink
+SPLIT_PX = 300  # names wider than this go on two lines
+SPACE_PX = 12  # a run of empty columns at least this wide is a space between words (letters are set at most 8 apart)
+LEADING = 0.3  # gap between the two lines, as a fraction of the line height
 
 
 def separator(im: Image.Image) -> tuple[int, int]:
@@ -112,10 +118,41 @@ def name_only(im: Image.Image) -> Image.Image:
     return name.crop(box)
 
 
+def two_lines(im: Image.Image) -> Image.Image:
+    """The name on two centred lines if it is wider than SPLIT_PX and has a space."""
+    if im.width <= SPLIT_PX:
+        return im
+    ink = ink_columns(im, 0, im.width)
+    spaces, x = [], 0
+    while x < im.width:
+        if not ink[x]:
+            e = x
+            while e < im.width and not ink[e]:
+                e += 1
+            if e - x >= SPACE_PX and 0 < x and e < im.width:
+                spaces.append((x, e))
+            x = e
+        else:
+            x += 1
+    if not spaces:
+        return im
+    x0, x1 = min(spaces, key=lambda sp: max(sp[0], im.width - sp[1]))
+    parts = [im.crop((0, 0, x0, im.height)), im.crop((x1, 0, im.width, im.height))]
+    boxes = [p.getchannel("A").point(lambda v: 255 if v > ALPHA else 0).getbbox() for p in parts]
+    # Each line keeps its place within the name's line height (so the baselines
+    # match); the lines are centred horizontally.
+    gap = round(im.height * LEADING)
+    w = max(b[2] - b[0] for b in boxes)
+    out = Image.new("RGBA", (w, 2 * im.height + gap), (0, 0, 0, 0))
+    for i, (p, b) in enumerate(zip(parts, boxes)):
+        out.paste(p.crop(b), ((w - (b[2] - b[0])) // 2, i * (im.height + gap) + b[1]))
+    return out.crop(out.getchannel("A").point(lambda v: 255 if v > ALPHA else 0).getbbox())
+
+
 def main() -> int:
     OUT.mkdir(exist_ok=True)
     for p in sorted(SRC.glob("*.png")):
-        out = crop(p)
+        out = two_lines(crop(p))
         out.save(OUT / p.name, optimize=True)
         print(f"{p.name}: {out.width}x{out.height}")
     return 0

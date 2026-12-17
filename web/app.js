@@ -49,12 +49,12 @@
   // Node logos on the Map and Circles: viewBox units per pixel of logos-short
   // (the word "Node" of the original logo would be 40 px, so 16 units), and the
   // widest logo per view and Node type: on the Map so each fits its column;
-  // the rings of the Circles leave more room, less on the e-Infrastructure ring
-  // (Scholarly Commons sits next to METROFOOD-RI on the Thematic ring).
+  // the rings of the Circles leave more room. Long names come on two lines
+  // (scripts/crop_logos.py), so most boxes keep similar widths.
   const LOGO_SCALE = 0.4;
   const LOGO_MAX_W = {
-    map: { infra: 166, einfra: 150, thematic: 110, national: 110 },
-    circles: { infra: 200, einfra: 120, thematic: 150, national: 170 },
+    map: { infra: 166, einfra: 150, thematic: 104, national: 120 },
+    circles: { infra: 200, einfra: 170, thematic: 170, national: 170 },
   };
   const SVGNS = 'http://www.w3.org/2000/svg';
 
