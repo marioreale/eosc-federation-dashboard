@@ -87,11 +87,11 @@
     $('#legend').innerHTML = Object.keys(STATUS).map((s) => `<li><span class="dot" style="background:${STATUS[s].color}"></span>${esc(STATUS[s].label)}</li>`).join('') +
       `<li><span class="outline-swatch" style="border-color:${HUB_BLUE}"></span>Blue outline: central Node (European Commission)</li>` +
       '<li><span class="name-swatch production">Name</span>Black name: Node in production</li>' +
-      '<li><span class="name-swatch acceptance">Name</span>Pink name: Node in acceptance</li>' +
+      '<li><span class="name-swatch acceptance">Name</span>Pink name: Node in enrolment</li>' +
       '<li><span class="ring"></span>Has registered catalogues not tested yet</li><li>Number on a Node: catalogues tested</li><li>Rings: Infrastructure (centre), e-Infrastructure, Thematic, National</li>';
     // Production status, from the Production Checklist for EOSC Nodes; the
     // swatch repeats the colour the Node name has on the map.
-    const PROD = { production: 'In production', acceptance: 'In acceptance' };
+    const PROD = { production: 'In production', acceptance: 'In enrolment' };
     $('#production-chips').innerHTML = Object.keys(PROD).map((s) =>
       `<button type="button" class="chip" data-production="${s}"><span class="name-swatch ${s}">Name</span>${PROD[s]} (${NODES.filter((n) => (n.production_status || 'production') === s).length})</button>`).join('');
     document.querySelectorAll('[data-production]').forEach((b) => b.addEventListener('click', () => toggle(state.production, b.dataset.production, b)));
@@ -174,7 +174,7 @@
       // the box is sized to the name, which wraps onto two lines when long.
       const lines = wrap(n.map_name || n.name, 13);
       const fs = n.family === 'infra' ? 15 : 13;
-      // Names of Nodes still in acceptance are written in EOSC pink, those in production in black.
+      // Names of Nodes still in enrolment are written in EOSC pink, those in production in black.
       const txt = el('text', { x: p.x, y: p.y, class: `initials ${n.production_status === 'acceptance' ? 'acceptance' : 'production'}`, style: `font-size:${fs}px` }, g);
       lines.forEach((s, k) => {
         el('tspan', { x: p.x, y: p.y + (k - (lines.length - 1) / 2) * (fs + 2) }, txt).textContent = s;
@@ -288,7 +288,7 @@
 
   function tip(e, n) {
     const t = $('#tooltip'), c = n.catalogues;
-    t.innerHTML = `<b>${esc(n.name)}</b>${esc(DATA.families[n.family])} Node, ${n.production_status === 'acceptance' ? 'still in acceptance' : 'in production'}<br>` +
+    t.innerHTML = `<b>${esc(n.name)}</b>${esc(DATA.families[n.family])} Node, ${n.production_status === 'acceptance' ? 'still in enrolment' : 'in production'}<br>` +
       `<span class="status ${c.status}">${esc(c.status)}</span> ${esc(STATUS[c.status].label)}<br>` +
       (c.catalogues.length ? `${c.counts.service_catalogues} service · ${c.counts.research_product_catalogues} research product catalogue(s)` : 'No catalogue in eosc-catalogues-test') +
       (c.untested.length ? `<br>${c.untested.length} registered catalogue(s) not tested` : '');
@@ -302,13 +302,13 @@
     const rows = [...NODES].sort((a, b) => a.name.localeCompare(b.name));
     $('#node-rows').innerHTML = rows.map((n) => {
       const c = n.catalogues;
-      // As on the map: names of Nodes still in acceptance are EOSC pink, those in production black.
+      // As on the map: names of Nodes still in enrolment are EOSC pink, those in production black.
       const ps = n.production_status === 'acceptance' ? 'acceptance' : 'production';
       return `<tr id="row-${n.id}" tabindex="0" data-node="${n.id}"><td><div class="name-cell"><span class="row-name"><span class="name-plate ${ps}">${esc(n.name)}</span></span>` +
         `${logoSrc(n) ? (n.eosc_page
           ? `<a class="row-logo-link" href="${esc(n.eosc_page)}" target="_blank" rel="noopener" title="${esc(n.name)}: Node page on eosc.eu"><img class="row-logo" src="${esc(logoSrc(n))}" alt="${esc(n.name)} Node page on eosc.eu" loading="lazy"></a>`
           : `<img class="row-logo" src="${esc(logoSrc(n))}" alt="" loading="lazy">`) : ''}</div></td><td>${esc(DATA.families[n.family])}</td>` +
-        `<td><span class="prod ${ps}">${ps === 'acceptance' ? 'Acceptance' : 'Production'}</span></td>` +
+        `<td><span class="prod ${ps}">${ps === 'acceptance' ? 'Enrolment' : 'Production'}</span></td>` +
         `<td>${c.catalogues.length || '–'}</td><td>${c.counts.services || '–'}</td><td>${c.counts.data_providers || '–'}</td>` +
         `<td>${c.untested.length ? `<span class="status untested">${c.untested.length}</span>` : '–'}</td>` +
         `<td><span class="status ${c.status}">${esc(c.status)}</span></td></tr>`;
