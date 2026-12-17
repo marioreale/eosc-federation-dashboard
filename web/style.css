@@ -31,7 +31,20 @@ h1, h2 { margin: 0; }
 .fed-logo-link:focus-visible { outline: 3px solid #008691; outline-offset: 2px; }
 .top h1 { font-size: 24px; letter-spacing: .01em; }
 .sub { margin: 2px 0 0; color: var(--muted); }
-.provenance { margin: 0 0 0 auto; color: var(--faint); font-size: 13px; text-align: right; max-width: 420px; }
+.top-right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.provenance { margin: 0; color: var(--faint); font-size: 13px; text-align: right; max-width: 420px; }
+/* Header buttons to the results pages of the test suites */
+.suite-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.suite-btn { background: var(--svc); color: #fff; border: 1px solid var(--svc-ink); padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; line-height: 1.25; }
+.suite-btn small { display: block; font-weight: 400; font-size: 12px; color: #d6f3f5; font-family: var(--mono); }
+.suite-btn:hover { background: #00a0ad; }
+.suite-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.modal-box.suite { width: min(640px, 94vw); }
+.suite-go { margin: 18px 0 6px; }
+.suite-link { display: inline-block; background: var(--svc); color: #fff; padding: 10px 18px; font-weight: 600; text-decoration: none; border: 1px solid var(--svc-ink); }
+.suite-link::after { content: ' \2197'; }
+.suite-link:hover { background: #00a0ad; color: #fff; }
+.suite-url { margin: 4px 0 0; font-size: 12px; color: var(--faint); word-break: break-all; }
 
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
 .kpi { background: var(--bg-2); padding: 14px 20px; border: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
@@ -173,17 +186,17 @@ details ul { margin: 6px 0 0; padding-left: 18px; max-height: 240px; overflow: a
 .empty { color: var(--muted); background: var(--card); padding: 16px; border: 1px dashed var(--line); }
 .m-foot { font-size: 12px; color: var(--faint); margin-top: 14px; }
 
-/* Node Explorer magic box: the lower part of the Infrastructure slice on the Map. */
-.magic-bg { fill: #00454b; }
-.magic-target { fill: none; stroke: #1fb3bf; stroke-width: 2; stroke-dasharray: 7 6; }
-.magic-title { fill: #fff; font-size: 15px; }
-.magic-caption { fill: #cfe9eb; font-size: 13px; }
-.magic-slot { fill: rgba(255, 255, 255, .06); stroke: rgba(255, 255, 255, .45); stroke-width: 1.5; stroke-dasharray: 4 4; }
-.magic-arrow { fill: none; stroke: #1fb3bf; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.magic-box.armed .magic-target { stroke: #7fe0e7; stroke-width: 3; }
-.magic-box.armed .magic-bg { fill: #005a61; }
-.magic-box.over .magic-bg { fill: #008691; }
-.magic-box.over .magic-target { stroke: #fff; stroke-width: 4; stroke-dasharray: none; }
+/* Node information pop-up box: the lower part of the Infrastructure slice on the Map. */
+.info-box-bg { fill: #00454b; }
+.info-box-target { fill: none; stroke: #1fb3bf; stroke-width: 2; stroke-dasharray: 7 6; }
+.info-box-title { fill: #fff; font-size: 15px; }
+.info-box-caption { fill: #cfe9eb; font-size: 13px; }
+.info-box-slot { fill: rgba(255, 255, 255, .06); stroke: rgba(255, 255, 255, .45); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.info-box-arrow { fill: none; stroke: #1fb3bf; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.info-box.armed .info-box-target { stroke: #7fe0e7; stroke-width: 3; }
+.info-box.armed .info-box-bg { fill: #005a61; }
+.info-box.over .info-box-bg { fill: #008691; }
+.info-box.over .info-box-target { stroke: #fff; stroke-width: 4; stroke-dasharray: none; }
 
 /* Node Explorer pop-up */
 .modal-box.explorer { width: min(1180px, 96vw); max-height: 94vh; border-top-width: 6px; }
@@ -223,5 +236,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; max-height: 240px; overflow: a
   .nlp-table td:nth-child(4) { grid-column: 1 / -1; }
   .layout { grid-template-columns: 1fr; }
   .panel { border-right: 0; border-bottom: 1px solid var(--line); }
+  .top-right { margin-left: 0; align-items: flex-start; }
+  .suite-btns { justify-content: flex-start; }
   .provenance { margin: 0; text-align: left; }
 }

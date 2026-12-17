@@ -88,10 +88,52 @@
     $('#kpis').innerHTML = k.map(([v, l, key]) =>
       `<button type="button" class="kpi" data-kpi="${key}" title="List them"><b>${fmt(v)}</b><span>${esc(l)}</span><span class="kpi-more">Show the list</span></button>`).join('');
     document.querySelectorAll('[data-kpi]').forEach((b) => b.addEventListener('click', () => openList(b.dataset.kpi)));
+    renderSuiteButtons();
     $('#foot').innerHTML = `Built ${esc(romeTime(DATA.built))} · dashboard v${esc(DATA.version)} · data from ` +
       `<a href="${esc(s.repository)}" target="_blank" rel="noopener">${esc(s.suite)}</a>` +
       (run.commit ? ` (commit <code>${esc(run.commit.slice(0, 7))}</code>, ${fmt(run.tests.passed)}/${fmt(run.tests.total)} suite tests passed)` : '') +
       ` · source SHA-256 <code>${esc(s.source.sha256.slice(0, 12))}…</code>`;
+  }
+
+  // Header buttons: each opens a pop-up with a link to a suite's results page.
+  const SUITE_INFO = {
+    compliance: {
+      label: 'Node Landing Page results',
+      title: 'Node Landing Page compliance results',
+      what: 'eosc-basic-compliance checks the Landing Page of each EOSC Node against the Node Landing Page points of the Production Checklist for EOSC Nodes, one verdict per point and per Node, with the evidence behind it.',
+      run: (s) => `Run ${esc(s.run.run_id)} of ${esc(romeTime(s.run.generated, 'long'))}` +
+        (s.run.checklist_version ? `, checklist v${esc(s.run.checklist_version)}` : '') +
+        (s.run.nodes ? `, ${fmt(s.run.nodes)} Nodes` : '') + '.',
+    },
+    catalogues: {
+      label: 'Catalogue results',
+      title: 'Catalogue test results',
+      what: 'eosc-catalogues-test probes the Service Catalogues and Research Product Catalogues of the EOSC Nodes (OAI-PMH endpoints, APIs and B2FIND lookups) and reports what each one returned.',
+      run: (s) => `Run of ${esc(romeTime(s.run.generated, 'long'))}` +
+        (s.totals ? `: ${fmt(s.totals.catalogues)} catalogues of ${fmt(s.totals.nodes_with_catalogues)} Nodes` : '') +
+        (s.run.run_url ? ` (<a href="${esc(s.run.run_url)}" target="_blank" rel="noopener">CI run</a>)` : '') + '.',
+    },
+  };
+  function renderSuiteButtons() {
+    const keys = ['compliance', 'catalogues'].filter((k) => DATA.suites[k] && DATA.suites[k].report_url);
+    $('#suite-btns').innerHTML = keys.map((k) =>
+      `<button type="button" class="suite-btn" data-suite="${k}" title="${esc(DATA.suites[k].suite)}: link to the results page">` +
+      `${esc(SUITE_INFO[k].label)}<small>${esc(DATA.suites[k].suite)}</small></button>`).join('');
+    document.querySelectorAll('[data-suite]').forEach((b) => b.addEventListener('click', () => openSuite(b.dataset.suite)));
+  }
+  function openSuite(key) {
+    const s = DATA.suites[key], info = SUITE_INFO[key];
+    if (!s || !info) return;
+    $('#modal-body').innerHTML = `
+      <h2 id="m-title">${esc(info.title)}</h2>
+      <div class="m-meta">Test suite <b>${esc(s.suite)}</b></div>
+      <div class="m-explain"><p>${esc(info.what)}</p><p>${info.run(s)}</p></div>
+      <p class="suite-go"><a class="suite-link" href="${esc(s.report_url)}" target="_blank" rel="noopener">Open the ${esc(s.suite)} results page</a></p>
+      <p class="suite-url"><code>${esc(s.report_url)}</code></p>
+      ${s.repository ? `<p class="m-foot">Source code and documentation: <a href="${esc(s.repository)}" target="_blank" rel="noopener">${esc(s.repository)}</a>.</p>` : ''}`;
+    showModal(false);
+    $('.modal-box').classList.add('suite');
+    history.replaceState(null, '', `#suite=${encodeURIComponent(key)}`);
   }
 
   function renderFilters() {
@@ -207,7 +249,7 @@
         FAMILIES.forEach((f) => {
           const s = sl[f];
           // The Infrastructure slice holds one Node (the EEN): its band stops
-          // under it, and the Node Explorer magic box fills the rest.
+          // under it, and the Node information pop-up box fills the rest.
           const h = f === 'infra' ? FLAT.TOP + FLAT.ROW + FLAT.PAD : size.h;
           el('rect', { x: s.x, y: 0, width: s.w, height: h, rx: 10, class: `band band-${f}` }, svg);
           if (f === 'infra') explorerBox(svg, s.x, h + FLAT.GAP, s.w, size.h - h - FLAT.GAP);
@@ -241,26 +283,26 @@
     },
   };
 
-  // ---------- Node Explorer magic box ----------------------------------------
+  // ---------- Node information pop-up box ---------------------------------
   // A drop target under the EEN in the Map view: dropping a Node there opens
   // the Node Explorer pop-up, and the Node goes back where it was.
   const DROP = {};
   function explorerBox(svg, x, y, w, h) {
     Object.assign(DROP, { x, y, w, h });
-    const g = el('g', { class: 'magic-box', id: 'magic-box' }, svg);
-    el('rect', { x, y, width: w, height: h, rx: 10, class: 'magic-bg' }, g);
-    el('rect', { x: x + 8, y: y + 8, width: w - 16, height: h - 16, rx: 8, class: 'magic-target' }, g);
+    const g = el('g', { class: 'info-box', id: 'info-box' }, svg);
+    el('rect', { x, y, width: w, height: h, rx: 10, class: 'info-box-bg' }, g);
+    el('rect', { x: x + 8, y: y + 8, width: w - 16, height: h - 16, rx: 8, class: 'info-box-target' }, g);
     const cx = x + w / 2;
-    const t = el('text', { x: cx, y: y + 40, class: 'ring-label slice-label magic-title', 'text-anchor': 'middle' }, g);
-    ['Node Explorer', 'magic box'].forEach((s, k) => { el('tspan', { x: cx, dy: k ? 20 : 0 }, t).textContent = s; });
-    const cap = el('text', { x: cx, y: y + 92, class: 'magic-caption', 'text-anchor': 'middle' }, g);
+    const t = el('text', { x: cx, y: y + 40, class: 'ring-label slice-label info-box-title', 'text-anchor': 'middle' }, g);
+    ['Node information', 'pop-up box'].forEach((s, k) => { el('tspan', { x: cx, dy: k ? 20 : 0 }, t).textContent = s; });
+    const cap = el('text', { x: cx, y: y + 92, class: 'info-box-caption', 'text-anchor': 'middle' }, g);
     wrap('drag and drop a node here to get more information about it', 22).forEach((s, k) => {
       el('tspan', { x: cx, dy: k ? 17 : 0 }, cap).textContent = s;
     });
     // A Node-shaped dashed outline with an arrow, in the middle of the free space.
     const my = y + 92 + (h - 92) / 2;
-    el('rect', { x: cx - 52, y: my - 26, width: 104, height: 52, rx: 12, class: 'magic-slot' }, g);
-    el('path', { d: `M ${cx} ${my - 14} v 22 m -9 -9 l 9 9 l 9 -9`, class: 'magic-arrow' }, g);
+    el('rect', { x: cx - 52, y: my - 26, width: 104, height: 52, rx: 12, class: 'info-box-slot' }, g);
+    el('path', { d: `M ${cx} ${my - 14} v 22 m -9 -9 l 9 9 l 9 -9`, class: 'info-box-arrow' }, g);
   }
   const inDrop = (at) => DROP.w && at.x >= DROP.x && at.x <= DROP.x + DROP.w && at.y >= DROP.y && at.y <= DROP.y + DROP.h;
 
@@ -364,10 +406,10 @@
         g.classList.remove('dragging');
         g.dataset.dragged = '1'; // swallow the click that follows the release
         setTimeout(() => delete g.dataset.dragged, 0);
-        const box = view === 'map' && $('#magic-box');
+        const box = view === 'map' && $('#info-box');
         if (box) box.classList.remove('armed', 'over');
         if (box && last && inDrop(last)) {
-          // Dropped on the Node Explorer magic box: back to where it was, and explore it.
+          // Dropped on the Node information pop-up box: back to where it was, and explore it.
           moveNode(view, g, n, p, start.from.x, start.from.y);
           saveOffsets(view);
           openExplorer(n.id);
@@ -383,12 +425,12 @@
         g.classList.add('dragging');
         svg.appendChild(g); // bring the moved Node to the front
         $('#tooltip').hidden = true;
-        if (view === 'map') $('#magic-box').classList.add('armed');
+        if (view === 'map') $('#info-box').classList.add('armed');
       }
       e.preventDefault();
       const at = point(e);
       last = at;
-      if (view === 'map') $('#magic-box').classList.toggle('over', inDrop(at));
+      if (view === 'map') $('#info-box').classList.toggle('over', inDrop(at));
       moveNode(view, g, n, p, at.x - start.x, at.y - start.y);
     };
     g.addEventListener('pointerdown', (e) => {
@@ -538,6 +580,7 @@
 
   function showModal(wide) {
     $('.modal-box').classList.toggle('explorer', wide);
+    $('.modal-box').classList.remove('suite');
     $('#modal').hidden = false;
     $('.modal-box').scrollTop = 0;
     $('.modal-box').focus();
@@ -772,6 +815,8 @@
     if (m) openNode(decodeURIComponent(m[1]));
     const xm = location.hash.match(/explore=([^&]+)/);
     if (xm) openExplorer(decodeURIComponent(xm[1]));
+    const sm = location.hash.match(/suite=([^&]+)/);
+    if (sm) openSuite(decodeURIComponent(sm[1]));
   }).catch((e) => {
     document.querySelector('main').innerHTML = `<p class="empty">Could not load data/dashboard.json: ${esc(e)}</p>`;
   });

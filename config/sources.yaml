@@ -5,7 +5,7 @@ catalogues:
   results_url: https://raw.githubusercontent.com/marioreale/eosc-catalogues-test/main/results/results.json
   report_url: https://marioreale.github.io/eosc-catalogues-test/
   repository: https://github.com/marioreale/eosc-catalogues-test
-# Node Landing Page compliance (Node Explorer magic box on the Map). Optional:
+# Node Landing Page compliance (Node information pop-up box on the Map). Optional:
 # if it cannot be read, the dashboard is still built, without that section.
 compliance:
   suite: eosc-basic-compliance

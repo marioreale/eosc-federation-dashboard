@@ -18,6 +18,17 @@ Node opens a pop-up with:
 - the number of services listed;
 - its data providers and hosting repositories.
 
+Two buttons in the header, "Node Landing Page results" and "Catalogue
+results", each open a pop-up with a link to the results page of a test suite:
+[eosc-basic-compliance](https://marioreale.github.io/eosc-basic-compliance/)
+and [eosc-catalogues-test](https://marioreale.github.io/eosc-catalogues-test/),
+with the run the dashboard shows.
+
+In the Map view, the lower part of the Infrastructure slice is the Node
+information pop-up box: drag a Node onto it to open everything the dashboard
+knows about that Node (its Landing Page compliance and its catalogues); the
+Node then goes back where it was.
+
 In the Map and Circles views you can drag a Node to move it, or move the
 selected Node with the arrow keys. Your browser keeps the layout of each view
 until you press its "Reset layout".
@@ -86,7 +97,9 @@ Outputs in `dist/`:
 - `dashboard-standalone.html`: one self-contained file, with data, styles, script and logos inlined. It opens straight from disk.
 
 The pop-up of a Node can be linked directly with `#node=<id>`, e.g.
-`index.html#node=eudat`.
+`index.html#node=eudat`; its full information pop-up with `#explore=<id>`, and
+the pop-up of a suite's results page with `#suite=compliance` or
+`#suite=catalogues`.
 
 ## CI and publication
 
