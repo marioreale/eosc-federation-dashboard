@@ -90,7 +90,8 @@ main { padding: 10px 20px 20px; }
 .name-cell { display: flex; align-items: center; gap: 14px; }
 .row-name { min-width: 190px; }
 /* The logos are dark on transparent: show them on a small white plate. */
-.row-logo { height: 26px; width: auto; max-width: 240px; background: #fff; padding: 3px 6px; display: block; }
+/* Same width for every logo, so the column looks even; the height follows. */
+.row-logo { width: 220px; height: auto; background: #fff; padding: 3px 6px; display: block; }
 
 .status { display: inline-block; padding: 1px 9px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #040204; }
 .status.pass { background: var(--pass); } .status.warn { background: var(--warn); }
