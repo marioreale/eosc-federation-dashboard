@@ -348,7 +348,7 @@
             (p.records != null ? ` <span class="notes">– ${fmt(p.records)} records</span>` : '') + '</li>').join('') + '</ul></details>';
       }
     }
-    const notes = [...(c.eosc_a_notes || []), ...((c.research && c.research.notes) || [])];
+    const notes = (c.research && c.research.notes) || [];
     return `<section class="cat">
       <div class="cat-head"><h3>${esc(c.name)}</h3><span class="type ${t.cls}">${esc(t.label)}</span><span class="status ${c.status}">${esc(c.status)}</span></div>
       <div class="endpoint">${esc(c.protocol)} · <a href="${esc(c.endpoint)}" target="_blank" rel="noopener">${esc(c.endpoint)}</a></div>
@@ -365,7 +365,6 @@
       <div class="cat-head"><h3>${esc(u.name)}</h3><span class="type ${t.cls}">${esc(t.label)}</span><span class="status untested">not tested</span></div>
       <div class="endpoint"><a href="${esc(u.endpoint)}" target="_blank" rel="noopener">${esc(u.endpoint)}</a></div>
       <p class="notes">Why not tested: ${esc(u.reason)}</p>
-      ${u.listed ? `<p class="notes">Production sheet: “${esc(u.listed)}”</p>` : ''}
       ${u.source ? `<p class="notes">Source: ${esc(u.source)}</p>` : ''}
     </section>`;
   }
@@ -401,7 +400,7 @@
         : `<p class="empty">No Service or Research Product Catalogue of this Node is in eosc-catalogues-test yet.</p>`}
       ${untested}
       <p class="m-foot">Source: <a href="${esc(s.report_url)}" target="_blank" rel="noopener">eosc-catalogues-test results</a>, run of ${esc(s.run.generated || 'unknown')}.
-        Status rules: fail = endpoint not answering as expected; warn = answered, with a failed check, an observation or an EOSC-A remark; pass = no remarks.</p>`;
+        Status rules: fail = endpoint not answering as expected; warn = answered, with a failed check or an observation; pass = answered, all checks passed, nothing observed.</p>`;
     $('#modal').hidden = false;
     $('.modal-box').focus();
     history.replaceState(null, '', `#node=${encodeURIComponent(id)}`);

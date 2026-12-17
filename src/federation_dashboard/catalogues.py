@@ -2,13 +2,14 @@
 
 Status of a catalogue (worst first):
   fail    the endpoint did not answer as expected (probe outcome is not "pass")
-  warn    it answered, but a configuration check failed, the probe made an
-          observation (e.g. OAI-PMH baseURL differs from the endpoint), or
-          EOSC-A asked for an improvement
+  warn    it answered, but a configuration check failed or the probe made an
+          observation (e.g. OAI-PMH baseURL differs from the endpoint)
   pass    answered, all checks passed, nothing observed
 Status of a Node: the worst status of its catalogues; "none" if it has none.
 Registered catalogues that the suite does not test are listed per Node under
 "untested"; they do not change the Node status.
+Comments copied from the production sheet (the "listed" field of
+results.json) are ignored: only the test outcomes are shown.
 """
 from __future__ import annotations
 
@@ -27,9 +28,6 @@ def catalogue_status(c: dict) -> tuple[str, list[str]]:
     failed = [ch["label"] for ch in c.get("checks", []) if ch.get("passed") is False]
     reasons += [f"Check failed: {x}" for x in failed]
     reasons += [f"Observation: {o}" for o in probe.get("observations", [])]
-    for v in (c.get("listed") or {}).values():
-        if isinstance(v, str) and "improvement" in v.lower():
-            reasons.append(f"EOSC-A: {v}")
     return ("warn" if reasons else "pass"), reasons
 
 
@@ -82,7 +80,6 @@ def summarise(results: dict, nodes: list[dict], untested: list[dict] | None = No
             "probe_summary": probe.get("summary"),
             "checks_passed": sum(1 for ch in c.get("checks", []) if ch.get("passed")),
             "checks_total": len(c.get("checks", [])),
-            "eosc_a_notes": [v for v in (c.get("listed") or {}).values() if isinstance(v, str) and v],
             "services": _services(c), "research": _research(c),
         }
         if c["node"] in known:
@@ -91,7 +88,7 @@ def summarise(results: dict, nodes: list[dict], untested: list[dict] | None = No
             unmatched.append(c["node"])
     pending: dict[str, list[dict]] = {n["id"]: [] for n in nodes}
     for u in untested or []:
-        pending[u["node"]].append({k: u.get(k) or "" for k in ("name", "type", "endpoint", "reason", "listed", "source")})
+        pending[u["node"]].append({k: u.get(k) or "" for k in ("name", "type", "endpoint", "reason", "source")})
     summaries = {}
     for nid, cats in per_node.items():
         status = min((c["status"] for c in cats), key=ORDER.index, default="none")

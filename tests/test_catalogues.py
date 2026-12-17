@@ -18,8 +18,8 @@ def test_status_rules():
     assert st == "fail" and "No answer within 20 s" in why[0]
     st, why = catalogues.catalogue_status(by_id("eudat-rpc"))
     assert st == "warn" and why[0].startswith("Observation:")
-    st, why = catalogues.catalogue_status(by_id("bbmri-rpc"))
-    assert st == "warn" and why == ["EOSC-A: Improvement requested"]
+    # Comments copied from the production sheet do not change the outcome.
+    assert catalogues.catalogue_status(by_id("bbmri-rpc")) == ("pass", [])
     st, why = catalogues.catalogue_status(by_id("dto-svc"))
     assert st == "warn" and why == ["Check failed: Licence declared"]
 
@@ -53,4 +53,5 @@ def test_untested_catalogues_listed_without_changing_status():
     fi = s["nodes"]["eosc-fi"]
     assert fi["status"] == "none" and fi["counts"]["untested_catalogues"] == 1
     assert fi["untested"][0]["name"] == "Metax" and fi["untested"][0]["source"] == ""
+    assert "listed" not in fi["untested"][0]
     assert s["totals"]["untested_catalogues"] == 1 and s["totals"]["nodes_with_untested"] == 1

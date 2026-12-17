@@ -8,7 +8,6 @@
 #   type       service-catalogue | research-product-catalogue
 #   endpoint   the URL registered for it
 #   reason     why the suite does not test it
-#   listed     what the production sheet says about it, quoted, not verified
 #   source     where the entry comes from
 #
 # Source: the header of eosc-catalogues-test's catalogues.yaml, which leaves
@@ -21,12 +20,10 @@ catalogues:
     type: research-product-catalogue
     endpoint: https://metax.fairdata.fi/
     reason: Registered as a web page, not an OAI-PMH endpoint
-    listed: Improvement requested
     source: production_env_node_services.xlsx (October 2026), via eosc-catalogues-test catalogues.yaml
   - node: eosc-pl
     name: ODIS
     type: research-product-catalogue
     endpoint: https://odis.ecudo.pl/
     reason: Registered as a web page, not an OAI-PMH endpoint
-    listed: Improvement requested -> should probably be permenent rejected since it is a scientific database
     source: production_env_node_services.xlsx (October 2026), via eosc-catalogues-test catalogues.yaml

@@ -47,7 +47,7 @@ A catalogue is classified as follows, worst first:
 | Status | Meaning |
 |---|---|
 | fail | the endpoint did not answer as expected (timeout, HTTP error, wrong content) |
-| warn | it answered, but a configuration check failed, the probe made an observation (e.g. the OAI-PMH baseURL differs from the endpoint queried), or EOSC-A requested an improvement |
+| warn | it answered, but a configuration check failed or the probe made an observation (e.g. the OAI-PMH baseURL differs from the endpoint queried) |
 | pass | it answered, all checks passed, nothing observed |
 | none | (Node only) no catalogue of the Node is in the suite |
 
