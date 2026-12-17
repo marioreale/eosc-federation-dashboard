@@ -32,7 +32,7 @@
   const logoSrc = (n) => (n.logo ? (window.EMBEDDED_LOGOS || {})[n.logo] || n.logo : null);
   const SVGNS = 'http://www.w3.org/2000/svg';
 
-  const state = { q: '', families: new Set(), statuses: new Set(), untested: false, production: new Set(), view: 'map' }; // the Map view opens first
+  const state = { q: '', families: new Set(), statuses: new Set(), untested: false, production: new Set(), view: 'map' }; // the Map view (one slice per Node type) opens first
   let DATA, NODES;
 
   function load() {
@@ -88,10 +88,10 @@
       `<button type="button" class="chip" data-status="${s}"><span class="dot" style="background:${STATUS[s].color}"></span>${esc(STATUS[s].label)} (${NODES.filter((n) => n.catalogues.status === s).length})</button>`).join('') +
       `<button type="button" class="chip" data-untested title="Nodes with a registered catalogue that eosc-catalogues-test does not test yet"><span class="ring"></span>Untested catalogues (${NODES.filter((n) => n.catalogues.untested.length).length})</button>`;
     $('#legend').innerHTML = Object.keys(STATUS).map((s) => `<li><span class="dot" style="background:${STATUS[s].color}"></span>${esc(STATUS[s].label)}</li>`).join('') +
-      `<li><span class="outline-swatch" style="border-color:${HUB_BLUE}"></span>Blue outline: central Node (European Commission)</li>` +
+      `<li><span class="outline-swatch" style="border-color:${HUB_BLUE}"></span>Blue outline: EU Node (European Commission)</li>` +
       '<li><span class="name-swatch production">Name</span>Black name: Node in production</li>' +
       '<li><span class="name-swatch acceptance">Name</span>Pink name: Node in enrolment</li>' +
-      '<li><span class="ring"></span>Has registered catalogues not tested yet</li><li>Number on a Node: catalogues tested</li><li>Rings: Infrastructure (centre), e-Infrastructure, Thematic, National</li>';
+      '<li><span class="ring"></span>Has registered catalogues not tested yet</li><li>Number on a Node: catalogues tested</li><li>Node types: Map slices from left to right, Circles rings from the centre: Infrastructure, e-Infrastructure, Thematic, National</li>';
     // Production status, from the Production Checklist for EOSC Nodes; the
     // swatch repeats the colour the Node name has on the map.
     const PROD = { production: 'In production', acceptance: 'In enrolment' };
@@ -106,8 +106,7 @@
     document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
       state.view = b.dataset.view;
       document.querySelectorAll('[data-view]').forEach((x) => x.classList.toggle('on', x === b));
-      $('#map-view').hidden = state.view !== 'map';
-      $('#list-view').hidden = state.view !== 'list';
+      ['map', 'circles', 'list'].forEach((v) => { $(`#${v}-view`).hidden = state.view !== v; });
     }));
   }
 
@@ -122,18 +121,28 @@
     NODES.forEach((n) => {
       const v = visible(n);
       shown += v;
-      const g = document.getElementById(`node-${n.id}`);
-      if (g) g.classList.toggle('dim', !v);
+      document.querySelectorAll(`.node[data-node="${n.id}"]`).forEach((g) => g.classList.toggle('dim', !v));
       const tr = document.getElementById(`row-${n.id}`);
       if (tr) tr.hidden = !v;
     });
     $('#count').innerHTML = `<b>${shown}</b> of ${NODES.length} nodes`;
   }
 
-  // ---------- map ------------------------------------------------------------
-  function positions() {
+  // ---------- the two graph views ---------------------------------------------
+  // Map: one vertical slice per Node type, Infrastructure on the left, then
+  // e-Infrastructure, Thematic and National. Circles: concentric rings, as in
+  // the EOSC Node Explorer. Both draw the same Node boxes, which viewers can
+  // drag; each view keeps its own layout.
+  const FAMILIES = Object.keys(RINGS);
+  // Columns of Nodes inside each slice, so that no slice grows much taller than the others.
+  const SLICE_COLS = { infra: 1, einfra: 1, thematic: 2, national: 3 };
+  // Relative slice widths: the one-column slices are a little wider, so their titles fit.
+  const SLICE_W = { infra: 1.3, einfra: 1.3, thematic: 2, national: 3 };
+  const FLAT = { W: 1200, TOP: 78, ROW: 96, GAP: 10, PAD: 10 };
+
+  function circlePositions() {
     const pos = {};
-    Object.keys(RINGS).forEach((fam, fi) => {
+    FAMILIES.forEach((fam) => {
       const ring = NODES.filter((n) => n.family === fam);
       const offset = Math.PI / ring.length; // half a step, so no Node sits under the ring label at the top
       ring.forEach((n, i) => {
@@ -144,6 +153,76 @@
     return pos;
   }
 
+  // Slice geometry: x, width and the column width inside it, for each Node type.
+  function slices() {
+    const units = FAMILIES.reduce((t, f) => t + SLICE_W[f], 0);
+    const unit = (FLAT.W - FLAT.GAP * (FAMILIES.length - 1)) / units;
+    let x = 0;
+    const out = {};
+    FAMILIES.forEach((f) => {
+      const w = unit * SLICE_W[f];
+      out[f] = { x, w, colW: w / SLICE_COLS[f] };
+      x += w + FLAT.GAP;
+    });
+    return out;
+  }
+
+  function flatRows() {
+    return Math.max(...FAMILIES.map((f) => Math.ceil(NODES.filter((n) => n.family === f).length / SLICE_COLS[f])));
+  }
+
+  function flatPositions() {
+    const pos = {}, sl = slices();
+    FAMILIES.forEach((f) => {
+      // Alphabetical, left to right and then down.
+      const nodes = NODES.filter((n) => n.family === f).sort((a, b) => (a.map_name || a.name).localeCompare(b.map_name || b.name));
+      const s = sl[f], k = SLICE_COLS[f];
+      nodes.forEach((n, i) => {
+        pos[n.id] = { x: s.x + s.colW * (i % k) + s.colW / 2, y: FLAT.TOP + FLAT.ROW * Math.floor(i / k) + FLAT.ROW / 2 };
+      });
+    });
+    return pos;
+  }
+
+  const VIEWS = {
+    map: {
+      svg: '#map', key: 'eosc-federation-dashboard:flat-layout', pos: flatPositions,
+      size: () => ({ w: FLAT.W, h: FLAT.TOP + FLAT.ROW * flatRows() + FLAT.PAD }),
+      background(svg, size) {
+        const sl = slices();
+        FAMILIES.forEach((f) => {
+          const s = sl[f];
+          el('rect', { x: s.x, y: 0, width: s.w, height: size.h, rx: 10, class: `band band-${f}` }, svg);
+          const n = NODES.filter((x) => x.family === f).length;
+          const t = el('text', { x: s.x + s.w / 2, y: 34, class: 'ring-label slice-label', 'text-anchor': 'middle' }, svg);
+          t.textContent = DATA.families[f];
+          const c = el('text', { x: s.x + s.w / 2, y: 56, class: 'slice-count', 'text-anchor': 'middle' }, svg);
+          c.textContent = `${n} Node${n === 1 ? '' : 's'}`;
+        });
+      },
+    },
+    circles: {
+      svg: '#circles', key: 'eosc-federation-dashboard:map-layout', pos: circlePositions, // the key of the former Map view, so saved layouts stay
+      size: () => ({ w: SIZE, h: SIZE + 20 }),
+      background(svg) {
+        // Concentric bands behind the rings, from the outer National band to the
+        // European Commission at the centre: Lively Green, darker towards the edge.
+        // Each band edge sits halfway between two rings.
+        const ringR = [RINGS.einfra, RINGS.thematic, RINGS.national];
+        const edges = { national: C - 5, thematic: (ringR[1] + ringR[2]) / 2, einfra: (ringR[0] + ringR[1]) / 2, infra: 115 };
+        Object.entries(edges).forEach(([fam, r]) => el('circle', { cx: C, cy: C, r, class: `band band-${fam}` }, svg));
+        Object.entries(RINGS).forEach(([fam, r]) => {
+          if (!r) return;
+          el('circle', { cx: C, cy: C, r, class: 'ring-guide' }, svg);
+          // Each title sits in its band, above the top Nodes of its ring.
+          const dy = { einfra: 2, thematic: -28, national: -34 }[fam];
+          const t = el('text', { x: C, y: C - r + dy, class: 'ring-label', 'text-anchor': 'middle' }, svg);
+          t.textContent = DATA.families[fam];
+        });
+      },
+    },
+  };
+
   function el(tag, attrs, parent) {
     const e = document.createElementNS(SVGNS, tag);
     Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, v));
@@ -151,28 +230,15 @@
     return e;
   }
 
-  function renderMap() {
-    const svg = $('#map');
-    svg.setAttribute('viewBox', `0 0 ${SIZE} ${SIZE + 20}`);
-    const defs = el('defs', {}, svg);
-    // Concentric bands behind the rings, from the outer National band to the
-    // European Commission at the centre: Lively Green, darker towards the edge.
-    // Each band edge sits halfway between two rings.
-    const ringR = [RINGS.einfra, RINGS.thematic, RINGS.national];
-    const edges = { national: C - 5, thematic: (ringR[1] + ringR[2]) / 2, einfra: (ringR[0] + ringR[1]) / 2, infra: 115 };
-    Object.entries(edges).forEach(([fam, r]) => el('circle', { cx: C, cy: C, r, class: `band band-${fam}` }, svg));
-    Object.entries(RINGS).forEach(([fam, r]) => {
-      if (!r) return;
-      el('circle', { cx: C, cy: C, r, class: 'ring-guide' }, svg);
-      // Each title sits in its band, above the top Nodes of its ring.
-      const dy = { einfra: 2, thematic: -28, national: -34 }[fam];
-      const t = el('text', { x: C, y: C - r + dy, class: 'ring-label', 'text-anchor': 'middle' }, svg);
-      t.textContent = DATA.families[fam];
-    });
-    const pos = positions();
+  function renderGraph(view) {
+    const V = VIEWS[view], svg = $(V.svg), size = V.size();
+    V.w = size.w; V.h = size.h;
+    svg.setAttribute('viewBox', `0 0 ${size.w} ${size.h}`);
+    V.background(svg, size);
+    const pos = V.pos();
     NODES.forEach((n) => {
       const p = pos[n.id], r = n.family === 'infra' ? R_HUB : R, st = n.catalogues.status;
-      const g = el('g', { class: 'node', id: `node-${n.id}`, tabindex: 0, role: 'button', 'aria-label': `${n.name}: ${STATUS[st].label}` }, svg);
+      const g = el('g', { class: 'node', id: `${view}-node-${n.id}`, 'data-node': n.id, tabindex: 0, role: 'button', 'aria-label': `${n.name}: ${STATUS[st].label}` }, svg);
       // A rounded rectangle per Node holding its name as written in its logo;
       // the box is sized to the name, which wraps onto two lines when long.
       const lines = wrap(n.map_name || n.name, 13);
@@ -183,7 +249,8 @@
         el('tspan', { x: p.x, y: p.y + (k - (lines.length - 1) / 2) * (fs + 2) }, txt).textContent = s;
       });
       // Width from the rendered text, or from a bold-font estimate when the web
-      // font is not loaded yet (getBBox would then measure the fallback font).
+      // font is not loaded yet (getBBox would then measure the fallback font,
+      // or nothing at all while the view is hidden).
       const est = Math.max(...lines.map((s) => s.length)) * fs * 0.68;
       const w = Math.max(n.family === 'infra' ? 70 : 40, Math.ceil(Math.max(txt.getBBox().width, est) / 2) + 12);
       const h = Math.max(Math.round(r * 0.8), Math.ceil(lines.length * (fs + 2) / 2) + 8);
@@ -197,51 +264,53 @@
         el('text', { x: p.x + w, y: p.y - h, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 12, 'font-weight': 700, fill: '#040204' }, g).textContent = cats;
       }
       el('title', {}, g).textContent = n.name;
-      draggable(svg, g, n, p);
+      draggable(view, svg, g, n, p);
       g.addEventListener('click', () => { if (g.dataset.dragged) { delete g.dataset.dragged; return; } openNode(n.id); });
       g.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNode(n.id); return; }
         const step = e.shiftKey ? 40 : 10, d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
         if (!d) return;
         e.preventDefault();
-        const o = offsets[n.id] || { x: 0, y: 0 };
-        moveNode(g, n, p, o.x + d[0], o.y + d[1]);
-        saveOffsets();
+        const o = offsets[view][n.id] || { x: 0, y: 0 };
+        moveNode(view, g, n, p, o.x + d[0], o.y + d[1]);
+        saveOffsets(view);
       });
       g.addEventListener('mousemove', (e) => { if (!g.classList.contains('dragging')) tip(e, n); });
       g.addEventListener('mouseleave', () => { $('#tooltip').hidden = true; });
     });
   }
 
-  // ---------- moving Nodes on the map --------------------------------------
-  // Viewers can drag a Node (box, name and logo) to rearrange the map, or move
-  // the focused Node with the arrow keys. The layout is kept in this browser
-  // (localStorage) until "Reset layout" is pressed.
-  const LAYOUT_KEY = 'eosc-federation-dashboard:map-layout';
-  let offsets = {};
-  try { offsets = JSON.parse(localStorage.getItem(LAYOUT_KEY)) || {}; } catch (e) { offsets = {}; }
+  // ---------- moving Nodes ---------------------------------------------------
+  // Viewers can drag a Node (box, name and logo) to rearrange a view, or move
+  // the focused Node with the arrow keys. Each view keeps its layout in this
+  // browser (localStorage) until its "Reset layout" is pressed.
+  const offsets = {};
+  Object.entries(VIEWS).forEach(([v, V]) => {
+    try { offsets[v] = JSON.parse(localStorage.getItem(V.key)) || {}; } catch (e) { offsets[v] = {}; }
+  });
 
-  function saveOffsets() {
-    try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(offsets)); } catch (e) { /* storage not available */ }
+  function saveOffsets(view) {
+    try { localStorage.setItem(VIEWS[view].key, JSON.stringify(offsets[view])); } catch (e) { /* storage not available */ }
     // The link always stays in the hint; it is greyed out while nothing has moved.
-    $('#reset-layout').disabled = !Object.keys(offsets).length;
+    $(`.reset-layout[data-reset="${view}"]`).disabled = !Object.keys(offsets[view]).length;
   }
 
-  function moveNode(g, n, p, dx, dy) {
-    // Keep the Node centre inside the map.
-    dx = Math.min(Math.max(dx, 20 - p.x), SIZE - 20 - p.x);
-    dy = Math.min(Math.max(dy, 20 - p.y), SIZE - p.y);
-    if (dx || dy) offsets[n.id] = { x: Math.round(dx), y: Math.round(dy) };
-    else delete offsets[n.id];
+  function moveNode(view, g, n, p, dx, dy) {
+    // Keep the Node centre inside the view.
+    const V = VIEWS[view];
+    dx = Math.min(Math.max(dx, 20 - p.x), V.w - 20 - p.x);
+    dy = Math.min(Math.max(dy, 20 - p.y), V.h - 20 - p.y);
+    if (dx || dy) offsets[view][n.id] = { x: Math.round(dx), y: Math.round(dy) };
+    else delete offsets[view][n.id];
     g.setAttribute('transform', `translate(${dx} ${dy})`);
   }
 
   // A Node moves only while the left mouse button (or a finger) is held down:
   // the drag starts after the pointer has moved a few pixels with the button
   // pressed, and stops the moment the button is released, wherever that is.
-  function draggable(svg, g, n, p) {
-    const o = offsets[n.id];
-    if (o) moveNode(g, n, p, o.x, o.y);
+  function draggable(view, svg, g, n, p) {
+    const o = offsets[view][n.id];
+    if (o) moveNode(view, g, n, p, o.x, o.y);
     let start = null;
     const point = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
     const end = () => {
@@ -254,7 +323,7 @@
         g.classList.remove('dragging');
         g.dataset.dragged = '1'; // swallow the click that follows the release
         setTimeout(() => delete g.dataset.dragged, 0);
-        saveOffsets();
+        saveOffsets(view);
       }
       start = null;
     };
@@ -269,11 +338,11 @@
       }
       e.preventDefault();
       const at = point(e);
-      moveNode(g, n, p, at.x - start.x, at.y - start.y);
+      moveNode(view, g, n, p, at.x - start.x, at.y - start.y);
     };
     g.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || !e.isPrimary) return;
-      const at = point(e), cur = offsets[n.id] || { x: 0, y: 0 };
+      const at = point(e), cur = offsets[view][n.id] || { x: 0, y: 0 };
       start = { x: at.x - cur.x, y: at.y - cur.y, cx: e.clientX, cy: e.clientY, id: e.pointerId };
       // Listen on the window so a release outside the Node still ends the drag.
       window.addEventListener('pointermove', move);
@@ -283,10 +352,10 @@
     });
   }
 
-  function resetLayout() {
-    offsets = {};
-    saveOffsets();
-    $('#map').querySelectorAll('.node').forEach((g) => g.removeAttribute('transform'));
+  function resetLayout(view) {
+    offsets[view] = {};
+    saveOffsets(view);
+    $(VIEWS[view].svg).querySelectorAll('.node').forEach((g) => g.removeAttribute('transform'));
   }
 
   function tip(e, n) {
@@ -519,9 +588,11 @@
     NODES = data.nodes;
     renderHeader();
     renderFilters();
-    renderMap();
-    $('#reset-layout').addEventListener('click', resetLayout);
-    saveOffsets();
+    Object.keys(VIEWS).forEach((v) => {
+      renderGraph(v);
+      $(`.reset-layout[data-reset="${v}"]`).addEventListener('click', () => resetLayout(v));
+      saveOffsets(v);
+    });
     renderList();
     apply();
     document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeModal));

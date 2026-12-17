@@ -2,19 +2,27 @@
 
 Live dashboard: **https://marioreale.github.io/eosc-federation-dashboard/**
 
-All 28 EOSC Nodes on one page, laid out on rings:
-the EU Node at the centre, then rings for the e-Infrastructure, Thematic and
-National Nodes. Each Node is coloured by the status of its catalogues. Clicking a
+All 28 EOSC Nodes on one page, in three views:
+
+- **Map** (opens first): one vertical slice per Node type, from left to right
+  Infrastructure (the EU Node), e-Infrastructure, Thematic and National, with
+  the Nodes in alphabetical order inside each slice;
+- **Circles**: the EU Node at the centre, then rings for the e-Infrastructure,
+  Thematic and National Nodes;
+- **List**: one row per Node.
+
+Each Node is coloured by the status of its catalogues. Clicking a
 Node opens a pop-up with:
 
 - its catalogues and what each one returned;
 - the number of services listed;
 - its data providers and hosting repositories.
 
-In the map view you can drag a Node to move it, or move the selected Node with
-the arrow keys. Your browser keeps the layout until you press "Reset layout".
+In the Map and Circles views you can drag a Node to move it, or move the
+selected Node with the arrow keys. Your browser keeps the layout of each view
+until you press its "Reset layout".
 
-On the map and in the list, the names of Nodes in production are written in black and those
+In every view, the names of Nodes in production are written in black and those
 still in enrolment in EOSC pink. This comes from the "Node Status" column of the
 Overview tab of the Production Checklist for EOSC Nodes spreadsheet, copied
 into `production_status` in `config/nodes.yaml`.
