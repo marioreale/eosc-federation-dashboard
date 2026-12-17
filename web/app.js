@@ -59,6 +59,11 @@
     const k = Math.min(LOGO_SCALE, (n.family === 'infra' ? LOGO_MAX_W_INFRA[view] : LOGO_W) / L.w);
     return { lw: L.w * k, lh: L.h * k };
   };
+  // The common "EOSC Node |" part of the names, cropped off the logos, comes
+  // back as a small superscript prefix in the top left corner of every Node box:
+  // PREFIX.fs is its type size, PREFIX.dy how far the box grows and its content
+  // moves down to leave it room.
+  const PREFIX = { text: 'EOSC Node |', fs: 6.5, dy: 4 };
   const SVGNS = 'http://www.w3.org/2000/svg';
 
   const state = { q: '', families: new Set(), statuses: new Set(), untested: false, production: new Set(), view: 'map' }; // the Map view (one slice per Node type) opens first
@@ -351,7 +356,7 @@
     V.background(svg, size);
     const pos = V.pos();
     // The common half-size of the Node boxes (all but the European Commission's).
-    const BOX = { w: LOGO_W / 2 + 8, h: Math.max(Math.round(R * 0.6), ...NODES.filter((n) => n.family !== 'infra' && n.logo_short).map((n) => Math.ceil(logoSize(n, view).lh / 2) + 6)) };
+    const BOX = { w: LOGO_W / 2 + 8, h: Math.max(Math.round(R * 0.6), ...NODES.filter((n) => n.family !== 'infra' && n.logo_short).map((n) => Math.ceil(logoSize(n, view).lh / 2) + 6)) + PREFIX.dy };
     NODES.forEach((n) => {
       const p = pos[n.id], r = n.family === 'infra' ? R_HUB : R, st = n.catalogues.status;
       const g = el('g', { class: 'node', id: `${view}-node-${n.id}`, 'data-node': n.id, tabindex: 0, role: 'button', 'aria-label': `${n.name}: ${STATUS[st].label}` }, svg);
@@ -365,10 +370,10 @@
         // All the cropped logos share one type size (scripts/crop_logos.py), so one
         // scale keeps the names alike; a logo wider than the box is scaled down.
         const { lw, lh } = logoSize(n, view);
-        txt = el('image', { href: shortLogoSrc(n), x: p.x - lw / 2, y: p.y - lh / 2, width: lw, height: lh, class: `node-logo ${prod}`, ...(prod === 'acceptance' ? { filter: `url(#${view}-pink)` } : {}) }, g);
+        txt = el('image', { href: shortLogoSrc(n), x: p.x - lw / 2, y: p.y - lh / 2 + PREFIX.dy, width: lw, height: lh, class: `node-logo ${prod}`, ...(prod === 'acceptance' ? { filter: `url(#${view}-pink)` } : {}) }, g);
         if (n.family === 'infra') {
           w = Math.ceil(lw / 2) + 8;
-          h = Math.max(Math.round(r * 0.6), Math.ceil(lh / 2) + 6);
+          h = Math.max(Math.round(r * 0.6), Math.ceil(lh / 2) + 6) + PREFIX.dy;
         } else {
           ({ w, h } = BOX);
         }
@@ -377,19 +382,20 @@
         const fs = n.family === 'infra' ? 15 : 13;
         txt = el('text', { x: p.x, y: p.y, class: `initials ${prod}`, style: `font-size:${fs}px` }, g);
         lines.forEach((s, k) => {
-          el('tspan', { x: p.x, y: p.y + (k - (lines.length - 1) / 2) * (fs + 2) }, txt).textContent = s;
+          el('tspan', { x: p.x, y: p.y + PREFIX.dy + (k - (lines.length - 1) / 2) * (fs + 2) }, txt).textContent = s;
         });
         // Width from the rendered text, or from a bold-font estimate when the web
         // font is not loaded yet (getBBox would then measure the fallback font,
         // or nothing at all while the view is hidden).
         const est = Math.max(...lines.map((s) => s.length)) * fs * 0.68;
         w = Math.max(n.family === 'infra' ? 70 : 40, Math.ceil(Math.max(txt.getBBox().width, est) / 2) + 12);
-        h = Math.max(Math.round(r * 0.8), Math.ceil(lines.length * (fs + 2) / 2) + 8);
+        h = Math.max(Math.round(r * 0.8), Math.ceil(lines.length * (fs + 2) / 2) + 8) + PREFIX.dy;
       }
       const box = (pad, cls, extra = {}) => g.insertBefore(el('rect', { x: p.x - w - pad, y: p.y - h - pad, width: 2 * (w + pad), height: 2 * (h + pad), class: cls, ...extra }, g), txt);
       if (n.catalogues.untested.length) box(12, 'untested-ring');
       box(5, 'halo', { stroke: n.family === 'infra' ? HUB_BLUE : STATUS[st].color });
       box(0, 'disc');
+      el('text', { x: p.x - w + 3, y: p.y - h + 2.5, class: `node-prefix ${prod}`, 'font-size': PREFIX.fs }, g).textContent = PREFIX.text;
       const cats = n.catalogues.catalogues.length;
       if (cats) {
         el('circle', { cx: p.x + w, cy: p.y - h, r: 11, fill: STATUS[st].color }, g);
