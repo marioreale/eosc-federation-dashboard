@@ -302,7 +302,7 @@
     const t = el('text', { x: cx, y: y + 40, class: 'ring-label slice-label info-box-title', 'text-anchor': 'middle' }, g);
     ['Node information', 'pop-up box'].forEach((s, k) => { el('tspan', { x: cx, dy: k ? 20 : 0 }, t).textContent = s; });
     const cap = el('text', { x: cx, y: y + 92, class: 'info-box-caption', 'text-anchor': 'middle' }, g);
-    wrap('drag and drop a node here to get more information about it', 22).forEach((s, k) => {
+    wrap('drag and drop a node here to get more information', 22).forEach((s, k) => {
       el('tspan', { x: cx, dy: k ? 17 : 0 }, cap).textContent = s;
     });
     // A Node-shaped dashed outline with an arrow, in the middle of the free space.
