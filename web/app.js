@@ -140,6 +140,12 @@
     const svg = $('#map');
     svg.setAttribute('viewBox', `0 0 ${SIZE} ${SIZE + 20}`);
     const defs = el('defs', {}, svg);
+    // Concentric bands behind the rings, from the outer National band to the
+    // European Commission at the centre: Lively Green, darker towards the edge.
+    // Each band edge sits halfway between two rings.
+    const ringR = [RINGS.einfra, RINGS.thematic, RINGS.national];
+    const edges = { national: C - 5, thematic: (ringR[1] + ringR[2]) / 2, einfra: (ringR[0] + ringR[1]) / 2, infra: 115 };
+    Object.entries(edges).forEach(([fam, r]) => el('circle', { cx: C, cy: C, r, class: `band band-${fam}` }, svg));
     Object.entries(RINGS).forEach(([fam, r]) => {
       if (!r) return;
       el('circle', { cx: C, cy: C, r, class: 'ring-guide' }, svg);
