@@ -14,7 +14,7 @@
   // Rings, as in the EOSC Node Explorer: Infrastructure at the centre, then
   // e-Infrastructure, Thematic and National.
   const RINGS = { infra: 0, einfra: 185, thematic: 330, national: 480 };
-  const SIZE = 1100, C = SIZE / 2, R = 30, R_HUB = 42, LOGO_W = 132, LOGO_H = 20;
+  const SIZE = 1100, C = SIZE / 2, R = 30, R_HUB = 42;
 
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -172,15 +172,6 @@
         el('circle', { cx: p.x + w, cy: p.y - h, r: 11, fill: STATUS[st].color }, g);
         el('text', { x: p.x + w, y: p.y - h, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 12, 'font-weight': 700, fill: '#040204' }, g).textContent = cats;
       }
-      // Under the Node: its "EOSC Node | <name>" logo on a white plate (the
-      // logos are dark on transparent), or its label when there is no logo.
-      const top = p.y + h + (n.catalogues.untested.length ? 16 : 9), src = logoSrc(n);
-      if (src) {
-        el('rect', { x: p.x - LOGO_W / 2 - 4, y: top, width: LOGO_W + 8, height: LOGO_H + 6, class: 'logo-plate' }, g);
-        el('image', { href: src, x: p.x - LOGO_W / 2, y: top + 3, width: LOGO_W, height: LOGO_H, preserveAspectRatio: 'xMidYMid meet' }, g);
-      } else {
-        el('text', { x: p.x, y: top + 13, class: 'lbl' }, g).textContent = n.label;
-      }
       el('title', {}, g).textContent = n.name;
       draggable(svg, g, n, p);
       g.addEventListener('click', () => { if (g.dataset.dragged) { delete g.dataset.dragged; return; } openNode(n.id); });
@@ -290,7 +281,8 @@
     const rows = [...NODES].sort((a, b) => a.name.localeCompare(b.name));
     $('#node-rows').innerHTML = rows.map((n) => {
       const c = n.catalogues;
-      return `<tr id="row-${n.id}" tabindex="0" data-node="${n.id}"><td>${esc(n.name)}</td><td>${esc(DATA.families[n.family])}</td>` +
+      return `<tr id="row-${n.id}" tabindex="0" data-node="${n.id}"><td><div class="name-cell"><span class="row-name">${esc(n.name)}</span>` +
+        `${logoSrc(n) ? `<img class="row-logo" src="${esc(logoSrc(n))}" alt="" loading="lazy">` : ''}</div></td><td>${esc(DATA.families[n.family])}</td>` +
         `<td>${c.catalogues.length || '–'}</td><td>${c.counts.services || '–'}</td><td>${c.counts.data_providers || '–'}</td>` +
         `<td>${c.untested.length ? `<span class="status untested">${c.untested.length}</span>` : '–'}</td>` +
         `<td><span class="status ${c.status}">${esc(c.status)}</span></td></tr>`;

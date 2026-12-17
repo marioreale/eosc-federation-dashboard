@@ -67,8 +67,6 @@ main { padding: 10px 20px 20px; }
 .node .halo { fill: none; stroke-width: 5; }
 .node .disc { fill: #fff; }
 .node .initials { fill: #040204; font-weight: 700; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
-.node .lbl { fill: var(--text); font-size: 13px; text-anchor: middle; }
-.node .logo-plate { fill: #fff; }
 .node .untested-ring { fill: none; stroke: #e4e4e3; stroke-width: 2; stroke-dasharray: 5 4; }
 .node:hover .halo, .node:focus .halo { stroke-width: 8; }
 .node:focus { outline: none; }
@@ -83,6 +81,10 @@ main { padding: 10px 20px 20px; }
 .node-table th { color: var(--faint); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
 .node-table tr { cursor: pointer; }
 .node-table tbody tr:hover { background: var(--card); }
+.name-cell { display: flex; align-items: center; gap: 14px; }
+.row-name { min-width: 190px; }
+/* The logos are dark on transparent: show them on a small white plate. */
+.row-logo { height: 26px; width: auto; max-width: 240px; background: #fff; padding: 3px 6px; display: block; }
 
 .status { display: inline-block; padding: 1px 9px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #040204; }
 .status.pass { background: var(--pass); } .status.warn { background: var(--warn); }
