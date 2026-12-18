@@ -1,8 +1,10 @@
 """Build the static dashboard.
 
     python -m federation_dashboard build [--catalogues URL_OR_PATH] [--out dist]
-                                         [--expect-commit SHA] [--wait SECONDS]
+                                         [--suite catalogues|compliance]
+                                         [--expect-commit SHA] [--since TIME] [--wait SECONDS]
     python -m federation_dashboard check --published URL_OR_PATH [--catalogues URL_OR_PATH]
+    python -m federation_dashboard plan --published URL_OR_PATH --out suites.yml
 
 Writes:
   dist/index.html, app.js, style.css, logos/,  the site (reads data/dashboard.json)
@@ -24,24 +26,35 @@ import shutil
 import struct
 from pathlib import Path
 
-from . import __version__, catalogues, compliance, config, sources
+from . import __version__, catalogues, compliance, config, schedule, sources
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
 
 
 def build(catalogues_location: str | None, out: Path, expect_commit: str | None = None,
-          wait: float = 900, compliance_location: str | None = None) -> Path:
+          wait: float = 900, compliance_location: str | None = None,
+          suite: str = "catalogues", since: str | None = None) -> Path:
+    """Build the dashboard into ``out``.
+
+    ``suite`` names the suite whose pipeline started the build; ``expect_commit``
+    and ``since`` then say which run of that suite to wait for (see
+    sources.read_expected). The other suite's latest results are read as they are.
+    """
+    if suite not in ("catalogues", "compliance"):
+        raise ValueError(f"unknown suite {suite!r}")
+    expect = {"commit": expect_commit, "since": since, "wait": wait}
     nodes = config.load_nodes(ROOT / "config" / "nodes.yaml")
     src = config.load_sources(ROOT / "config" / "sources.yaml")
     cat_src = src["catalogues"]
     results, meta = sources.fetch(catalogues_location or cat_src["results_url"],
                                   out / "data" / "sources", "catalogues-results",
-                                  commit=expect_commit, wait=wait)
+                                  **(expect if suite == "catalogues" else {}))
     untested = config.load_untested(ROOT / "config" / "untested_catalogues.yaml", nodes)
     reviews = config.load_catalogue_reviews(ROOT / "config" / "catalogue_reviews.yaml")
     cat = catalogues.summarise(results, nodes, untested, reviews)
-    comp = _compliance(src.get("compliance"), compliance_location, nodes, out)
+    comp = _compliance(src.get("compliance"), compliance_location, nodes, out,
+                       expect if suite == "compliance" else None)
     logos = {p.stem for p in (WEB / "logos").glob("*.png")}
     data = {
         "built": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
@@ -68,18 +81,23 @@ def build(catalogues_location: str | None, out: Path, expect_commit: str | None 
     return out
 
 
-def _compliance(cfg: dict | None, location: str | None, nodes: list[dict], out: Path) -> dict | None:
+def _compliance(cfg: dict | None, location: str | None, nodes: list[dict], out: Path,
+                expect: dict | None = None) -> dict | None:
     """Landing page compliance from eosc-basic-compliance, or None.
 
     Optional: when the results cannot be read the dashboard is built without
-    them, and the Node Explorer says so, rather than failing the build.
+    them, and the Node Explorer says so, rather than failing the build. A build
+    started by a compliance run (``expect``) waits for that run's results and
+    fails if they do not arrive.
     """
     if not cfg and not location:
         return None
     cfg = cfg or {}
     try:
         results, meta = sources.fetch(location or cfg["results_url"], out / "data" / "sources",
-                                      "compliance-results")
+                                      "compliance-results", **(expect or {}))
+    except sources.StaleResults:
+        raise
     except Exception as exc:  # network, HTTP or JSON error
         print(f"compliance results not read ({exc.__class__.__name__}: {exc}); building without them")
         return None
@@ -138,11 +156,31 @@ def main() -> None:
     b.add_argument("--expect-commit", default=os.environ.get("SUITE_COMMIT") or None,
                    help="wait until the suite results come from this commit (default: $SUITE_COMMIT, "
                         "set when a suite pipeline starts the build)")
-    b.add_argument("--wait", type=float, default=900, help="seconds to wait for --expect-commit (default 900)")
+    b.add_argument("--suite", choices=("catalogues", "compliance"), default=os.environ.get("SUITE") or "catalogues",
+                   help="suite whose run started the build: --expect-commit and --since apply to its results "
+                        "(default: $SUITE, else catalogues)")
+    b.add_argument("--since", default=os.environ.get("SUITE_STARTED") or None,
+                   help="wait until the suite results were produced after this time, ISO 8601 "
+                        "(default: $SUITE_STARTED, set when a suite pipeline starts the build)")
+    b.add_argument("--wait", type=float, default=900,
+                   help="seconds to wait for --expect-commit / --since (default 900)")
     c = sub.add_parser("check", help="say whether the suite results differ from those of the published dashboard")
     c.add_argument("--published", required=True, help="data/dashboard.json of the published dashboard (URL or path)")
     c.add_argument("--catalogues", help="results.json of eosc-catalogues-test; default from config/sources.yaml")
+    p = sub.add_parser("plan", help="decide whether to start the suites now (GitLab scheduler) and "
+                                    "write the child pipeline that does it")
+    p.add_argument("--published", required=True, help="data/dashboard.json of the published dashboard (URL or path)")
+    p.add_argument("--out", default="suites.yml", help="child pipeline to write (default suites.yml)")
+    p.add_argument("--created", default=os.environ.get("CI_PIPELINE_CREATED_AT") or None,
+                   help="when the scheduler pipeline was created; an old one does nothing "
+                        "(default: $CI_PIPELINE_CREATED_AT)")
     a = ap.parse_args()
+    if a.cmd == "plan":
+        run, why = schedule.decide(json.loads(sources.read(a.published)), created=a.created)
+        Path(a.out).write_text(schedule.child_pipeline(run, why))
+        print(why)
+        print(f"run={'true' if run else 'false'}")
+        return
     if a.cmd == "check":
         location = a.catalogues or config.load_sources(ROOT / "config" / "sources.yaml")["catalogues"]["results_url"]
         rebuild, why = sources.needs_rebuild(location, a.published)
@@ -150,7 +188,8 @@ def main() -> None:
         print(f"rebuild={'true' if rebuild else 'false'}")
         return
     try:
-        out = build(a.catalogues, Path(a.out), a.expect_commit, a.wait, a.compliance)
+        out = build(a.catalogues, Path(a.out), a.expect_commit, a.wait, a.compliance,
+                    suite=a.suite, since=a.since)
     except sources.StaleResults as exc:
         raise SystemExit(f"not built: {exc}") from None
     print(f"built {out}/index.html and {out}/dashboard-standalone.html")

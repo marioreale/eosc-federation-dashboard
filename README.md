@@ -201,7 +201,9 @@ uv sync --locked --extra dev
 uv run federation-dashboard build                         # latest public results
 uv run federation-dashboard build --catalogues path/to/results.json --out dist
 uv run federation-dashboard build --expect-commit <sha>    # wait until the results come from that suite commit
+uv run federation-dashboard build --suite compliance --since <ISO time>   # wait for results produced after that time
 uv run federation-dashboard check --published <dashboard URL>/data/dashboard.json   # have the results changed?
+uv run federation-dashboard plan --published <dashboard URL>/data/dashboard.json    # run the suites now? (scheduler)
 uv run pytest -q
 ```
 
@@ -228,13 +230,20 @@ the pop-up of a suite's results page with `#suite=compliance` or
 - It publishes the same `dist/` to GitHub Pages at
   https://marioreale.github.io/eosc-federation-dashboard/.
 
+The GitLab copy also has an hourly "Suite scheduler" that runs both suites
+again about one hour after the previous run while the dashboard shows a failure
+(a catalogue FAIL or a landing page ERROR), and otherwise once every 24 hours
+(`plan`, `src/federation_dashboard/schedule.py`). This copy has no such
+schedule: the suites' GitHub workflows run on push and by hand.
+
 ## Layout
 
 ```
 Linux-macOS-installer-runner.sh   install (uv), test, build and serve locally (Ubuntu 24.04, macOS)
 pyproject.toml, uv.lock           package, dependencies, locked versions
 config/nodes.yaml, sources.yaml   Nodes and sources
-src/federation_dashboard/         config, sources (fetch + SHA-256), catalogues (status rules), build
+src/federation_dashboard/         config, sources (fetch + SHA-256), catalogues (status rules), build,
+                                  schedule (when the GitLab scheduler runs the suites)
 web/                              index.html, app.js, style.css, logos
 tests/                            unit tests with a small fixture results.json
 ```

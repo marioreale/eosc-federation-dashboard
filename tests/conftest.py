@@ -11,4 +11,5 @@ def no_network_compliance(monkeypatch):
     """
     real = build._compliance
     monkeypatch.setattr(build, "_compliance",
-                        lambda cfg, location, nodes, out: real(cfg, location, nodes, out) if location else None)
+                        lambda cfg, location, nodes, out, expect=None:
+                        real(cfg, location, nodes, out, expect) if location else None)
