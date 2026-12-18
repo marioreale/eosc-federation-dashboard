@@ -13,7 +13,7 @@ def test_nodes_yaml_is_valid():
     fams = [n["family"] for n in nodes]
     assert (fams.count("infra"), fams.count("einfra"), fams.count("thematic"), fams.count("national")) == (1, 4, 9, 14)
     states = [n["production_status"] for n in nodes]
-    assert (states.count("production"), states.count("acceptance")) == (15, 13)
+    assert (states.count("production"), states.count("acceptance")) == (17, 11)
 
 
 def _write(tmp_path, body):

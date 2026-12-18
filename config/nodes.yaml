@@ -13,7 +13,7 @@
 #   production_status
 #                production | acceptance: the "Node Status" column of the Overview
 #                tab of the "Production Checklist for EOSC Nodes" spreadsheet
-#                (read 2026-12-17; "Production" there is production here, and
+#                (read 2026-12-18; "Production" there is production here, and
 #                "Enrolment" is acceptance). The map writes the names of Nodes
 #                in acceptance in EOSC pink.
 #   eosc_page    Node page on eosc.eu (building-the-eosc-federation)
@@ -38,7 +38,7 @@ nodes:
   - {id: geant, name: GÉANT, label: GÉANT, map_name: "GÉANT", family: einfra, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-geant,
      landing_page: https://geant.org/projects/geant-eosc-node/}
-  - {id: scholarly-commons, name: Scholarly Commons, label: Scholarly Commons, map_name: "Scholarly Commons", family: einfra, production_status: acceptance,
+  - {id: scholarly-commons, name: Scholarly Commons, label: Scholarly Commons, map_name: "Scholarly Commons", family: einfra, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-scholarly-commons,
      landing_page: https://eosc.scholarlycommons.eu/home}
   # --- Thematic (middle ring) ------------------------------------------------
@@ -85,7 +85,7 @@ nodes:
   - {id: eosc-it, name: Italy, label: Italy, map_name: "Italy", family: national, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-italy,
      landing_page: https://eosc.it}
-  - {id: eosc-lv, name: Latvia, label: Latvia, map_name: "Latvia", family: national, production_status: acceptance,
+  - {id: eosc-lv, name: Latvia, label: Latvia, map_name: "Latvia", family: national, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-latvia,
      landing_page: https://eosc.lv/en/}
   - {id: eosc-mk, name: North Macedonia, label: North Macedonia, map_name: "North Macedonia", family: national, production_status: acceptance,
