@@ -41,7 +41,9 @@ made from those in `web/logos/` by `scripts/crop_logos.py` (run it with
 logo). The script cuts at the logo's vertical separator, keeps only the Node's
 name (not the subtitle under it, e.g. "Health & Food") and scales each crop
 so that all names come out in the same type size. Long names (e.g. "Scholarly
-Commons", "North Macedonia") are set on two lines, in a slightly smaller type.
+Commons", "North Macedonia") are set on two lines, in a slightly smaller type
+(for Scholarly Commons and European DTO the two lines are set a little closer
+together, `LEADING_BY_ID` in the script).
 The common part comes back as a small "EOSC Node |" prefix in the top left
 corner of every box. On the Map and Circles all the Node boxes but the European
 Commission's have the same width and one of two heights, one for names on one

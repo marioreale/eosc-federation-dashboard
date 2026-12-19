@@ -26,6 +26,8 @@ ALPHA = 40  # opacity above which a pixel counts as ink
 SPLIT_PX = 300  # names wider than this go on two lines
 SPACE_PX = 12  # a run of empty columns at least this wide is a space between words (letters are set at most 8 apart)
 LEADING = 0.3  # gap between the two lines, as a fraction of the line height
+# Tighter gap for these logos, so their boxes are less tall.
+LEADING_BY_ID = {"scholarly-commons": 0.2, "eosc-dto": 0.2}
 
 
 def separator(im: Image.Image) -> tuple[int, int]:
@@ -118,7 +120,7 @@ def name_only(im: Image.Image) -> Image.Image:
     return name.crop(box)
 
 
-def two_lines(im: Image.Image) -> Image.Image:
+def two_lines(im: Image.Image, leading: float = LEADING) -> Image.Image:
     """The name on two centred lines if it is wider than SPLIT_PX and has a space."""
     if im.width <= SPLIT_PX:
         return im
@@ -141,7 +143,7 @@ def two_lines(im: Image.Image) -> Image.Image:
     boxes = [p.getchannel("A").point(lambda v: 255 if v > ALPHA else 0).getbbox() for p in parts]
     # Each line keeps its place within the name's line height (so the baselines
     # match); the lines are centred horizontally.
-    gap = round(im.height * LEADING)
+    gap = round(im.height * leading)
     w = max(b[2] - b[0] for b in boxes)
     out = Image.new("RGBA", (w, 2 * im.height + gap), (0, 0, 0, 0))
     for i, (p, b) in enumerate(zip(parts, boxes)):
@@ -152,7 +154,7 @@ def two_lines(im: Image.Image) -> Image.Image:
 def main() -> int:
     OUT.mkdir(exist_ok=True)
     for p in sorted(SRC.glob("*.png")):
-        out = two_lines(crop(p))
+        out = two_lines(crop(p), LEADING_BY_ID.get(p.stem, LEADING))
         out.save(OUT / p.name, optimize=True)
         print(f"{p.name}: {out.width}x{out.height}")
     return 0
