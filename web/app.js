@@ -54,10 +54,11 @@
   const LOGO_SCALE = 0.4;
   const LOGO_SCALE_2 = 0.36; // names on two lines, slightly smaller so their boxes are less tall
   const LOGO_W = 100;
+  const VIEW_SCALE = { map: 1, circles: 1.1 }; // logos and boxes a little larger in the Circles view
   const LOGO_MAX_W_INFRA = { map: 166, circles: 200 };
   const logoSize = (n, view) => {
     const L = n.logo_short;
-    const k = Math.min(twoLines(n) ? LOGO_SCALE_2 : LOGO_SCALE, (n.family === 'infra' ? LOGO_MAX_W_INFRA[view] : LOGO_W) / L.w);
+    const k = Math.min((twoLines(n) ? LOGO_SCALE_2 : LOGO_SCALE) * VIEW_SCALE[view], (n.family === 'infra' ? LOGO_MAX_W_INFRA[view] : LOGO_W * VIEW_SCALE[view]) / L.w);
     return { lw: L.w * k, lh: L.h * k };
   };
   // The common "EOSC Node |" part of the names, cropped off the logos, comes
@@ -65,7 +66,7 @@
   // PREFIX.fs is its type size; a box leaves PREFIX.top above its logo (room for
   // the prefix) and PREFIX.bottom below it, so its content sits PREFIX.dy below
   // the box centre. Boxes come in two heights, for names on one line and on two.
-  const PREFIX = { text: 'EOSC Node |', fs: 6.5, top: 10, bottom: 4 };
+  const PREFIX = { text: 'EOSC Node |', fs: 7.5, top: 11, bottom: 4 };
   PREFIX.dy = (PREFIX.top - PREFIX.bottom) / 2;
   const boxHalfH = (lh) => Math.ceil((PREFIX.top + lh + PREFIX.bottom) / 2);
   const twoLines = (n) => n.logo_short.h > 70; // cropped logos: one line is about 40 px high, two about 100
@@ -364,7 +365,7 @@
     // one width, and one height for the names on one line, one for those on two.
     const withLogo = NODES.filter((n) => n.family !== 'infra' && n.logo_short);
     const tallest = (two) => Math.max(0, ...withLogo.filter((n) => twoLines(n) === two).map((n) => logoSize(n, view).lh));
-    const BOX = { w: LOGO_W / 2 + 8, h1: boxHalfH(tallest(false)), h2: boxHalfH(tallest(true)) };
+    const BOX = { w: (LOGO_W * VIEW_SCALE[view]) / 2 + 8, h1: boxHalfH(tallest(false)), h2: boxHalfH(tallest(true)) };
     NODES.forEach((n) => {
       const p = pos[n.id], r = n.family === 'infra' ? R_HUB : R, st = n.catalogues.status;
       const g = el('g', { class: 'node', id: `${view}-node-${n.id}`, 'data-node': n.id, tabindex: 0, role: 'button', 'aria-label': `${n.name}: ${STATUS[st].label}` }, svg);
