@@ -194,10 +194,13 @@ def main() -> None:
     p.add_argument("--created", default=os.environ.get("CI_PIPELINE_CREATED_AT") or None,
                    help="when the scheduler pipeline was created; an old one does nothing "
                         "(default: $CI_PIPELINE_CREATED_AT)")
+    p.add_argument("--force", action="store_true", default=os.environ.get("CRONMAN") == "true",
+                   help="CRONMAN daily run: both suites, catalogues first, whatever the dashboard "
+                        "shows (default: on when $CRONMAN is true)")
     a = ap.parse_args()
     if a.cmd == "plan":
-        run, why = schedule.decide(json.loads(sources.read(a.published)), created=a.created)
-        Path(a.out).write_text(schedule.child_pipeline(run, why))
+        run, why = schedule.decide(json.loads(sources.read(a.published)), created=a.created, force=a.force)
+        Path(a.out).write_text(schedule.child_pipeline(run, why, ordered=a.force))
         print(why)
         print(f"run={'true' if run else 'false'}")
         return

@@ -278,8 +278,11 @@ the pop-up of a suite's results page with `#suite=compliance` or
 The GitLab copy also has an hourly "Suite scheduler" that runs both suites
 again about one hour after the previous run while the dashboard shows a failure
 (a catalogue FAIL or a landing page ERROR), and otherwise once every 24 hours
-(`plan`, `src/federation_dashboard/schedule.py`). This copy has no such
-schedule: the suites' GitHub workflows run on push and by hand.
+(`plan`, `src/federation_dashboard/schedule.py`), and a "CRONMAN" schedule
+that runs both suites every day at 08:00 Rome time, eosc-catalogues-test first
+(`plan --force`). This copy has no such schedule in its workflows: the suites'
+GitHub workflows run on push and on dispatch (workflow_dispatch), which an
+external daily job can use in the same order.
 
 ## Layout
 

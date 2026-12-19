@@ -54,3 +54,21 @@ def test_a_scheduler_pipeline_that_waited_for_the_runner_does_nothing():
     d = dashboard(2, 2, catalogue="fail")
     assert schedule.decide(d, NOW, created=NOW - dt.timedelta(minutes=5))[0] is True
     assert schedule.decide(d, NOW, created=(NOW - dt.timedelta(hours=3)).isoformat())[0] is False
+
+
+def test_cronman_runs_both_suites_catalogues_first():
+    d = dashboard(2, 2)  # no failure, results 2 h old: the hourly scheduler waits
+    assert schedule.decide(d, NOW)[0] is False
+    run, why = schedule.decide(d, NOW, force=True)
+    assert run is True and "CRONMAN" in why
+    jobs = json.loads(schedule.child_pipeline(True, why, ordered=True).split("\n", 1)[1])
+    assert jobs["stages"] == ["first", "second"]
+    cat, comp = jobs["run-eosc-catalogues-test"], jobs["run-eosc-basic-compliance"]
+    assert cat["stage"] == "first" and cat["trigger"]["strategy"] == "depend"
+    assert comp["stage"] == "second" and comp["when"] == "always"
+    assert comp["variables"] == {"RUN_COMPLIANCE": "true", "DEPTH": "2"}
+
+
+def test_cronman_pipeline_that_waited_for_the_runner_does_nothing():
+    d = dashboard(2, 2)
+    assert schedule.decide(d, NOW, created=NOW - dt.timedelta(hours=3), force=True)[0] is False
