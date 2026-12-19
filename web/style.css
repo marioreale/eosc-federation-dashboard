@@ -183,6 +183,11 @@ main { padding: 10px 20px 20px; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px 18px; font-size: 13px; margin: 8px 0; }
 .facts dt { color: var(--faint); }
 .facts dd { margin: 0 0 4px; }
+.hist { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13px; margin: 2px 0 8px; color: var(--faint); }
+.hist b { color: inherit; filter: brightness(1.3); }
+.hist-strip { display: inline-flex; gap: 2px; }
+.hist-strip i { width: 8px; height: 14px; background: var(--none); }
+.hist-strip i.pass { background: var(--pass); } .hist-strip i.warn { background: var(--warn); } .hist-strip i.fail { background: var(--fail); }
 .reasons { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--warn); }
 .reasons.fail { color: var(--fail); }
 .reasons.obs { color: inherit; opacity: .8; }

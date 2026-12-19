@@ -12,3 +12,8 @@ compliance:
   results_url: https://raw.githubusercontent.com/marioreale/eosc-basic-compliance/main/results/results.json
   report_url: https://marioreale.github.io/eosc-basic-compliance/
   repository: https://github.com/marioreale/eosc-basic-compliance
+# Catalogue history (history.py): each build reads the one published by the
+# previous build, adds its run, keeps the last `days` days and publishes it again.
+history:
+  published_url: https://marioreale.github.io/eosc-federation-dashboard/data/history.json
+  days: 30

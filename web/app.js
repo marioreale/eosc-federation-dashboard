@@ -598,11 +598,24 @@
       <div class="cat-head"><h3>${esc(c.name)}</h3><span class="type ${t.cls}">${esc(t.label)}</span><span class="status ${c.status}">${esc(c.status)}</span>${c.review ? `<span class="rev-mark" title="Maintainer determination; automated status ${esc(c.review.automated_status)}">✎</span>` : ''}</div>
       <div class="endpoint">${esc(c.protocol)} · <a href="${esc(c.endpoint)}" target="_blank" rel="noopener">${esc(c.endpoint)}</a></div>
       <dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      ${historyRow(c)}
       ${c.review ? `<div class="rev-box"><b>✎ Maintainer determination</b> of ${esc(romeDate(c.review.date))}: ${esc(c.status)} (automated: ${esc(c.review.automated_status)}).${c.review.note ? ` ${esc(c.review.note)}` : ''}</div>` : ''}
       ${c.reasons.length ? `<ul class="reasons ${c.status === 'fail' ? 'fail' : c.status === 'pass' ? 'obs' : ''}">${c.reasons.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${notes.length ? `<p class="notes">Notes: ${notes.map(esc).join(' · ')}</p>` : ''}
       ${list}
     </section>`;
+  }
+
+  // Catalogue history (data/history.json): share of the suite runs of the last
+  // days in which the catalogue did not fail, and one square per recent run.
+  function historyRow(c) {
+    const h = c.history;
+    if (!h || !h.runs) return '';
+    const days = (DATA.suites.catalogues.history || {}).days || 30;
+    const squares = h.recent.map((r) => `<i class="${esc(r.status)}" title="${esc(romeTime(r.generated))}: ${esc(r.status)}"></i>`).join('');
+    return `<div class="hist"><span>Last ${days} days: <b>${h.pct}%</b> of ${h.runs} run${h.runs === 1 ? '' : 's'} without FAIL` +
+      `${h.last_down ? ` · last FAIL ${esc(romeTime(h.last_down))}` : ' · no FAIL'}</span>` +
+      `<span class="hist-strip" aria-label="Status in the last ${h.recent.length} runs, oldest first">${squares}</span></div>`;
   }
 
   function untestedCard(u) {

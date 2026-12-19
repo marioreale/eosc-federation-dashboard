@@ -1,6 +1,6 @@
 import pytest
 
-from federation_dashboard import build
+from federation_dashboard import build, history
 
 
 @pytest.fixture(autouse=True)
@@ -13,3 +13,11 @@ def no_network_compliance(monkeypatch):
     monkeypatch.setattr(build, "_compliance",
                         lambda cfg, location, nodes, out, expect=None:
                         real(cfg, location, nodes, out, expect) if location else None)
+
+
+@pytest.fixture(autouse=True)
+def no_network_history(monkeypatch):
+    """Tests never read the published history: a URL reads as no history yet."""
+    real = history.load
+    monkeypatch.setattr(history, "load",
+                        lambda location: None if not location or location.startswith("http") else real(location))

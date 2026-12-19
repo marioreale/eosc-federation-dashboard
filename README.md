@@ -86,6 +86,18 @@ Node ids match the catalogue suite's node ids. If a catalogue's node is missing
 from `config/nodes.yaml`, the build lists it under `unmatched_nodes` in
 `dashboard.json` and does not drop it silently.
 
+## Catalogue history
+
+Each build reads the `data/history.json` published by the previous build
+(`history.published_url` in `config/sources.yaml`; `--history <URL or path>` to
+use another), adds the catalogue run it is built from (once per run, by its
+`generated` time), keeps the last 30 days and publishes it again. Each
+catalogue card then shows the share of runs in those days without FAIL, the
+time of the last FAIL and one square per run (up to the last 30, oldest
+first). If no history is published yet (HTTP 404), a new one starts; any other
+error stops the build, so a history is never published with its earlier runs
+lost.
+
 ## Status rules
 
 A catalogue is classified as follows, worst first:
@@ -220,6 +232,7 @@ Outputs in `dist/`:
 
 - `index.html`, `app.js`, `style.css`, `logos/`: the site, which reads `data/dashboard.json`. Serve it with e.g. `uv run python -m http.server -d dist`.
 - `data/dashboard.json`: everything the page shows.
+- `data/history.json`: the status of each catalogue in every suite run of the last 30 days (UTC times).
 - `dashboard-standalone.html`: one self-contained file, with data, styles, script and logos inlined. It opens straight from disk.
 
 The pop-up of a Node can be linked directly with `#node=<id>`, e.g.

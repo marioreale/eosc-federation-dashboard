@@ -11,6 +11,8 @@ Writes:
   logos-short/
   dist/data/dashboard.json                     everything the page shows
   dist/data/sources/                           copies of the suite results + SHA-256
+  dist/data/history.json                       catalogue status per run, last 30 days
+                                               (read back by the next build)
   dist/dashboard-standalone.html               one self-contained file (data, styles,
                                                script and logos inlined) that opens
                                                from disk, e.g. from a CI artifact
@@ -26,7 +28,7 @@ import shutil
 import struct
 from pathlib import Path
 
-from . import __version__, catalogues, compliance, config, schedule, sources
+from . import __version__, catalogues, compliance, config, history, schedule, sources
 
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
@@ -34,7 +36,8 @@ WEB = ROOT / "web"
 
 def build(catalogues_location: str | None, out: Path, expect_commit: str | None = None,
           wait: float = 900, compliance_location: str | None = None,
-          suite: str = "catalogues", since: str | None = None) -> Path:
+          suite: str = "catalogues", since: str | None = None,
+          history_location: str | None = None) -> Path:
     """Build the dashboard into ``out``.
 
     ``suite`` names the suite whose pipeline started the build; ``expect_commit``
@@ -53,6 +56,13 @@ def build(catalogues_location: str | None, out: Path, expect_commit: str | None 
     untested = config.load_untested(ROOT / "config" / "untested_catalogues.yaml", nodes)
     reviews = config.load_catalogue_reviews(ROOT / "config" / "catalogue_reviews.yaml")
     cat = catalogues.summarise(results, nodes, untested, reviews)
+    # Catalogue history: the previous build's, plus this run (see history.py).
+    hist_cfg = src.get("history") or {}
+    hist = history.update(history.load(history_location or hist_cfg.get("published_url")),
+                          history.entry(cat["run"], cat["nodes"]), int(hist_cfg.get("days", history.DAYS)))
+    for s in cat["nodes"].values():
+        for c in s["catalogues"]:
+            c["history"] = history.stats(hist, c["id"])
     comp = _compliance(src.get("compliance"), compliance_location, nodes, out,
                        expect if suite == "compliance" else None)
     logos = {p.stem for p in (WEB / "logos").glob("*.png")}
@@ -67,7 +77,8 @@ def build(catalogues_location: str | None, out: Path, expect_commit: str | None 
         "suites": {"catalogues": {**{k: cat_src[k] for k in ("suite", "report_url", "repository")},
                                   "source": meta, "run": cat["run"], "totals": cat["totals"],
                                   "lists": cat["lists"],
-                                  "unmatched_nodes": cat["unmatched_nodes"]}},
+                                  "unmatched_nodes": cat["unmatched_nodes"],
+                                  "history": history.summary(hist)}},
     }
     if comp:
         data["suites"]["compliance"] = comp["suite"]
@@ -77,6 +88,7 @@ def build(catalogues_location: str | None, out: Path, expect_commit: str | None 
                 shutil.rmtree(p) if p.is_dir() else p.unlink()
     shutil.copytree(WEB, out, dirs_exist_ok=True)
     (out / "data" / "dashboard.json").write_text(json.dumps(data, indent=1, ensure_ascii=False))
+    (out / "data" / "history.json").write_text(json.dumps(hist, indent=1, ensure_ascii=False))
     standalone(out, data)
     return out
 
@@ -162,6 +174,8 @@ def main() -> None:
     b.add_argument("--since", default=os.environ.get("SUITE_STARTED") or None,
                    help="wait until the suite results were produced after this time, ISO 8601 "
                         "(default: $SUITE_STARTED, set when a suite pipeline starts the build)")
+    b.add_argument("--history", help="data/history.json of the previous build (URL or path); "
+                   "default: history.published_url in config/sources.yaml")
     b.add_argument("--wait", type=float, default=900,
                    help="seconds to wait for --expect-commit / --since (default 900)")
     c = sub.add_parser("check", help="say whether the suite results differ from those of the published dashboard")
@@ -189,7 +203,7 @@ def main() -> None:
         return
     try:
         out = build(a.catalogues, Path(a.out), a.expect_commit, a.wait, a.compliance,
-                    suite=a.suite, since=a.since)
+                    suite=a.suite, since=a.since, history_location=a.history)
     except sources.StaleResults as exc:
         raise SystemExit(f"not built: {exc}") from None
     print(f"built {out}/index.html and {out}/dashboard-standalone.html")
