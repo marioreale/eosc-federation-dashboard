@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css?v=dev">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to the Nodes</a>
   <header class="top">
     <a class="fed-logo-link" href="https://eosc.eu/building-the-eosc-federation" target="_blank" rel="noopener" title="Building the EOSC Federation (eosc.eu)"><img class="fed-logo" src="eosc-federation-logo.png" alt="EOSC Federation – Building the EOSC Federation"></a>
     <div>
@@ -43,15 +44,15 @@
       <p class="count" id="count"></p>
     </aside>
 
-    <main>
+    <main id="main" tabindex="-1">
       <div id="map-view" class="graph-view">
-        <svg id="map" class="graph" role="img" aria-label="Map of the EOSC Nodes, one column per Node type"></svg>
+        <svg id="map" class="graph" role="group" aria-label="Map of the EOSC Nodes, one column per Node type"></svg>
         <p class="een-note"><b>EOSC EU Node (EEN) not included.</b> The EEN, in the Infrastructure column, is not included in the eosc-catalogues-test suite, so this dashboard does not list its Service Catalogues or Research Product Catalogues. All its resources and services can be accessed via the <a href="https://open-science-cloud.ec.europa.eu/resources/all" target="_blank" rel="noopener">EEN Resource Hub</a>.</p>
         <p class="hint">Hover a Node for a preview, click it to open its catalogue status, drag it to move it. <button type="button" class="link-btn reset-layout" data-reset="map" title="Put every Node back in its original place" disabled>Reset layout</button></p>
       </div>
       <div id="circles-view" class="graph-view" hidden>
         <a class="map-fed-logo" href="https://eosc.eu/building-the-eosc-federation#advgb-tab-_89a65f-5c-1" target="_blank" rel="noopener" title="Building the EOSC Federation (eosc.eu)"><img src="eosc-federation-logo.png" alt="EOSC Federation – Building the EOSC Federation"></a>
-        <svg id="circles" class="graph" role="img" aria-label="The EOSC Nodes in concentric circles, by Node type"></svg>
+        <svg id="circles" class="graph" role="group" aria-label="The EOSC Nodes in concentric circles, by Node type"></svg>
         <p class="een-note"><b>EOSC EU Node (EEN) not included.</b> The EEN, in the centre of the circles, is not included in the eosc-catalogues-test suite, so this dashboard does not list its Service Catalogues or Research Product Catalogues. All its resources and services can be accessed via the <a href="https://open-science-cloud.ec.europa.eu/resources/all" target="_blank" rel="noopener">EEN Resource Hub</a>.</p>
         <p class="hint">Hover a Node for a preview, click it to open its catalogue status, drag it to move it. <button type="button" class="link-btn reset-layout" data-reset="circles" title="Put every Node back in its original place" disabled>Reset layout</button></p>
       </div>
@@ -68,10 +69,10 @@
 
   <div id="modal" class="modal" hidden>
     <div class="modal-backdrop" data-close></div>
-    <article class="modal-box" role="dialog" aria-modal="true" aria-labelledby="m-title" tabindex="-1">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="m-title" tabindex="-1">
       <button class="close" type="button" data-close aria-label="Close">×</button>
       <div id="modal-body"></div>
-    </article>
+    </div>
   </div>
 
   <footer class="foot" id="foot"></footer>

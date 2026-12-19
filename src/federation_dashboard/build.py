@@ -186,6 +186,7 @@ def main() -> None:
     c = sub.add_parser("check", help="say whether the suite results differ from those of the published dashboard")
     c.add_argument("--published", required=True, help="data/dashboard.json of the published dashboard (URL or path)")
     c.add_argument("--catalogues", help="results.json of eosc-catalogues-test; default from config/sources.yaml")
+    c.add_argument("--compliance", help="results.json of eosc-basic-compliance; default from config/sources.yaml")
     p = sub.add_parser("plan", help="decide whether to start the suites now (GitLab scheduler) and "
                                     "write the child pipeline that does it")
     p.add_argument("--published", required=True, help="data/dashboard.json of the published dashboard (URL or path)")
@@ -201,9 +202,18 @@ def main() -> None:
         print(f"run={'true' if run else 'false'}")
         return
     if a.cmd == "check":
-        location = a.catalogues or config.load_sources(ROOT / "config" / "sources.yaml")["catalogues"]["results_url"]
-        rebuild, why = sources.needs_rebuild(location, a.published)
+        src = config.load_sources(ROOT / "config" / "sources.yaml")
+        rebuild, why = sources.needs_rebuild(a.catalogues or src["catalogues"]["results_url"], a.published)
         print(why)
+        # The compliance results are optional: when they cannot be read, only the
+        # catalogue results decide.
+        comp = a.compliance or (src.get("compliance") or {}).get("results_url")
+        if comp and not rebuild:
+            try:
+                rebuild, why = sources.needs_rebuild(comp, a.published, "compliance")
+                print(why)
+            except Exception as exc:
+                print(f"compliance results not read ({exc.__class__.__name__}); not considered")
         print(f"rebuild={'true' if rebuild else 'false'}")
         return
     try:

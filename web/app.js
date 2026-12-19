@@ -364,7 +364,7 @@
     // Recolours a logo (dark ink on transparent) in EOSC pink: Nodes in enrolment.
     const defs = el('defs', {}, svg);
     const f = el('filter', { id: `${view}-pink`, 'color-interpolation-filters': 'sRGB' }, defs);
-    el('feFlood', { 'flood-color': '#ff5b7f' }, f);
+    el('feFlood', { 'flood-color': '#ff5b7f' }, f); // --rp-text: EOSC Mild Pink
     el('feComposite', { in2: 'SourceAlpha', operator: 'in' }, f);
     // With a left margin (Circles), the drawing starts at the left edge of the
     // view, so the pop-up box sits in the bottom left corner, under the logo.
@@ -560,7 +560,7 @@
     }).join('');
     document.querySelectorAll('#node-rows tr').forEach((tr) => {
       tr.addEventListener('click', (e) => { if (!e.target.closest('a')) openNode(tr.dataset.node); });
-      tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.target.closest('a')) openNode(tr.dataset.node); });
+      tr.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === tr) { e.preventDefault(); openNode(tr.dataset.node); } });
     });
   }
 
@@ -612,10 +612,11 @@
     const h = c.history;
     if (!h || !h.runs) return '';
     const days = (DATA.suites.catalogues.history || {}).days || 30;
-    const squares = h.recent.map((r) => `<i class="${esc(r.status)}" title="${esc(romeTime(r.generated))}: ${esc(r.status)}"></i>`).join('');
+    const squares = h.recent.map((r) => `<i class="${esc(r.status)}" title="${esc(romeTime(r.generated))}: ${esc(r.status)}" aria-hidden="true"></i>`).join('');
+    const tally = ['pass', 'warn', 'fail'].map((s) => [s, h.recent.filter((r) => r.status === s).length]).filter(([, k]) => k).map(([s, k]) => `${k} ${s}`).join(', ');
     return `<div class="hist"><span>Last ${days} days: <b>${h.pct}%</b> of ${h.runs} run${h.runs === 1 ? '' : 's'} without FAIL` +
       `${h.last_down ? ` · last FAIL ${esc(romeTime(h.last_down))}` : ' · no FAIL'}</span>` +
-      `<span class="hist-strip" aria-label="Status in the last ${h.recent.length} runs, oldest first">${squares}</span></div>`;
+      `<span class="hist-strip" role="img" aria-label="Last ${h.recent.length} runs: ${esc(tally)}">${squares}</span></div>`;
   }
 
   function untestedCard(u) {
@@ -669,7 +670,9 @@
     history.replaceState(null, '', `#node=${encodeURIComponent(id)}`);
   }
 
+  let lastFocus = null; // the control that opened the pop-up gets the focus back
   function showModal(wide) {
+    if ($('#modal').hidden) lastFocus = document.activeElement;
     $('.modal-box').classList.toggle('explorer', wide);
     $('.modal-box').classList.remove('suite');
     $('#modal').hidden = false;
@@ -883,6 +886,8 @@
   function closeModal() {
     $('#modal').hidden = true;
     history.replaceState(null, '', location.pathname + location.search);
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+    lastFocus = null;
   }
 
   // ---------- start ------------------------------------------------------------
@@ -900,6 +905,15 @@
     apply();
     document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+    // Keep Tab inside the open pop-up (aria-modal).
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || $('#modal').hidden) return;
+      const f = [...$('.modal-box').querySelectorAll('a[href], button:not([disabled]), summary, [tabindex="0"]')].filter((x) => x.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === $('.modal-box'))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
     const lm = location.hash.match(/list=([^&]+)/);
     if (lm) openList(decodeURIComponent(lm[1]));
     const m = location.hash.match(/node=([^&]+)/);

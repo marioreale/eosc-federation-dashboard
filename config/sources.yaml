@@ -7,11 +7,14 @@ catalogues:
   repository: https://github.com/marioreale/eosc-catalogues-test
 # Node Landing Page compliance (Node information pop-up box on the Map). Optional:
 # if it cannot be read, the dashboard is still built, without that section.
+# Read from GitLab Pages, as the GitLab dashboard does: the scheduled
+# eosc-basic-compliance runs are published there, while its GitHub workflow is
+# manual only and publishes no results. Both dashboards so show the same run.
 compliance:
   suite: eosc-basic-compliance
-  results_url: https://raw.githubusercontent.com/marioreale/eosc-basic-compliance/main/results/results.json
-  report_url: https://marioreale.github.io/eosc-basic-compliance/
-  repository: https://github.com/marioreale/eosc-basic-compliance
+  results_url: https://eosc-basic-compliance-36c8e8.pages.eudat.eu/results.json
+  report_url: https://eosc-basic-compliance-36c8e8.pages.eudat.eu/
+  repository: https://gitlab.eudat.eu/EOSC-A/eosc-basic-compliance
 # Catalogue history (history.py): each build reads the one published by the
 # previous build, adds its run, keeps the last `days` days and publishes it again.
 history:

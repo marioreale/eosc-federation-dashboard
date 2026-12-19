@@ -78,20 +78,21 @@ def read_expected(location: str, commit: str | None = None, wait: float = 900, e
         time.sleep(every)
 
 
-def needs_rebuild(location: str, published: str) -> tuple[bool, str]:
-    """Whether the results at ``location`` differ from those the published dashboard shows.
+def needs_rebuild(location: str, published: str, suite: str = "catalogues") -> tuple[bool, str]:
+    """Whether the results of ``suite`` at ``location`` differ from those the
+    published dashboard shows.
 
     ``published`` is the URL (or path) of the published data/dashboard.json. A
     dashboard that cannot be read, or records no source, is rebuilt.
     """
     current = hashlib.sha256(read(location)).hexdigest()
     try:
-        shown = json.loads(read(published))["suites"]["catalogues"]["source"]["sha256"]
+        shown = json.loads(read(published))["suites"][suite]["source"]["sha256"]
     except Exception as exc:  # unreadable or older layout: rebuild
         return True, f"published dashboard not readable ({exc.__class__.__name__}); rebuilding"
     if shown == current:
-        return False, f"suite results unchanged (SHA-256 {current[:12]}); nothing to rebuild"
-    return True, f"suite results changed (SHA-256 {shown[:12]} -> {current[:12]}); rebuilding"
+        return False, f"{suite} results unchanged (SHA-256 {current[:12]}); nothing to rebuild"
+    return True, f"{suite} results changed (SHA-256 {shown[:12]} -> {current[:12]}); rebuilding"
 
 
 def fetch(location: str, store: Path, name: str, commit: str | None = None,

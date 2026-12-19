@@ -20,7 +20,7 @@ Node opens a pop-up with:
 
 Two buttons in the header, "Node Landing Page results" and "Catalogue
 results", each open a pop-up with a link to the results page of a test suite:
-[eosc-basic-compliance](https://marioreale.github.io/eosc-basic-compliance/)
+[eosc-basic-compliance](https://eosc-basic-compliance-36c8e8.pages.eudat.eu/)
 and [eosc-catalogues-test](https://marioreale.github.io/eosc-catalogues-test/),
 with the run the dashboard shows. Under them, one line per suite gives the
 date and time (Rome time) of the run shown, with links to its CI run and report;
@@ -63,8 +63,11 @@ into `production_status` in `config/nodes.yaml`.
 Version 0.1 uses two sources: the results of
 [eosc-catalogues-test](https://github.com/marioreale/eosc-catalogues-test), for
 the catalogues, and those of
-[eosc-basic-compliance](https://github.com/marioreale/eosc-basic-compliance), for
-the Landing Page compliance shown in the Node information pop-up box. The
+[eosc-basic-compliance](https://gitlab.eudat.eu/EOSC-A/eosc-basic-compliance), for
+the Landing Page compliance shown in the Node information pop-up box, read from
+its GitLab Pages like the GitLab copy of this dashboard: the scheduled runs are
+published there, while the GitHub workflow of eosc-basic-compliance is manual
+only and publishes no results. Both dashboards so show the same run. The
 structure allows further suites (e.g. AAI proxy) to be added as more sources and
 more sections of the pop-ups.
 
@@ -76,7 +79,7 @@ more sections of the pop-ups.
 | `config/untested_catalogues.yaml` | this repository | catalogues a Node has registered that eosc-catalogues-test does not test yet (none at the moment) |
 | `config/catalogue_reviews.yaml` | this repository | maintainer determinations on catalogue outcomes: the status shown for a catalogue on which the suite only made observations (the observations stay listed, the suite's own status is shown beside it) |
 | eosc-catalogues-test `results/results.json` | `config/sources.yaml` | catalogues per Node, endpoint answers, checks, services, data providers, hosting repositories |
-| eosc-basic-compliance `results/results.json` | `config/sources.yaml` | Node Landing Page compliance: one verdict per Production Checklist point and per Node, with its evidence and any maintainer determination. Optional: without it the dashboard is built without that section |
+| eosc-basic-compliance `results.json`, as published on its GitLab Pages | `config/sources.yaml` | Node Landing Page compliance: one verdict per Production Checklist point and per Node, with its evidence and any maintainer determination. Optional: without it the dashboard is built without that section |
 
 Each build stores a copy of every source under `dist/data/sources/`, with its
 SHA-256, so any figure on the page can be traced back to the suite run it came from.
@@ -104,6 +107,22 @@ rebuilt from the suite's earlier `results.json` files with
 the current configuration (`--exclude <generated>` leaves out a run where the
 runner's network, not the catalogues, failed). The build adds the seed's runs that the published
 history does not have; the 30-day window drops them in time.
+
+## Accessibility
+
+The page aims at WCAG 2.1 AA and is checked with axe-core on the Map, Circles and
+List views and on the pop-ups:
+
+- text contrast at least 4.5:1: where EOSC Lively Green carries white text it is
+  deepened to `#007c86`. One exception is kept on purpose: the names of Nodes in
+  enrolment stay in EOSC Mild Pink `#ff5b7f` on white (2.98:1), the brand colour
+  (maintainer determination, 2026-12-20); this is the only contrast finding axe-core
+  reports;
+- everything works from the keyboard: a "Skip to the Nodes" link, Tab to each
+  Node and Enter or Space to open it, arrow keys to move it; a pop-up keeps the
+  focus inside, closes with Escape and gives the focus back to what opened it;
+- the 30-day strip of each catalogue has a text equivalent for screen readers;
+- animations and transitions are off when the system asks for reduced motion.
 
 ## Status rules
 

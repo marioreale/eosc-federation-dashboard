@@ -9,6 +9,11 @@
   --muted: #c2b5bc;
   --faint: #93858d;
   --svc: #008691;
+  /* Accessibility (WCAG 2.1 AA, 4.5:1 for normal text): EOSC Lively Green
+     deepened a little where it carries white text. */
+  --svc-text-bg: #007c86; /* white text on it: 4.97:1 (#008691: 4.36:1) */
+  --rp-text: #ff5b7f;     /* EOSC Mild Pink kept as brand colour (2.98:1 on white):
+                             maintainer determination, 2026-12-20 */
   --svc-ink: #1fb3bf;
   --rp: #ff5b7f;
   --pass: #1fb3bf;
@@ -38,13 +43,13 @@ h1, h2 { margin: 0; }
 .provenance .fresh-line.stale a { color: #ffb000; }
 /* Header buttons to the results pages of the test suites */
 .suite-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.suite-btn { background: var(--svc); color: #fff; border: 1px solid var(--svc-ink); padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; line-height: 1.25; }
-.suite-btn small { display: block; font-weight: 400; font-size: 12px; color: #d6f3f5; font-family: var(--mono); }
+.suite-btn { background: var(--svc-text-bg); color: #fff; border: 1px solid var(--svc-ink); padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; line-height: 1.25; }
+.suite-btn small { display: block; font-weight: 400; font-size: 12px; color: #fff; font-family: var(--mono); }
 .suite-btn:hover { background: #00a0ad; }
 .suite-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .modal-box.suite { width: min(640px, 94vw); }
 .suite-go { margin: 18px 0 6px; }
-.suite-link { display: inline-block; background: var(--svc); color: #fff; padding: 10px 18px; font-weight: 600; text-decoration: none; border: 1px solid var(--svc-ink); }
+.suite-link { display: inline-block; background: var(--svc-text-bg); color: #fff; padding: 10px 18px; font-weight: 600; text-decoration: none; border: 1px solid var(--svc-ink); }
 .suite-link::after { content: ' \2197'; }
 .suite-link:hover { background: #00a0ad; color: #fff; }
 .suite-url { margin: 4px 0 0; font-size: 12px; color: var(--faint); word-break: break-all; }
@@ -82,7 +87,7 @@ h1, h2 { margin: 0; }
 .count b { color: #fff; font-size: 20px; }
 .view-toggle { display: flex; margin-bottom: 18px; }
 .view-toggle button { flex: 1; padding: 6px; background: var(--card); color: var(--muted); border: 1px solid var(--line); font: inherit; cursor: pointer; }
-.view-toggle button.on { background: var(--svc); color: #fff; border-color: var(--svc); }
+.view-toggle button.on { background: var(--svc-text-bg); color: #fff; border-color: var(--svc-text-bg); }
 
 main { padding: 10px 20px 20px; }
 /* Large EOSC Federation logo in the top-left corner of the map area. */
@@ -114,13 +119,13 @@ main { padding: 10px 20px 20px; }
 .node .halo { fill: none; stroke-width: 5; }
 .node .disc { fill: #fff; }
 .node .initials { fill: #040204; font-weight: 700; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
-.node .initials.acceptance { fill: #ff5b7f; }
+.node .initials.acceptance { fill: var(--rp-text); }
 /* The "EOSC Node |" prefix in the top left corner of each Node box, superscript-sized. */
 .node .node-prefix { fill: #040204; font-weight: 400; dominant-baseline: hanging; pointer-events: none; }
-.node .node-prefix.acceptance { fill: #ff5b7f; }
+.node .node-prefix.acceptance { fill: var(--rp-text); }
 .name-swatch { display: inline-block; background: #fff; color: #040204; font-weight: 700; font-size: 12px; padding: 0 6px; margin-right: 8px; border-radius: 4px; }
 .outline-swatch { display: inline-block; width: 18px; height: 12px; border: 3px solid; background: #fff; margin-right: 8px; vertical-align: -2px; box-sizing: border-box; }
-.name-swatch.acceptance { color: #ff5b7f; }
+.name-swatch.acceptance { color: var(--rp-text); }
 .node .untested-ring { fill: none; stroke: #e4e4e3; stroke-width: 2; stroke-dasharray: 5 4; }
 .node:hover .halo, .node:focus .halo { stroke-width: 8; }
 .node:focus { outline: none; }
@@ -140,10 +145,10 @@ main { padding: 10px 20px 20px; }
 .node-table td.logo-td { padding-left: 10px; }
 /* The name sits on a white plate, so black (production) and EOSC pink (acceptance) read as on the map. */
 .name-plate { display: inline-block; background: #fff; color: #040204; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
-.name-plate.acceptance { color: #ff5b7f; }
+.name-plate.acceptance { color: var(--rp-text); }
 .prod { display: inline-block; padding: 1px 9px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; border-radius: 3px; background: #fff; }
 .prod.production { color: #040204; }
-.prod.acceptance { color: #ff5b7f; }
+.prod.acceptance { color: var(--rp-text); }
 /* The logos are dark on transparent: show them on a small white plate. */
 /* Same width for every logo, so the column looks even; the height follows. */
 .row-logo-link { display: block; line-height: 0; }
@@ -159,7 +164,7 @@ main { padding: 10px 20px 20px; }
 .cat.untested { border-style: dashed; background: transparent; }
 .untested-head { margin: 18px 0 8px; font-size: 15px; }
 .type { display: inline-block; padding: 1px 8px; font-size: 12px; color: #fff; }
-.type.svc { background: var(--svc); } .type.rpc { background: var(--rp); color: #040204; }
+.type.svc { background: var(--svc-text-bg); } .type.rpc { background: var(--rp); color: #040204; }
 
 .modal { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; }
 .modal-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .72); }
@@ -251,4 +256,14 @@ details ul { margin: 6px 0 0; padding-left: 18px; max-height: 240px; overflow: a
   .top-right { margin-left: 0; align-items: flex-start; }
   .suite-btns { justify-content: flex-start; }
   .provenance { margin: 0; text-align: left; }
+}
+
+/* Accessibility */
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 50; background: #fff; color: #040204; padding: 8px 14px; font-weight: 700; }
+.skip-link:focus { top: 8px; }
+.node-table tbody tr:focus-visible { outline: 3px solid var(--svc-ink); outline-offset: -3px; }
+.chip:focus-visible, .view-toggle button:focus-visible, .link-btn:focus-visible, .close:focus-visible,
+.cat a:focus-visible, .modal-box summary:focus-visible { outline: 3px solid var(--svc-ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

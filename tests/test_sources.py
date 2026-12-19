@@ -40,6 +40,17 @@ def test_check_rebuilds_only_when_the_results_changed(tmp_path):
     assert sources.needs_rebuild(str(FIXTURE), str(tmp_path / "missing.json"))[0] is True
 
 
+def test_check_also_sees_new_compliance_results(tmp_path):
+    comp = ROOT / "tests/fixtures/compliance-results.json"
+    out = build(str(FIXTURE), tmp_path / "dist", compliance_location=str(comp))
+    published = str(out / "data/dashboard.json")
+    assert sources.needs_rebuild(str(comp), published, "compliance")[0] is False
+    changed = tmp_path / "comp.json"
+    changed.write_text(json.dumps(dict(json.loads(comp.read_text()), run_id="later")))
+    rebuild, why = sources.needs_rebuild(str(changed), published, "compliance")
+    assert rebuild is True and why.startswith("compliance results changed")
+
+
 def test_a_scheduled_run_waits_for_results_newer_than_its_start(tmp_path, monkeypatch):
     # Same commit as the previous run: only the production time tells the runs apart.
     new = FIXTURE.read_bytes()
