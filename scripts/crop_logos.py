@@ -27,7 +27,7 @@ SPLIT_PX = 300  # names wider than this go on two lines
 SPACE_PX = 12  # a run of empty columns at least this wide is a space between words (letters are set at most 8 apart)
 LEADING = 0.3  # gap between the two lines, as a fraction of the line height
 # Tighter gap for these logos, so their boxes are less tall.
-LEADING_BY_ID = {"scholarly-commons": 0.2, "eosc-dto": 0.2}
+LEADING_BY_ID = {"scholarly-commons": 0.05, "eosc-dto": 0.05}
 
 
 def separator(im: Image.Image) -> tuple[int, int]:
