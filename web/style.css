@@ -32,7 +32,10 @@ h1, h2 { margin: 0; }
 .top h1 { font-size: 24px; letter-spacing: .01em; }
 .sub { margin: 2px 0 0; color: var(--muted); }
 .top-right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.provenance { margin: 0; color: var(--faint); font-size: 13px; text-align: right; max-width: 420px; }
+.provenance { margin: 0; color: var(--faint); font-size: 13px; text-align: right; max-width: 520px; }
+.provenance .fresh-line { display: block; }
+.provenance .fresh-line.stale { color: #ffb000; font-weight: 600; } /* amber: results older than STALE_HOURS */
+.provenance .fresh-line.stale a { color: #ffb000; }
 /* Header buttons to the results pages of the test suites */
 .suite-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .suite-btn { background: var(--svc); color: #fff; border: 1px solid var(--svc-ink); padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; line-height: 1.25; }

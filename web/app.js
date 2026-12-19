@@ -71,6 +71,7 @@
   const boxHalfH = (lh) => Math.ceil((PREFIX.top + lh + PREFIX.bottom) / 2);
   const twoLines = (n) => n.logo_short.h > 70; // cropped logos: one line is about 40 px high, two about 100
   const SVGNS = 'http://www.w3.org/2000/svg';
+  const STALE_HOURS = 26; // suite results older than this are shown in amber in the header
 
   const state = { q: '', families: new Set(), statuses: new Set(), untested: false, production: new Set(), view: 'map' }; // the Map view (one slice per Node type) opens first
   let DATA, NODES;
@@ -97,10 +98,19 @@
   // ---------- header, totals, filters ---------------------------------------
   function renderHeader() {
     const s = DATA.suites.catalogues, t = s.totals, run = s.run;
-    const when = romeTime(run.generated);
-    $('#provenance').innerHTML = `Catalogue results: run of ${esc(when)}` +
-      (run.run_url ? ` · <a href="${esc(run.run_url)}" target="_blank" rel="noopener">CI run</a>` : '') +
-      ` · <a href="${esc(s.report_url)}" target="_blank" rel="noopener">full catalogue report</a>`;
+    // How fresh the results are: one line per suite, in amber when its run is
+    // older than STALE_HOURS (the suites normally run at least once a day).
+    const fresh = (label, sr, id) => {
+      if (!sr) return `<span class="fresh-line">${esc(label)}: results not read in this build</span>`;
+      const hours = (Date.now() - new Date(sr.run.generated)) / 3.6e6;
+      const old = !(hours <= STALE_HOURS);
+      return `<span class="fresh-line${old ? ' stale' : ''}"${old ? ` title="Older than ${STALE_HOURS} hours"` : ''}>` +
+        `${old ? '⚠ ' : ''}${esc(label)}: run ${id ? `${esc(id)} ` : ''}of ${esc(romeTime(sr.run.generated))}` +
+        (sr.run.run_url ? ` · <a href="${esc(sr.run.run_url)}" target="_blank" rel="noopener">CI run</a>` : '') +
+        ` · <a href="${esc(sr.report_url)}" target="_blank" rel="noopener">report</a></span>`;
+    };
+    const comp = DATA.suites.compliance;
+    $('#provenance').innerHTML = fresh('Catalogues', s) + fresh('Landing pages', comp, comp && comp.run.run_id);
     const k = [
       [NODES.length, 'EOSC Nodes', 'nodes'],
       [t.nodes_with_catalogues, 'Nodes with catalogues tested', 'tested-nodes'],

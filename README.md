@@ -22,7 +22,11 @@ Two buttons in the header, "Node Landing Page results" and "Catalogue
 results", each open a pop-up with a link to the results page of a test suite:
 [eosc-basic-compliance](https://marioreale.github.io/eosc-basic-compliance/)
 and [eosc-catalogues-test](https://marioreale.github.io/eosc-catalogues-test/),
-with the run the dashboard shows.
+with the run the dashboard shows. Under them, one line per suite gives the
+date and time (Rome time) of the run shown, with links to its CI run and report;
+a line turns amber, with a ⚠, when that run is more than 26 hours old
+(`STALE_HOURS` in `web/app.js`), so a dashboard showing old results is told
+apart from a current one.
 
 The Node information pop-up box is in the Map view, as the lower part of the
 Infrastructure slice, and in the bottom left corner of the Circles view: drag a
