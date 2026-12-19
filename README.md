@@ -98,6 +98,13 @@ first). If no history is published yet (HTTP 404), a new one starts; any other
 error stops the build, so a history is never published with its earlier runs
 lost.
 
+Runs from before the history was published are in `config/history-seed.json`,
+rebuilt from the suite's earlier `results.json` files with
+`uv run python scripts/history_seed.py <results.json ...>`, and classified with
+the current configuration (`--exclude <generated>` leaves out a run where the
+runner's network, not the catalogues, failed). The build adds the seed's runs that the published
+history does not have; the 30-day window drops them in time.
+
 ## Status rules
 
 A catalogue is classified as follows, worst first:

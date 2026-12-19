@@ -16,8 +16,10 @@ def no_network_compliance(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def no_network_history(monkeypatch):
-    """Tests never read the published history: a URL reads as no history yet."""
+def no_network_history(monkeypatch, tmp_path):
+    """Tests never read the published history (a URL reads as no history yet)
+    nor the repository's history seed."""
+    monkeypatch.setattr(build, "HISTORY_SEED", tmp_path / "no-history-seed.json")
     real = history.load
     monkeypatch.setattr(history, "load",
                         lambda location: None if not location or location.startswith("http") else real(location))

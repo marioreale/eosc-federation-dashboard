@@ -88,3 +88,36 @@ def test_two_runs_within_the_window_are_both_counted(tmp_path):
     assert h[first]["runs"] == 2 and h[first]["up"] == 1 and h[first]["pct"] == 50.0
     others = [v for k, v in h.items() if k != first]
     assert all(v["runs"] == 2 for v in others)
+
+
+def test_a_seed_adds_only_the_runs_not_yet_published():
+    published = history.update(None, run("2026-12-10T00:00:00Z", a="pass"))
+    seed = {"runs": [run("2026-12-01T00:00:00Z", a="fail"), run("2026-12-10T00:00:00Z", a="fail")]}
+    h = history.update(history.merge(published, seed), run("2026-12-11T00:00:00Z", a="pass"))
+    assert [(r["generated"], r["status"]["a"]) for r in h["runs"]] == [
+        ("2026-12-01T00:00:00Z", "fail"), ("2026-12-10T00:00:00Z", "pass"), ("2026-12-11T00:00:00Z", "pass")]
+    assert history.merge(published, None) is published
+
+
+def test_the_build_adds_the_repository_seed(tmp_path, monkeypatch):
+    from federation_dashboard import build as build_module
+    s = tmp_path / "seed.json"
+    later = json.loads(FIXTURE.read_text())
+    t = history._t(later["generated"])
+    old = (t - history.dt.timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    s.write_text(json.dumps({"runs": [run(old, **{later["catalogues"][0]["id"]: "fail"})]}))
+    monkeypatch.setattr(build_module, "HISTORY_SEED", s)
+    out = build(str(FIXTURE), tmp_path / "dist")
+    h = json.loads((out / "data/history.json").read_text())
+    assert [r["generated"] for r in h["runs"]][0] == old and len(h["runs"]) == 2
+
+
+def test_the_seed_script_rebuilds_runs_from_results(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("history_seed", ROOT / "scripts/history_seed.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    s = mod.seed([FIXTURE, FIXTURE])
+    generated = json.loads(FIXTURE.read_text())["generated"]
+    assert len(s["runs"]) == 1 and s["runs"][0]["generated"] == generated
+    assert mod.seed([FIXTURE], exclude=(generated,))["runs"] == []

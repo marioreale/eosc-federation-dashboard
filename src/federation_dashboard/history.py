@@ -56,6 +56,20 @@ def entry(run: dict, nodes: dict) -> dict | None:
     return {"generated": run["generated"], "commit": run.get("commit") or "", "status": status}
 
 
+def merge(previous: dict | None, seed: dict | None) -> dict | None:
+    """``previous`` plus the runs of ``seed`` it does not have yet (by ``generated``).
+
+    The seed (config/history-seed.json) holds runs from before the history was
+    published, rebuilt from the suite's earlier results; runs already published
+    are kept as they are.
+    """
+    if not seed:
+        return previous
+    have = {r["generated"] for r in (previous or {}).get("runs", [])}
+    extra = [r for r in seed.get("runs", []) if r["generated"] not in have]
+    return dict(previous or {}, runs=(previous or {}).get("runs", []) + extra)
+
+
 def update(previous: dict | None, new: dict | None, days: int = DAYS) -> dict:
     """``previous`` with ``new`` added (or replaced) and runs older than ``days`` dropped."""
     runs = {r["generated"]: r for r in (previous or {}).get("runs", [])}

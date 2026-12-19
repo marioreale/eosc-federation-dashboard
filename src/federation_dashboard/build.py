@@ -31,6 +31,8 @@ from pathlib import Path
 from . import __version__, catalogues, compliance, config, history, schedule, sources
 
 ROOT = Path(__file__).resolve().parents[2]
+# Runs from before the history was published (scripts/history_seed.py); optional.
+HISTORY_SEED = ROOT / "config" / "history-seed.json"
 WEB = ROOT / "web"
 
 
@@ -58,7 +60,10 @@ def build(catalogues_location: str | None, out: Path, expect_commit: str | None 
     cat = catalogues.summarise(results, nodes, untested, reviews)
     # Catalogue history: the previous build's, plus this run (see history.py).
     hist_cfg = src.get("history") or {}
-    hist = history.update(history.load(history_location or hist_cfg.get("published_url")),
+    seed = HISTORY_SEED
+    previous = history.merge(history.load(history_location or hist_cfg.get("published_url")),
+                             json.loads(seed.read_text()) if seed.exists() else None)
+    hist = history.update(previous,
                           history.entry(cat["run"], cat["nodes"]), int(hist_cfg.get("days", history.DAYS)))
     for s in cat["nodes"].values():
         for c in s["catalogues"]:
