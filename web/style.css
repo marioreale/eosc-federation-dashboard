@@ -31,10 +31,10 @@ h1, h2 { margin: 0; }
 [hidden] { display: none !important; }
 
 .top { display: flex; gap: 18px; align-items: center; padding: 18px 28px; border-bottom: 3px solid var(--svc); flex-wrap: wrap; }
-.fed-logo { height: 46px; background: #fff; padding: 4px 8px; }
+.fed-logo { height: 50.6px; background: #fff; padding: 4.4px 8.8px; }
 .fed-logo-link { display: inline-flex; line-height: 0; }
 .fed-logo-link:focus-visible { outline: 3px solid #008691; outline-offset: 2px; }
-.top h1 { font-size: 24px; letter-spacing: .01em; }
+.top h1 { font-size: 26.4px; letter-spacing: .01em; }
 .sub { margin: 2px 0 0; color: var(--rp); font-size: 16.5px; } /* EOSC Mild Pink, 10% larger than the body text */
 .top-right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .provenance { margin: 0; color: var(--faint); font-size: 13px; text-align: right; max-width: 520px; }
@@ -209,6 +209,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; max-height: 240px; overflow: a
 .info-box-bg { fill: #00454b; }
 .info-box-target { fill: none; stroke: #1fb3bf; stroke-width: 2; stroke-dasharray: 7 6; }
 .info-box-title { fill: #fff; font-size: 15px; }
+#map-info-box .info-box-title { font-size: 12px; } /* 20% smaller in the Map view */
 .info-box-caption { fill: #cfe9eb; font-size: 13px; }
 .info-box-slot { fill: rgba(255, 255, 255, .06); stroke: rgba(255, 255, 255, .45); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .info-box-arrow { fill: none; stroke: #1fb3bf; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }

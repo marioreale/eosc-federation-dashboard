@@ -365,7 +365,8 @@
     el('rect', { x: x + 8, y: y + 8, width: w - 16, height: h - 16, class: 'info-box-target' }, g);
     const cx = x + w / 2;
     const t = el('text', { x: cx, y: y + 40, class: 'ring-label slice-label info-box-title', 'text-anchor': 'middle' }, g);
-    ['Node information', 'pop-up box'].forEach((s, k) => { el('tspan', { x: cx, dy: k ? 20 : 0 }, t).textContent = s; });
+    const lineGap = view === 'map' ? 16 : 20; // the Map title is 20% smaller
+    ['Node information', 'pop-up box'].forEach((s, k) => { el('tspan', { x: cx, dy: k ? lineGap : 0 }, t).textContent = s; });
     const cap = el('text', { x: cx, y: y + 92, class: 'info-box-caption', 'text-anchor': 'middle' }, g);
     wrap('drag and drop a node here to get more information', 22).forEach((s, k) => {
       el('tspan', { x: cx, dy: k ? 17 : 0 }, cap).textContent = s;
