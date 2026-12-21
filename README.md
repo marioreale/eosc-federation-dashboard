@@ -135,6 +135,8 @@ On screens up to 700 px wide (smartphones) the page switches to a phone layout:
   over them;
 - the List shows each Node as a card, with its logo across the full width and the
   figures, labelled, in two columns below;
+- in a Node's pop-up and in the Node Explorer the logo stands alone on top and
+  the text about the Node follows below it;
 - a finger never moves a Node: tap a Node to open its catalogue status, spread two
   fingers to zoom the page in; the Nodes stay in place while zooming.
 

@@ -269,6 +269,10 @@ details ul { margin: 6px 0 0; padding-left: 18px; max-height: 240px; overflow: a
   .touch-only { display: inline; }
 }
 @media (max-width: 700px) {
+  /* Node pop-up: the logo alone on top, the text below it. */
+  .m-head, .explorer .m-head { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 12px; padding-right: 0; }
+  .m-head .m-logo, .explorer .m-head .m-logo { width: calc(100% - 36px); max-width: 420px; align-self: flex-start; }
+  .m-links .link-btn { padding-left: 0; font-size: 13px; margin-top: 4px; }
   main { padding: 10px 8px 16px; }
   .graph { max-height: none; }
   .map-fed-logo { position: static; width: 200px; margin: 0 auto 8px; }
