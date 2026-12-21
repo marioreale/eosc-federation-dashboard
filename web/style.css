@@ -35,7 +35,7 @@ h1, h2 { margin: 0; }
 .fed-logo-link { display: inline-flex; line-height: 0; }
 .fed-logo-link:focus-visible { outline: 3px solid #008691; outline-offset: 2px; }
 .top h1 { font-size: 24px; letter-spacing: .01em; }
-.sub { margin: 2px 0 0; color: var(--muted); }
+.sub { margin: 2px 0 0; color: var(--rp); font-size: 16.5px; } /* EOSC Mild Pink, 10% larger than the body text */
 .top-right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .provenance { margin: 0; color: var(--faint); font-size: 13px; text-align: right; max-width: 520px; }
 .provenance .fresh-line { display: block; }
