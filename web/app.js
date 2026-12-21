@@ -704,6 +704,7 @@
     $('.modal-box').classList.toggle('explorer', wide);
     $('.modal-box').classList.remove('suite');
     $('#modal').hidden = false;
+    fitModal();
     $('.modal-box').scrollTop = 0;
     $('.modal-box').focus();
   }
@@ -911,8 +912,29 @@
     history.replaceState(null, '', `#list=${encodeURIComponent(key)}`);
   }
 
+  // A pop-up opened while the page is zoomed in with two fingers (as on a phone,
+  // to tap a small Node in the Circles view) would be shown at that zoom, too
+  // large to read. Fit it to the visible area and undo the zoom for it alone.
+  function fitModal() {
+    const m = $('#modal'); const vv = window.visualViewport;
+    if (m.hidden || !vv || vv.scale <= 1.01) {
+      ['left', 'top', 'width', 'height', 'right', 'bottom', 'transform', 'transformOrigin'].forEach((k) => { m.style[k] = ''; });
+      return;
+    }
+    Object.assign(m.style, {
+      left: `${vv.offsetLeft}px`, top: `${vv.offsetTop}px`, right: 'auto', bottom: 'auto',
+      width: `${vv.width * vv.scale}px`, height: `${vv.height * vv.scale}px`,
+      transform: `scale(${1 / vv.scale})`, transformOrigin: '0 0',
+    });
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', fitModal);
+    window.visualViewport.addEventListener('scroll', fitModal);
+  }
+
   function closeModal() {
     $('#modal').hidden = true;
+    fitModal();
     history.replaceState(null, '', location.pathname + location.search);
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
     lastFocus = null;

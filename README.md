@@ -139,6 +139,8 @@ On screens up to 700 px wide (smartphones) the page switches to a phone layout:
   the text about the Node follows below it;
 - a finger never moves a Node: tap a Node to open its catalogue status, spread two
   fingers to zoom the page in; the Nodes stay in place while zooming.
+- a pop-up opened while the page is zoomed in is shown at normal size in the
+  visible area, so it stays readable.
 
 Computer browsers keep the existing layout (hover, click and drag).
 
