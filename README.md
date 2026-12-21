@@ -124,6 +124,22 @@ List views and on the pop-ups:
 - the 30-day strip of each catalogue has a text equivalent for screen readers;
 - animations and transitions are off when the system asks for reduced motion.
 
+## Phones
+
+On screens up to 700 px wide (smartphones) the page switches to a phone layout:
+
+- the Map is arranged in two vertical blocks, Infrastructure, e-Infrastructure and
+  Thematic on top and National below, so the Node boxes are about twice as large;
+  Nodes moved on a phone are saved apart from the desktop layout;
+- in the Circles view the EOSC Federation logo sits above the circles instead of
+  over them;
+- the List shows each Node as a card, with its logo across the full width and the
+  figures, labelled, in two columns below;
+- a finger never moves a Node: tap a Node to open its catalogue status, spread two
+  fingers to zoom the page in; the Nodes stay in place while zooming.
+
+Computer browsers keep the existing layout (hover, click and drag).
+
 ## Status rules
 
 A catalogue is classified as follows, worst first:

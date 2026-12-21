@@ -231,6 +231,14 @@
   // Relative slice widths: the one-column slices are a little wider, so their titles fit.
   const SLICE_W = { infra: 1.3, einfra: 1.3, thematic: 2, national: 3 };
   const FLAT = { W: 1200, TOP: 78, ROW: 96, GAP: 10, PAD: 10, BOX_GAP: 50 }; // BOX_GAP: EEN band to the pop-up box, about 1 cm more than GAP on screen
+  // Phones (narrow screens): the Map comes in two blocks, one above the other,
+  // Infrastructure, e-Infrastructure and Thematic on top and National under
+  // them, in a narrower drawing, so the Node boxes and logos come out about
+  // twice as large. The Circles view drops its left margin (no pop-up box) for
+  // the same reason. Fingers do not move Nodes: a tap opens the Node, and two
+  // fingers zoom the page as usual.
+  const PHONE = window.matchMedia('(max-width: 700px)');
+  const PHONE_MAP = { W: 700, BLOCKS: [['infra', 'einfra', 'thematic'], ['national']], SLICE_W: { infra: 1.4, einfra: 1.2, thematic: 2.1, national: 3 } };
 
   function circlePositions() {
     const pos = {};
@@ -245,22 +253,31 @@
     return pos;
   }
 
-  // Slice geometry: x, width and the column width inside it, for each Node type.
+  // Slice geometry: x, y, width, height and the column width inside it, for
+  // each Node type. One block of slices side by side on computers; on phones
+  // two blocks, one above the other (PHONE_MAP).
+  const flatW = () => (PHONE.matches ? PHONE_MAP.W : FLAT.W);
+  function flatRows(fams = FAMILIES) {
+    return Math.max(...fams.map((f) => Math.ceil(NODES.filter((n) => n.family === f).length / SLICE_COLS[f])));
+  }
   function slices() {
-    const units = FAMILIES.reduce((t, f) => t + SLICE_W[f], 0);
-    const unit = (FLAT.W - FLAT.GAP * (FAMILIES.length - 1)) / units;
-    let x = 0;
+    const blocks = PHONE.matches ? PHONE_MAP.BLOCKS : [FAMILIES];
+    const sw = PHONE.matches ? PHONE_MAP.SLICE_W : SLICE_W;
     const out = {};
-    FAMILIES.forEach((f) => {
-      const w = unit * SLICE_W[f];
-      out[f] = { x, w, colW: w / SLICE_COLS[f] };
-      x += w + FLAT.GAP;
+    let y = 0;
+    blocks.forEach((fams) => {
+      const units = fams.reduce((t, f) => t + sw[f], 0);
+      const unit = (flatW() - FLAT.GAP * (fams.length - 1)) / units;
+      const h = FLAT.TOP + FLAT.ROW * flatRows(fams) + FLAT.PAD;
+      let x = 0;
+      fams.forEach((f) => {
+        const w = unit * sw[f];
+        out[f] = { x, y, w, h, colW: w / SLICE_COLS[f] };
+        x += w + FLAT.GAP;
+      });
+      y += h + FLAT.GAP;
     });
     return out;
-  }
-
-  function flatRows() {
-    return Math.max(...FAMILIES.map((f) => Math.ceil(NODES.filter((n) => n.family === f).length / SLICE_COLS[f])));
   }
 
   function flatPositions() {
@@ -270,7 +287,7 @@
       const nodes = NODES.filter((n) => n.family === f).sort((a, b) => (a.map_name || a.name).localeCompare(b.map_name || b.name));
       const s = sl[f], k = SLICE_COLS[f];
       nodes.forEach((n, i) => {
-        pos[n.id] = { x: s.x + s.colW * (i % k) + s.colW / 2, y: FLAT.TOP + FLAT.ROW * Math.floor(i / k) + FLAT.ROW / 2 };
+        pos[n.id] = { x: s.x + s.colW * (i % k) + s.colW / 2, y: s.y + FLAT.TOP + FLAT.ROW * Math.floor(i / k) + FLAT.ROW / 2 };
       });
     });
     return pos;
@@ -279,27 +296,29 @@
   const VIEWS = {
     map: {
       svg: '#map', key: 'eosc-federation-dashboard:flat-layout', pos: flatPositions,
-      size: () => ({ w: FLAT.W, h: FLAT.TOP + FLAT.ROW * flatRows() + FLAT.PAD }),
+      size: () => ({ w: flatW(), h: Math.max(...Object.values(slices()).map((s) => s.y + s.h)) }),
       background(svg, size) {
         const sl = slices();
         FAMILIES.forEach((f) => {
           const s = sl[f];
           // The Infrastructure slice holds one Node (the EEN): its band stops
-          // under it, and the Node information pop-up box fills the rest.
-          const h = f === 'infra' ? FLAT.TOP + FLAT.ROW + FLAT.PAD : size.h;
-          el('rect', { x: s.x, y: 0, width: s.w, height: h, class: `band band-${f}` }, svg);
-          if (f === 'infra') explorerBox('map', svg, s.x, h + FLAT.BOX_GAP, s.w, size.h - h - FLAT.BOX_GAP);
+          // under it, and the Node information pop-up box fills the rest (not
+          // on phones, where fingers do not drag Nodes).
+          const h = f === 'infra' && !PHONE.matches ? FLAT.TOP + FLAT.ROW + FLAT.PAD : s.h;
+          el('rect', { x: s.x, y: s.y, width: s.w, height: h, class: `band band-${f}` }, svg);
+          if (f === 'infra' && !PHONE.matches) explorerBox('map', svg, s.x, h + FLAT.BOX_GAP, s.w, size.h - h - FLAT.BOX_GAP);
           const n = NODES.filter((x) => x.family === f).length;
-          const t = el('text', { x: s.x + s.w / 2, y: 34, class: 'ring-label slice-label', 'text-anchor': 'middle' }, svg);
+          const t = el('text', { x: s.x + s.w / 2, y: s.y + 34, class: 'ring-label slice-label', 'text-anchor': 'middle' }, svg);
           t.textContent = DATA.families[f];
-          const c = el('text', { x: s.x + s.w / 2, y: 56, class: 'slice-count', 'text-anchor': 'middle' }, svg);
+          const c = el('text', { x: s.x + s.w / 2, y: s.y + 56, class: 'slice-count', 'text-anchor': 'middle' }, svg);
           c.textContent = `${n} Node${n === 1 ? '' : 's'}`;
         });
       },
     },
     circles: {
       svg: '#circles', key: 'eosc-federation-dashboard:map-layout', pos: circlePositions, // the key of the former Map view, so saved layouts stay
-      size: () => ({ x0: -CIRCLES_LEFT, w: SIZE + CIRCLES_LEFT, h: SIZE + 20 }), // a margin on the left for the pop-up box
+      // A margin on the left for the pop-up box (on phones only a narrow one on each side).
+      size: () => (PHONE.matches ? { x0: -30, w: SIZE + 60, h: SIZE + 20 } : { x0: -CIRCLES_LEFT, w: SIZE + CIRCLES_LEFT, h: SIZE + 20 }),
       background(svg, size) {
         // Concentric bands behind the rings, from the outer National band to the
         // European Commission at the centre: Lively Green, darker towards the edge.
@@ -318,7 +337,7 @@
         // The Node information pop-up box in the bottom left corner, in the
         // margin left of the circles.
         const bw = CIRCLES_LEFT - 30, bh = 250;
-        explorerBox('circles', svg, size.x0 + 6, size.h - bh - 6, bw, bh);
+        if (!PHONE.matches) explorerBox('circles', svg, size.x0 + 6, size.h - bh - 6, bw, bh);
       },
     },
   };
@@ -359,6 +378,10 @@
 
   function renderGraph(view) {
     const V = VIEWS[view], svg = $(V.svg), size = V.size();
+    // Drawn again when the screen changes between computer and phone layout.
+    svg.replaceChildren();
+    delete DROP[view];
+    offsets[view] = loadOffsets(view);
     V.x0 = size.x0 || 0; V.w = size.w; V.h = size.h;
     svg.setAttribute('viewBox', `${V.x0} 0 ${size.w} ${size.h}`);
     // Recolours a logo (dark ink on transparent) in EOSC pink: Nodes in enrolment.
@@ -369,6 +392,7 @@
     // With a left margin (Circles), the drawing starts at the left edge of the
     // view, so the pop-up box sits in the bottom left corner, under the logo.
     if (V.x0) svg.setAttribute('preserveAspectRatio', 'xMinYMid meet');
+    else svg.removeAttribute('preserveAspectRatio');
     V.background(svg, size);
     const pos = V.pos();
     // The common half-sizes of the Node boxes (all but the European Commission's):
@@ -442,13 +466,15 @@
   // Viewers can drag a Node (box, name and logo) to rearrange a view, or move
   // the focused Node with the arrow keys. Each view keeps its layout in this
   // browser (localStorage) until its "Reset layout" is pressed.
+  // The phone Map has its own layout, so it keeps it under its own key.
   const offsets = {};
-  Object.entries(VIEWS).forEach(([v, V]) => {
-    try { offsets[v] = JSON.parse(localStorage.getItem(V.key)) || {}; } catch (e) { offsets[v] = {}; }
-  });
+  const layoutKey = (view) => VIEWS[view].key + (view === 'map' && PHONE.matches ? ':phone' : '');
+  function loadOffsets(view) {
+    try { return JSON.parse(localStorage.getItem(layoutKey(view))) || {}; } catch (e) { return {}; }
+  }
 
   function saveOffsets(view) {
-    try { localStorage.setItem(VIEWS[view].key, JSON.stringify(offsets[view])); } catch (e) { /* storage not available */ }
+    try { localStorage.setItem(layoutKey(view), JSON.stringify(offsets[view])); } catch (e) { /* storage not available */ }
     // The link always stays in the hint; it is greyed out while nothing has moved.
     $(`.reset-layout[data-reset="${view}"]`).disabled = !Object.keys(offsets[view]).length;
   }
@@ -511,6 +537,8 @@
       moveNode(view, g, n, p, at.x - start.x, at.y - start.y);
     };
     g.addEventListener('pointerdown', (e) => {
+      // Fingers do not drag: a tap opens the Node, and two fingers zoom the page.
+      if (e.pointerType === 'touch') return;
       if (e.button !== 0 || !e.isPrimary) return;
       const at = point(e), cur = offsets[view][n.id] || { x: 0, y: 0 };
       start = { x: at.x - cur.x, y: at.y - cur.y, cx: e.clientX, cy: e.clientY, id: e.pointerId, from: { ...cur } };
@@ -552,11 +580,11 @@
       return `<tr id="row-${n.id}" tabindex="0" data-node="${n.id}"><td class="name-td"><span class="name-plate ${ps}">${esc(n.name)}</span></td><td class="logo-td">` +
         `${logoSrc(n) ? (n.eosc_page
           ? `<a class="row-logo-link" href="${esc(n.eosc_page)}" target="_blank" rel="noopener" title="${esc(n.name)}: Node page on eosc.eu"><img class="row-logo" src="${esc(logoSrc(n))}" alt="${esc(n.name)} Node page on eosc.eu" loading="lazy"></a>`
-          : `<img class="row-logo" src="${esc(logoSrc(n))}" alt="" loading="lazy">`) : ''}</td><td>${esc(DATA.families[n.family])}</td>` +
-        `<td><span class="prod ${ps}">${ps === 'acceptance' ? 'Enrolment' : 'Production'}</span></td>` +
-        `<td>${c.catalogues.length || '–'}</td><td>${c.counts.services || '–'}</td><td>${c.counts.data_providers || '–'}</td>` +
-        `<td>${c.untested.length ? `<span class="status untested">${c.untested.length}</span>` : '–'}</td>` +
-        `<td><span class="status ${c.status}">${esc(c.status)}</span></td></tr>`;
+          : `<img class="row-logo" src="${esc(logoSrc(n))}" alt="" loading="lazy">`) : ''}</td><td data-label="Type">${esc(DATA.families[n.family])}</td>` +
+        `<td data-label="Production status"><span class="prod ${ps}">${ps === 'acceptance' ? 'Enrolment' : 'Production'}</span></td>` +
+        `<td data-label="Catalogues">${c.catalogues.length || '–'}</td><td data-label="Services">${c.counts.services || '–'}</td><td data-label="Data providers">${c.counts.data_providers || '–'}</td>` +
+        `<td data-label="Untested">${c.untested.length ? `<span class="status untested">${c.untested.length}</span>` : '–'}</td>` +
+        `<td data-label="Status"><span class="status ${c.status}">${esc(c.status)}</span></td></tr>`;
     }).join('');
     document.querySelectorAll('#node-rows tr').forEach((tr) => {
       tr.addEventListener('click', (e) => { if (!e.target.closest('a')) openNode(tr.dataset.node); });
@@ -903,6 +931,12 @@
     });
     renderList();
     apply();
+    // Computer and phone layouts: draw both graph views again when the screen
+    // crosses the phone width (e.g. a tablet turned). Zooming does not change it.
+    PHONE.addEventListener('change', () => {
+      Object.keys(VIEWS).forEach((v) => { renderGraph(v); saveOffsets(v); });
+      apply();
+    });
     document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
     // Keep Tab inside the open pop-up (aria-modal).

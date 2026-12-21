@@ -113,7 +113,9 @@ main { padding: 10px 20px 20px; }
 .ring-label.slice-label { font-size: 15px; letter-spacing: .05em; }
 .slice-count { fill: var(--muted); font-size: 13px; }
 .ring-label { fill: var(--rp); font-weight: 700; font-size: 17px; letter-spacing: .08em; text-transform: uppercase; }
-.node { cursor: grab; touch-action: none; }
+/* Mouse and pen drag the Nodes; fingers do not (a tap opens the Node), so the
+   page keeps its usual touch gestures: scrolling and two-finger zoom. */
+.node { cursor: grab; touch-action: manipulation; }
 .node.dragging { cursor: grabbing; }
 .node.dragging .halo { stroke-width: 8; }
 .node .halo { fill: none; stroke-width: 5; }
@@ -256,6 +258,30 @@ details ul { margin: 6px 0 0; padding-left: 18px; max-height: 240px; overflow: a
   .top-right { margin-left: 0; align-items: flex-start; }
   .suite-btns { justify-content: flex-start; }
   .provenance { margin: 0; text-align: left; }
+}
+
+/* Phones: Map in two blocks (drawn by app.js), Federation logo above the
+   Circles instead of over them, and each List row in two blocks: the Node's
+   name and logo, then its figures, each with its label. */
+.touch-only { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .mouse-only { display: none; }
+  .touch-only { display: inline; }
+}
+@media (max-width: 700px) {
+  main { padding: 10px 8px 16px; }
+  .graph { max-height: none; }
+  .map-fed-logo { position: static; width: 200px; margin: 0 auto 8px; }
+  .graph-view .hint { position: static; }
+  .node-table, .node-table tbody { display: block; }
+  .node-table thead { display: none; }
+  .node-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; padding: 14px 6px; border-bottom: 1px solid var(--line); }
+  .node-table tr[hidden] { display: none; }
+  .node-table td { display: block; border: 0; padding: 0; font-size: 14px; }
+  .node-table td.name-td { grid-column: 1 / -1; min-width: 0; white-space: normal; padding: 0; }
+  .node-table td.logo-td { grid-column: 1 / -1; padding: 2px 0 6px; }
+  .row-logo { width: 100%; max-width: 420px; box-sizing: border-box; }
+  .node-table td[data-label]::before { content: attr(data-label); display: block; color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
 }
 
 /* Accessibility */
