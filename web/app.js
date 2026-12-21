@@ -435,7 +435,10 @@
         w = Math.max(n.family === 'infra' ? 70 : 40, Math.ceil(Math.max(txt.getBBox().width, est) / 2) + 12);
         h = boxHalfH(lines.length * (fs + 2) + 4);
       }
-      const box = (pad, cls, extra = {}) => g.insertBefore(el('rect', { x: p.x - w - pad, y: p.y - h - pad, width: 2 * (w + pad), height: 2 * (h + pad), class: cls, ...extra }, g), txt);
+      // Computer browsers: slightly rounded corners, with the outer frames
+      // following the inner one; phones keep square corners.
+      const corner = (pad) => (PHONE.matches ? {} : { rx: 2 + pad * 0.6, ry: 2 + pad * 0.6 });
+      const box = (pad, cls, extra = {}) => g.insertBefore(el('rect', { x: p.x - w - pad, y: p.y - h - pad, width: 2 * (w + pad), height: 2 * (h + pad), class: cls, ...corner(pad), ...extra }, g), txt);
       if (n.catalogues.untested.length) box(12, 'untested-ring');
       box(5, 'halo', { stroke: n.family === 'infra' ? HUB_BLUE : STATUS[st].color });
       box(0, 'disc');
