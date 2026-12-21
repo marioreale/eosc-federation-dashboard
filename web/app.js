@@ -309,7 +309,9 @@
           if (f === 'infra' && !PHONE.matches) explorerBox('map', svg, s.x, h + FLAT.BOX_GAP, s.w, size.h - h - FLAT.BOX_GAP);
           const n = NODES.filter((x) => x.family === f).length;
           const t = el('text', { x: s.x + s.w / 2, y: s.y + 34, class: 'ring-label slice-label', 'text-anchor': 'middle' }, svg);
-          t.textContent = DATA.families[f];
+          // The slice of the EEN is labelled E-Infrastructure in the Map (maintainer
+          // determination, 2026-12-21); the filters and the Circles keep the Node types.
+          t.textContent = f === 'infra' ? 'E-Infrastructure' : DATA.families[f];
           const c = el('text', { x: s.x + s.w / 2, y: s.y + 56, class: 'slice-count', 'text-anchor': 'middle' }, svg);
           c.textContent = `${n} Node${n === 1 ? '' : 's'}`;
         });
