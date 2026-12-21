@@ -81,9 +81,15 @@
     return fetch('data/dashboard.json', { cache: 'no-store' }).then((r) => r.json());
   }
 
+  // The EEN (European Commission) has its own Map slice and Circles centre but
+  // counts as an e-Infrastructure Node in the filters and wherever a Node type is
+  // written (maintainer determination, 2026-12-21).
+  const typeOf = (n) => (n.family === 'infra' ? 'einfra' : n.family);
+  const typeLabel = (n) => DATA.families[typeOf(n)];
+
   function visible(n) {
     if (state.q && !n.name.toLowerCase().includes(state.q) && !n.label.toLowerCase().includes(state.q)) return false;
-    if (state.families.size && !state.families.has(n.family)) return false;
+    if (state.families.size && !state.families.has(typeOf(n))) return false;
     if (state.production.size && !state.production.has(n.production_status || 'production')) return false;
     // Status chips combine with OR; "Untested catalogues" matches Nodes with a
     // registered catalogue the suite does not test, whatever their status.
@@ -174,8 +180,8 @@
 
   function renderFilters() {
     const fam = DATA.families;
-    $('#family-chips').innerHTML = Object.keys(fam).map((f) =>
-      `<button type="button" class="chip" data-family="${f}">${esc(fam[f])} (${NODES.filter((n) => n.family === f).length})</button>`).join('');
+    $('#family-chips').innerHTML = Object.keys(fam).filter((f) => f !== 'infra').map((f) =>
+      `<button type="button" class="chip" data-family="${f}">${esc(fam[f])} (${NODES.filter((n) => typeOf(n) === f).length})</button>`).join('');
     $('#status-chips').innerHTML = Object.keys(STATUS).map((s) =>
       `<button type="button" class="chip" data-status="${s}"><span class="dot" style="background:${STATUS[s].color}"></span>${esc(STATUS[s].label)} (${NODES.filter((n) => n.catalogues.status === s).length})</button>`).join('') +
       `<button type="button" class="chip" data-untested title="Nodes with a registered catalogue that eosc-catalogues-test does not test yet"><span class="ring"></span>Untested catalogues (${NODES.filter((n) => n.catalogues.untested.length).length})</button>`;
@@ -183,7 +189,7 @@
       `<li><span class="outline-swatch" style="border-color:${HUB_BLUE}"></span>Blue outline: EU Node (European Commission)</li>` +
       '<li><span class="name-swatch production">Name</span>Black name: Node in production</li>' +
       '<li><span class="name-swatch acceptance">Name</span>Pink name: Node in enrolment</li>' +
-      '<li><span class="ring"></span>Has registered catalogues not tested yet</li><li>Number on a Node: catalogues tested</li><li>Node types: Map slices from left to right, Circles rings from the centre: Infrastructure, e-Infrastructure, Thematic, National</li>';
+      '<li><span class="ring"></span>Has registered catalogues not tested yet</li><li>Number on a Node: catalogues tested</li><li>Node types: Map slices from left to right: e-Infrastructure (EC), e-Infrastructure, Thematic, National; Circles rings from the centre: European Commission, e-Infrastructure, Thematic, National</li>';
     // Production status, from the Production Checklist for EOSC Nodes; the
     // swatch repeats the colour the Node name has on the map.
     const PROD = { production: 'In production', acceptance: 'In enrolment' };
@@ -309,9 +315,12 @@
           if (f === 'infra' && !PHONE.matches) explorerBox('map', svg, s.x, h + FLAT.BOX_GAP, s.w, size.h - h - FLAT.BOX_GAP);
           const n = NODES.filter((x) => x.family === f).length;
           const t = el('text', { x: s.x + s.w / 2, y: s.y + 34, class: 'ring-label slice-label', 'text-anchor': 'middle' }, svg);
-          // The slice of the EEN is labelled E-Infrastructure in the Map (maintainer
-          // determination, 2026-12-21); the filters and the Circles keep the Node types.
-          t.textContent = f === 'infra' ? 'E-Infrastructure' : DATA.families[f];
+          // The slice of the EEN: an e-Infrastructure Node of the European Commission.
+          t.textContent = f === 'infra' ? 'E-Infrastructure (EC)' : DATA.families[f];
+          // Shrink a title wider than its slice (the long one of the EEN), keeping
+          // a margin on both sides; while the view is hidden, estimate the width.
+          const room = s.w - 16, len = t.getComputedTextLength() || t.textContent.length * 15 * 0.78;
+          if (len > room) t.style.fontSize = `${Math.floor(15 * room / len * 10) / 10}px`;
           const c = el('text', { x: s.x + s.w / 2, y: s.y + 56, class: 'slice-count', 'text-anchor': 'middle' }, svg);
           c.textContent = `${n} Node${n === 1 ? '' : 's'}`;
         });
@@ -563,7 +572,7 @@
 
   function tip(e, n) {
     const t = $('#tooltip'), c = n.catalogues;
-    t.innerHTML = `<b>${esc(n.name)}</b>${esc(DATA.families[n.family])} Node, ${n.production_status === 'acceptance' ? 'still in enrolment' : 'in production'}<br>` +
+    t.innerHTML = `<b>${esc(n.name)}</b>${esc(typeLabel(n))} Node, ${n.production_status === 'acceptance' ? 'still in enrolment' : 'in production'}<br>` +
       `<span class="status ${c.status}">${esc(c.status)}</span> ${esc(STATUS[c.status].label)}<br>` +
       (c.catalogues.length ? `${c.counts.service_catalogues} service · ${c.counts.research_product_catalogues} research product catalogue(s)` : n.resource_hub ? 'Not in the test suite: see the EEN Resource Hub' : 'No catalogue in eosc-catalogues-test') +
       (c.untested.length ? `<br>${c.untested.length} registered catalogue(s) not tested` : '');
@@ -584,7 +593,7 @@
       return `<tr id="row-${n.id}" tabindex="0" data-node="${n.id}"><td class="name-td"><span class="name-plate ${ps}">${esc(n.name)}</span></td><td class="logo-td">` +
         `${logoSrc(n) ? (n.eosc_page
           ? `<a class="row-logo-link" href="${esc(n.eosc_page)}" target="_blank" rel="noopener" title="${esc(n.name)}: Node page on eosc.eu"><img class="row-logo" src="${esc(logoSrc(n))}" alt="${esc(n.name)} Node page on eosc.eu" loading="lazy"></a>`
-          : `<img class="row-logo" src="${esc(logoSrc(n))}" alt="" loading="lazy">`) : ''}</td><td data-label="Type">${esc(DATA.families[n.family])}</td>` +
+          : `<img class="row-logo" src="${esc(logoSrc(n))}" alt="" loading="lazy">`) : ''}</td><td data-label="Type">${esc(typeLabel(n))}</td>` +
         `<td data-label="Production status"><span class="prod ${ps}">${ps === 'acceptance' ? 'Enrolment' : 'Production'}</span></td>` +
         `<td data-label="Catalogues">${c.catalogues.length || '–'}</td><td data-label="Services">${c.counts.services || '–'}</td><td data-label="Data providers">${c.counts.data_providers || '–'}</td>` +
         `<td data-label="Untested">${c.untested.length ? `<span class="status untested">${c.untested.length}</span>` : '–'}</td>` +
@@ -680,7 +689,7 @@
         ${src ? `<img class="m-logo" src="${esc(src)}" alt="${esc(n.name)} logo">` : `<div class="m-initials">${esc(n.map_name || initials(n.name))}</div>`}
         <div>
           <h2 id="m-title">${esc(n.name)}</h2>
-          <div class="m-meta">${esc(DATA.families[n.family])} Node · catalogues: <span class="status ${c.status}">${esc(c.status)}</span> ${esc(STATUS[c.status].label)}</div>
+          <div class="m-meta">${esc(typeLabel(n))} Node · catalogues: <span class="status ${c.status}">${esc(c.status)}</span> ${esc(STATUS[c.status].label)}</div>
           <div class="m-links">
             ${n.eosc_page ? `<a href="${esc(n.eosc_page)}" target="_blank" rel="noopener">Node page on eosc.eu</a>` : ''}
             ${n.landing_page ? `<a href="${esc(n.landing_page)}" target="_blank" rel="noopener">Node Landing Page</a>` : '<span class="notes">No landing page in the tracking spreadsheet</span>'}
@@ -796,7 +805,7 @@
         ${src ? `<img class="m-logo" src="${esc(src)}" alt="${esc(n.name)} logo">` : `<div class="m-initials">${esc(n.map_name || initials(n.name))}</div>`}
         <div>
           <h2 id="m-title">${esc(n.name)}</h2>
-          <div class="m-meta">${esc(DATA.families[n.family])} Node · <span class="prod ${ps}">${ps === 'acceptance' ? 'Enrolment' : 'Production'}</span>
+          <div class="m-meta">${esc(typeLabel(n))} Node · <span class="prod ${ps}">${ps === 'acceptance' ? 'Enrolment' : 'Production'}</span>
             · catalogues <span class="status ${c.status}">${esc(c.status)}</span>
             · landing page ${k ? `<b>${esc(nlp)}</b> points pass` : 'not checked'}</div>
           <div class="m-links">
@@ -835,7 +844,7 @@
   function listSpec(key) {
     const s = DATA.suites.catalogues, t = s.totals, L = s.lists || {};
     const byName = (a, b) => a.name.localeCompare(b.name);
-    const nodeRows = (ns) => ns.sort(byName).map((n) => [nodeLink(n.id), esc(DATA.families[n.family]),
+    const nodeRows = (ns) => ns.sort(byName).map((n) => [nodeLink(n.id), esc(typeLabel(n)),
       n.production_status === 'acceptance' ? 'Enrolment' : 'Production',
       fmt(n.catalogues.catalogues.length) || '–', `<span class="status ${n.catalogues.status}">${esc(n.catalogues.status)}</span>`]);
     const nodeHead = ['Node', 'Type', 'Production status', 'Catalogues tested', 'Catalogue status'];

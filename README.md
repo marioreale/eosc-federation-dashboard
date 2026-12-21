@@ -5,8 +5,10 @@ Live dashboard: **https://marioreale.github.io/eosc-federation-dashboard/**
 All 28 EOSC Nodes on one page, in three views:
 
 - **Map** (opens first): one vertical slice per Node type, from left to right
-  Infrastructure (the EU Node), e-Infrastructure, Thematic and National, with
-  the Nodes in alphabetical order inside each slice;
+  e-Infrastructure (EC) with the EU Node, e-Infrastructure, Thematic and
+  National, with the Nodes in alphabetical order inside each slice. The EU Node
+  counts as an e-Infrastructure Node in the type filter and the List
+  (maintainer determination, 2026-12-21);
 - **Circles**: the EU Node at the centre, then rings for the e-Infrastructure,
   Thematic and National Nodes;
 - **List**: one row per Node.
@@ -29,7 +31,7 @@ a line turns amber, with a ⚠, when that run is more than 26 hours old
 apart from a current one.
 
 The Node information pop-up box is in the Map view, as the lower part of the
-Infrastructure slice, and in the bottom left corner of the Circles view: drag a
+e-Infrastructure (EC) slice, and in the bottom left corner of the Circles view: drag a
 Node onto it to open everything the dashboard
 knows about that Node (its Landing Page compliance and its catalogues); the
 Node then goes back where it was.
@@ -128,7 +130,7 @@ List views and on the pop-ups:
 
 On screens up to 700 px wide (smartphones) the page switches to a phone layout:
 
-- the Map is arranged in two vertical blocks, Infrastructure, e-Infrastructure and
+- the Map is arranged in two vertical blocks, e-Infrastructure (EC), e-Infrastructure and
   Thematic on top and National below, so the Node boxes are about twice as large;
   Nodes moved on a phone are saved apart from the desktop layout;
 - in the Circles view the EOSC Federation logo sits above the circles instead of
