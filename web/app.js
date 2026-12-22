@@ -107,6 +107,8 @@
 
   // ---------- header, totals, filters ---------------------------------------
   function renderHeader() {
+    // The title goes back to the start of this page, also in the one-file copy.
+    $('.home-link').href = location.pathname;
     const s = DATA.suites.catalogues, t = s.totals, run = s.run;
     // How fresh the results are: one line per suite, in amber when its run is
     // older than STALE_HOURS (the suites normally run at least once a day).

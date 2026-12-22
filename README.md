@@ -33,6 +33,9 @@ that box, "Records per Node", opens the same records by Node, counted again at
 every build: a data provider found by two Nodes counts for both there and once
 in the total, and the pop-up gives the difference.
 
+The title in the header is a link to the home page of the dashboard: the Map, without
+search or filters.
+
 Two buttons in the header, "Node Landing Page results" and "Catalogue
 results", each open a pop-up with a link to the results page of a test suite:
 [eosc-basic-compliance](https://eosc-basic-compliance-36c8e8.pages.eudat.eu/)
