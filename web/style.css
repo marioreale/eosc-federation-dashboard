@@ -227,6 +227,9 @@ details ul { margin: 6px 0 0; padding-left: 18px; max-height: 240px; overflow: a
 #geomap { background: #000; }
 .geo-country { fill: #00454b; stroke: #000; stroke-width: 1.2; stroke-linejoin: round; }
 .geo-country.with-node { fill: #008691; }
+.geo-key { white-space: nowrap; }
+.geo-swatch { display: inline-block; width: .85em; height: .85em; margin-right: .35em; vertical-align: -.08em; background: #00454b; border: 1px solid #fff; }
+.geo-swatch.with-node { background: #008691; }
 .geo-pin line { stroke: #fff; stroke-width: 1.4; }
 .geo-pin circle { fill: #fff; stroke: #000; stroke-width: 1.5; }
 .geo-pin.dim { opacity: .15; }

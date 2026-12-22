@@ -61,7 +61,8 @@ ELIXIR Hub (maintainer choice). Several Nodes share a city or do not fit side by
 `geomap_shift` sets the box of such a Node aside, a white line joins it to its
 place, and the page pushes apart any boxes that still overlap. The map itself,
 `config/europe_map.json`, is made once by `scripts/europe_map.py` from the
-public-domain borders of Natural Earth; the page loads nothing from other sites.
+public-domain borders of Natural Earth; countries with a national Node are light
+green, the others dark green; the page loads nothing from other sites.
 
 On the Map, in the Circles and on the Geomap, each Node box shows the Node's logo without the
 part common to all of them ("EOSC Node |"): the images in `web/logos-short/`,
