@@ -24,9 +24,9 @@ The boxes above the views give the Federation totals, and each opens the list
 behind it. The last one, on the right, is the total number of records: the sum
 of the records of all the unique data providers found by eosc-catalogues-test,
 each added once. Its pop-up lists the providers by number of records with their
-share, says when one provider outweighs all the others (Zenodo is counted as a
-whole, not only the Node's community) and names the Research Product Catalogues
-that gave no count in that run.
+share, says when one provider outweighs all the others and names the Research
+Product Catalogues that gave no count in that run. For Zenodo, only the European
+DTO Node's own community is counted, not the whole repository.
 
 Two buttons in the header, "Node Landing Page results" and "Catalogue
 results", each open a pop-up with a link to the results page of a test suite:
