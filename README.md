@@ -26,7 +26,10 @@ of the records of all the unique data providers found by eosc-catalogues-test,
 each added once. Its pop-up lists the providers by number of records with their
 share, says when one provider outweighs all the others and names the Research
 Product Catalogues that gave no count in that run. For Zenodo, only the European
-DTO Node's own community is counted, not the whole repository.
+DTO Node's own community is counted, not the whole repository. A second link in
+that box, "Records per Node", opens the same records by Node, counted again at
+every build: a data provider found by two Nodes counts for both there and once
+in the total, and the pop-up gives the difference.
 
 Two buttons in the header, "Node Landing Page results" and "Catalogue
 results", each open a pop-up with a link to the results page of a test suite:

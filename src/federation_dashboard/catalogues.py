@@ -142,7 +142,8 @@ def summarise(results: dict, nodes: list[dict], untested: list[dict] | None = No
     lists = {"data_providers": _federation_list(rs.get("repositories", []), cat_node),
              "hosting_repositories": _federation_list(hs.get("repositories", []), cat_node),
              "hosting_notes": list(hs.get("notes", [])),
-             **_records_context(rs.get("repositories", []), results.get("catalogues", []))}
+             **_records_context(rs.get("repositories", []), results.get("catalogues", [])),
+             **_records_per_node(rs.get("repositories", []), results.get("catalogues", []))}
     return {"nodes": summaries, "totals": totals, "lists": lists, "run": run,
             "unmatched_nodes": sorted(set(unmatched))}
 
@@ -167,6 +168,36 @@ def _records_context(reps: list[dict], catalogues: list[dict]) -> dict:
     found = {f.get("catalogue") for r in counted for f in r.get("found_by", [])}
     return {"records_note": notes.get(top.get("records_from"), "") if top else "",
             "records_missing": sorted(c["name"] for c in catalogues if c["type"] == RPC and c["name"] not in found)}
+
+
+def _records_per_node(reps: list[dict], catalogues: list[dict]) -> dict:
+    """Records of every Node with a Research Product Catalogue, largest first.
+
+    A data provider found by two Nodes counts for both, with the records each
+    one reported, but only once in the total: ``records_shared`` lists those
+    providers with the records to take off, so that the Nodes' records minus
+    the shared ones give the total. A Node whose catalogues gave no count has
+    ``records`` None.
+    """
+    rpc = [c for c in catalogues if c["type"] == RPC]
+    node_of = {c["name"]: c["node"] for c in rpc}
+    rows = {c["node"]: {"node": c["node"], "records": None,
+                        "catalogues": sorted(x["name"] for x in rpc if x["node"] == c["node"])} for c in rpc}
+    shared = []
+    for r in reps:
+        if r.get("records") is None:
+            continue
+        per: dict[str, int] = {}  # a provider in two catalogues of one Node counts once for it
+        for f in r.get("found_by", []):
+            node = node_of.get(f.get("catalogue"))
+            if node and f.get("records") is not None:
+                per[node] = max(per.get(node, 0), f["records"])
+        for node, n in per.items():
+            rows[node]["records"] = (rows[node]["records"] or 0) + n
+        if len(per) > 1:
+            shared.append({"name": r.get("name"), "nodes": sorted(per), "records": sum(per.values()) - r["records"]})
+    return {"records_per_node": sorted(rows.values(), key=lambda x: (-1 if x["records"] is None else x["records"]), reverse=True),
+            "records_shared": shared}
 
 
 def _federation_list(reps: list[dict], cat_node: dict[str, str]) -> list[dict]:

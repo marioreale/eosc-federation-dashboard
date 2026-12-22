@@ -132,8 +132,15 @@
       [t.records, 'records in total, from all data providers', 'records'],
     ];
     // Each total opens a pop-up listing the elements it counts.
-    $('#kpis').innerHTML = k.map(([v, l, key]) =>
-      `<button type="button" class="kpi" data-kpi="${key}" title="List them"><b>${fmt(v)}</b><span>${esc(l)}</span><span class="kpi-more">Show the list</span></button>`).join('');
+    // The records box has a second link, to the records of each Node: two buttons
+    // cannot be nested, so the first one is stretched over the whole box instead.
+    const box = ([v, l, key]) =>
+      `<button type="button" class="kpi" data-kpi="${key}" title="List them"><b>${fmt(v)}</b><span>${esc(l)}</span><span class="kpi-more">Show the list</span></button>`;
+    const perNode = (s.lists && s.lists.records_per_node || []).length > 0;
+    $('#kpis').innerHTML = k.map((x) => x[2] === 'records' && perNode
+      ? `<div class="kpi kpi-two">${box(x).replace('class="kpi"', 'class="kpi-main"')}` +
+        '<button type="button" class="kpi-more kpi-second" data-kpi="records-per-node" title="Records of each Node">Records per Node</button></div>'
+      : box(x)).join('');
     document.querySelectorAll('[data-kpi]').forEach((b) => b.addEventListener('click', () => openList(b.dataset.kpi)));
     renderSuiteButtons();
     $('#foot').innerHTML = `Built ${esc(romeTime(DATA.built))} · dashboard v${esc(DATA.version)} · data from ` +
@@ -912,6 +919,23 @@
         head: ['Data provider', 'Records', 'Share', 'Found by Node', 'Catalogue'],
         rows: list.map((r) => { const c = repoRows([r], false)[0]; return [c[0], c[1], r.records != null ? pct(r.records) : '–', c[2], c[3]]; }) };
     }
+    if (key === 'records-per-node') {
+      // Counted by the build from the results of the suite, so new at every run.
+      const list = L.records_per_node || [], shared = L.records_shared || [];
+      if (!list.length) return null;
+      const sum = list.reduce((a, r) => a + (r.records || 0), 0), none = list.filter((r) => r.records == null);
+      const name = (id) => esc((NODES.find((n) => n.id === id) || { name: id }).name);
+      const explain = ['<b>How it is counted:</b> the records of the data providers behind the Research Product Catalogues of each Node. ' +
+        'A record is one entry of a catalogue, whatever its size: it can describe a single file or a whole collection, ' +
+        'so these numbers do not measure the size or the value of what a Node offers.'];
+      if (shared.length) explain.push(`<b>Sum and total:</b> the Nodes add up to ${fmt(sum)} records, ${fmt(sum - t.records)} more than the total of ${fmt(t.records)}, ` +
+        `because a data provider found by several Nodes is added once to the total: ${shared.map((x) => `${esc(x.name)} (${x.nodes.map(name).join(', ')})`).join('; ')}.`);
+      if (none.length) explain.push(`<b>No count in this run:</b> ${none.map((r) => name(r.node)).join(', ')}.`);
+      const others = NODES.filter((n) => n.catalogues.catalogues.length && !list.some((r) => r.node === n.id)).length;
+      if (others) explain.push(`<b>Not listed:</b> ${fmt(others)} other Nodes with catalogues tested have only a Service Catalogue, which holds services and no records.`);
+      return { title: 'Records per Node', explain, short: true, head: ['Node', 'Records', 'Research Product Catalogues'],
+        rows: list.map((r) => [nodeLink(r.node), `<span class="num">${r.records != null ? fmt(r.records) : '–'}</span>`, esc(r.catalogues.join(', '))]) };
+    }
     if (key === 'hosting-repositories') return { title: `Hosting repositories (${fmt(t.unique_hosting_repositories)})`,
       intro: 'Repositories hosting the research products, each counted once across the Federation.',
       notes: L.hosting_notes || [],
@@ -927,14 +951,14 @@
       <h2 id="m-title">${esc(spec.title)}</h2>
       ${spec.intro ? `<p class="m-meta">${esc(spec.intro)}</p>` : ''}
       ${spec.explain ? `<div class="m-explain">${spec.explain.map((x) => `<p>${x}</p>`).join('')}</div>` : ''}
-      <label class="search list-search"><span>Filter</span><input id="list-q" type="search" placeholder="Type to filter the rows" autocomplete="off"></label>
-      <p class="notes" id="list-count">${fmt(spec.rows.length)} rows</p>
+      ${spec.short ? '' : `<label class="search list-search"><span>Filter</span><input id="list-q" type="search" placeholder="Type to filter the rows" autocomplete="off"></label>
+      <p class="notes" id="list-count">${fmt(spec.rows.length)} rows</p>`}
       <div class="list-wrap"><table class="node-table list-table"><thead><tr>${spec.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
         <tbody>${spec.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       ${(spec.notes || []).map((x) => `<p class="notes">Note: ${esc(x)}</p>`).join('')}
       <p class="m-foot">Source: <a href="${esc(s.report_url)}" target="_blank" rel="noopener">eosc-catalogues-test results</a>, run of ${esc(romeTime(s.run.generated, 'long'))}.</p>`;
     const rows = [...document.querySelectorAll('.list-table tbody tr')];
-    $('#list-q').addEventListener('input', (e) => {
+    if (!spec.short) $('#list-q').addEventListener('input', (e) => {
       const q = e.target.value.trim().toLowerCase();
       let shown = 0;
       rows.forEach((tr) => { const ok = !q || tr.textContent.toLowerCase().includes(q); tr.hidden = !ok; shown += ok; });

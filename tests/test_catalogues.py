@@ -86,6 +86,7 @@ def test_total_records_adds_each_provider_once_and_names_what_is_missing():
     assert out["totals"]["records"] == 105
     assert out["lists"]["records_note"] == "all of A" and out["lists"]["records_missing"] == ["C"]
     empty = catalogues.summarise({"catalogues": []}, [{"id": "eudat"}])
+    assert empty["lists"]["records_per_node"] == []
     assert empty["totals"]["records"] is None and empty["lists"]["records_missing"] == []
 
 
@@ -113,3 +114,21 @@ def test_catalogue_reviews_config():
     r = config.load_catalogue_reviews(ROOT / "config/catalogue_reviews.yaml")
     assert r["eudat-b2find-oai"]["status"] == "pass" and r["eudat-b2find-oai"]["date"] == "2026-12-17"
     assert config.load_catalogue_reviews(ROOT / "config/absent.yaml") == {}
+
+
+def test_records_per_node_add_up_to_the_total_once_shared_providers_are_taken_off():
+    from federation_dashboard.catalogues import RPC, _records_per_node, _total_records
+    cats = [{"name": n, "node": node, "type": RPC} for n, node in
+            (("A", "n1"), ("A2", "n1"), ("B", "n2"), ("C", "n3"), ("D", "n4"))]
+    cats.append({"name": "S", "node": "n5", "type": "service-catalogue"})
+    reps = [
+        {"name": "P", "records": 100, "found_by": [{"catalogue": "A", "records": 90}, {"catalogue": "B", "records": 100}]},
+        {"name": "Q", "records": 5, "found_by": [{"catalogue": "A", "records": 5}, {"catalogue": "A2", "records": 5}]},
+        {"name": "R", "records": 1, "found_by": [{"catalogue": "C", "records": 1}]},
+        {"name": "X", "records": None, "found_by": [{"catalogue": "D"}]},
+    ]
+    out = _records_per_node(reps, cats)
+    assert [(r["node"], r["records"]) for r in out["records_per_node"]] == [("n2", 100), ("n1", 95), ("n3", 1), ("n4", None)]
+    assert out["records_per_node"][1]["catalogues"] == ["A", "A2"]
+    assert out["records_shared"] == [{"name": "P", "nodes": ["n1", "n2"], "records": 90}]
+    assert sum(r["records"] or 0 for r in out["records_per_node"]) - 90 == _total_records(reps)
