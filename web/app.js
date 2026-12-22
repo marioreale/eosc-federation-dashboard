@@ -58,8 +58,8 @@
   const LOGO_SCALE = 0.4;
   const LOGO_SCALE_2 = 0.36; // names on two lines, slightly smaller so their boxes are less tall
   const LOGO_W = 100;
-  const VIEW_SCALE = { map: 1, circles: 1.1 }; // logos and boxes a little larger in the Circles view
-  const LOGO_MAX_W_INFRA = { map: 166, circles: 200 };
+  const VIEW_SCALE = { map: 1, circles: 1.1, geomap: 0.82 }; // logos and boxes a little larger in the Circles view, smaller on the Geomap
+  const LOGO_MAX_W_INFRA = { map: 166, circles: 200, geomap: 100 };
   const logoSize = (n, view) => {
     const L = nameImage(n);
     const k = Math.min((twoLines(n) ? LOGO_SCALE_2 : LOGO_SCALE) * VIEW_SCALE[view], (n.family === 'infra' ? LOGO_MAX_W_INFRA[view] : LOGO_W * VIEW_SCALE[view]) / L.w);
@@ -217,7 +217,7 @@
     document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
       state.view = b.dataset.view;
       document.querySelectorAll('[data-view]').forEach((x) => x.classList.toggle('on', x === b));
-      ['map', 'circles', 'list'].forEach((v) => { $(`#${v}-view`).hidden = state.view !== v; });
+      ['map', 'circles', 'geomap', 'list'].forEach((v) => { $(`#${v}-view`).hidden = state.view !== v; });
     }));
   }
 
@@ -232,18 +232,18 @@
     NODES.forEach((n) => {
       const v = visible(n);
       shown += v;
-      document.querySelectorAll(`.node[data-node="${n.id}"]`).forEach((g) => g.classList.toggle('dim', !v));
+      document.querySelectorAll(`.node[data-node="${n.id}"], .geo-pin[data-node="${n.id}"]`).forEach((g) => g.classList.toggle('dim', !v));
       const tr = document.getElementById(`row-${n.id}`);
       if (tr) tr.hidden = !v;
     });
     $('#count').innerHTML = `<b>${shown}</b> of ${NODES.length} nodes`;
   }
 
-  // ---------- the two graph views ---------------------------------------------
+  // ---------- the three graph views -------------------------------------------
   // Map: one vertical slice per Node type, Infrastructure on the left, then
   // e-Infrastructure, Thematic and National. Circles: concentric rings, as in
-  // the EOSC Node Explorer. Both draw the same Node boxes, which viewers can
-  // drag; each view keeps its own layout.
+  // the EOSC Node Explorer. Geomap: a map of Europe. All draw the same Node
+  // boxes, which viewers can drag; each view keeps its own layout.
   const FAMILIES = Object.keys(RINGS);
   // Columns of Nodes inside each slice, so that no slice grows much taller than the others.
   const SLICE_COLS = { infra: 1, einfra: 1, thematic: 2, national: 3 };
@@ -312,6 +312,34 @@
     return pos;
   }
 
+  // Geomap: every Node where its country, or the headquarters of its lead
+  // organisation, is (n.geo, from the build). Where there is no room, its box is
+  // set aside (n.geo.shift, from config/nodes.yaml), and boxes that still overlap
+  // are pushed apart; a line then joins each box to its place.
+  const GEO = { LEFT: 250, GAP: 13, NATIONAL: 0.25, PULL: 0.03, STEPS: 400 };
+  function geoPositions() {
+    const size = boxSizes('geomap'), V = VIEWS.geomap.size();
+    const B = NODES.map((n) => ({ n, x: n.geo.x + n.geo.shift[0], y: n.geo.y + n.geo.shift[1], ...size(n), m: n.family === 'national' ? GEO.NATIONAL : 1 }));
+    for (let step = 0; step < GEO.STEPS; step += 1) {
+      // The pull back to the right place fades out, so the last steps only separate.
+      const pull = GEO.PULL * Math.max(0, 1 - step / (GEO.STEPS * 0.8));
+      B.forEach(({ n, ...b }, i) => { B[i].x += (n.geo.x + n.geo.shift[0] - b.x) * pull; B[i].y += (n.geo.y + n.geo.shift[1] - b.y) * pull; });
+      B.forEach((a, i) => B.slice(i + 1).forEach((b) => {
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const ox = a.w + b.w + GEO.GAP - Math.abs(dx), oy = a.h + b.h + GEO.GAP - Math.abs(dy);
+        if (ox <= 0 || oy <= 0) return;
+        const t = a.m + b.m, alongX = ox < oy, o = (alongX ? ox : oy) * 0.5, s = (alongX ? dx : dy) < 0 ? -1 : 1, k = alongX ? 'x' : 'y';
+        a[k] -= s * o * (a.m / t);
+        b[k] += s * o * (b.m / t);
+      }));
+      B.forEach((b) => {
+        b.x = Math.min(Math.max(b.x, V.x0 + b.w + 8), V.x0 + V.w - b.w - 14);
+        b.y = Math.min(Math.max(b.y, b.h + 14), V.h - b.h - 8);
+      });
+    }
+    return Object.fromEntries(B.map((b) => [b.n.id, { x: b.x, y: b.y }]));
+  }
+
   const VIEWS = {
     map: {
       svg: '#map', key: 'eosc-federation-dashboard:flat-layout', pos: flatPositions,
@@ -366,9 +394,36 @@
     },
   };
 
+  VIEWS.geomap = {
+    svg: '#geomap', key: 'eosc-federation-dashboard:geomap-layout', pos: geoPositions,
+    // The Atlantic on the left holds the pop-up box; phones do without both.
+    size: () => { const { w, h } = DATA.europe, x0 = PHONE.matches ? GEO.LEFT : 0; return { x0, w: w - x0, h }; },
+    background(svg, size) {
+      const home = new Set(NODES.map((n) => n.country).filter(Boolean));
+      const clip = el('clipPath', { id: 'geomap-frame' }, $('defs', svg));
+      el('rect', { x: size.x0, y: 0, width: size.w, height: size.h }, clip);
+      const land = el('g', { class: 'geo-land', 'clip-path': 'url(#geomap-frame)' }, svg);
+      DATA.europe.countries.forEach((c) => { el('title', {}, el('path', { d: c.d, class: home.has(c.id) ? 'geo-country with-node' : 'geo-country' }, land)).textContent = c.name; });
+      if (!PHONE.matches) explorerBox('geomap', svg, 6, size.h - 256, GEO.LEFT, 250);
+    },
+    // A dot at the place of each Node and a line from there to its box.
+    pins(svg, pos) {
+      const g = el('g', { class: 'geo-pins' }, svg);
+      NODES.forEach((n) => {
+        const p = el('g', { class: 'geo-pin', 'data-node': n.id }, g);
+        el('line', { x1: n.geo.x, y1: n.geo.y, x2: pos[n.id].x, y2: pos[n.id].y }, p);
+        el('circle', { cx: n.geo.x, cy: n.geo.y, r: 4.5 }, p);
+      });
+    },
+    moved(n, x, y) {
+      const l = $(`#geomap .geo-pin[data-node="${n.id}"] line`);
+      if (l) { l.setAttribute('x2', x); l.setAttribute('y2', y); }
+    },
+  };
+
   // ---------- Node information pop-up box ---------------------------------
-  // A drop target in the Map view (under the EEN) and in the Circles view
-  // (bottom left corner): dropping a Node there opens the Node Explorer
+  // A drop target in the Map view (under the EEN) and in the Circles and Geomap
+  // views (bottom left corner): dropping a Node there opens the Node Explorer
   // pop-up, and the Node goes back where it was.
   const DROP = {};
   function explorerBox(view, svg, x, y, w, h) {
@@ -401,6 +456,19 @@
     return e;
   }
 
+  // The half-sizes of the Node boxes in a view: all but the European Commission's
+  // have one width, and one height for the names on one line, one for those on two.
+  function boxSizes(view) {
+    const withLogo = NODES.filter((n) => n.family !== 'infra' && n.logo_short);
+    const tallest = (two) => Math.max(0, ...withLogo.filter((n) => twoLines(n) === two).map((n) => logoSize(n, view).lh));
+    const w = (LOGO_W * VIEW_SCALE[view]) / 2 + 8, h1 = boxHalfH(tallest(false)), h2 = boxHalfH(tallest(true));
+    return (n) => {
+      if (n.family !== 'infra' || !n.logo_short) return { w, h: n.logo_short && twoLines(n) ? h2 : h1 };
+      const { lw, lh } = logoSize(n, view);
+      return { w: Math.ceil(lw / 2) + 8, h: boxHalfH(lh) };
+    };
+  }
+
   function renderGraph(view) {
     const V = VIEWS[view], svg = $(V.svg), size = V.size();
     // Drawn again when the screen changes between computer and phone layout.
@@ -420,11 +488,8 @@
     else svg.removeAttribute('preserveAspectRatio');
     V.background(svg, size);
     const pos = V.pos();
-    // The common half-sizes of the Node boxes (all but the European Commission's):
-    // one width, and one height for the names on one line, one for those on two.
-    const withLogo = NODES.filter((n) => n.family !== 'infra' && n.logo_short);
-    const tallest = (two) => Math.max(0, ...withLogo.filter((n) => twoLines(n) === two).map((n) => logoSize(n, view).lh));
-    const BOX = { w: (LOGO_W * VIEW_SCALE[view]) / 2 + 8, h1: boxHalfH(tallest(false)), h2: boxHalfH(tallest(true)) };
+    if (V.pins) V.pins(svg, pos);
+    const boxSize = boxSizes(view);
     NODES.forEach((n) => {
       const p = pos[n.id], r = n.family === 'infra' ? R_HUB : R, st = n.catalogues.status;
       const g = el('g', { class: 'node', id: `${view}-node-${n.id}`, 'data-node': n.id, tabindex: 0, role: 'button', 'aria-label': `${n.name}: ${STATUS[st].label}` }, svg);
@@ -439,13 +504,7 @@
         // scale keeps the names alike; a logo wider than the box is scaled down.
         const { lw, lh } = logoSize(n, view);
         txt = el('image', { href: nameSrc(n), x: p.x - lw / 2, y: p.y - lh / 2 + PREFIX.dy, width: lw, height: lh, class: `node-logo ${prod}`, ...(prod === 'acceptance' ? { filter: `url(#${view}-pink)` } : {}) }, g);
-        if (n.family === 'infra') {
-          w = Math.ceil(lw / 2) + 8;
-          h = boxHalfH(lh);
-        } else {
-          w = BOX.w;
-          h = twoLines(n) ? BOX.h2 : BOX.h1;
-        }
+        ({ w, h } = boxSize(n));
       } else {
         const lines = wrap(n.map_name || n.name, 13);
         const fs = n.family === 'infra' ? 15 : 13;
@@ -493,9 +552,9 @@
   // Viewers can drag a Node (box, name and logo) to rearrange a view, or move
   // the focused Node with the arrow keys. Each view keeps its layout in this
   // browser (localStorage) until its "Reset layout" is pressed.
-  // The phone Map has its own layout, so it keeps it under its own key.
+  // The phone Map and Geomap have their own layout, so they keep it under their own key.
   const offsets = {};
-  const layoutKey = (view) => VIEWS[view].key + (view === 'map' && PHONE.matches ? ':phone' : '');
+  const layoutKey = (view) => VIEWS[view].key + (view !== 'circles' && PHONE.matches ? ':phone' : '');
   function loadOffsets(view) {
     try { return JSON.parse(localStorage.getItem(layoutKey(view))) || {}; } catch (e) { return {}; }
   }
@@ -514,6 +573,7 @@
     if (dx || dy) offsets[view][n.id] = { x: Math.round(dx), y: Math.round(dy) };
     else delete offsets[view][n.id];
     g.setAttribute('transform', `translate(${dx} ${dy})`);
+    if (V.moved) V.moved(n, p.x + dx, p.y + dy);
   }
 
   // A Node moves only while the left mouse button (or a finger) is held down:
@@ -581,12 +641,14 @@
   function resetLayout(view) {
     offsets[view] = {};
     saveOffsets(view);
+    if (VIEWS[view].moved) { renderGraph(view); apply(); return; } // the lines go back too
     $(VIEWS[view].svg).querySelectorAll('.node').forEach((g) => g.removeAttribute('transform'));
   }
 
   function tip(e, n) {
     const t = $('#tooltip'), c = n.catalogues;
     t.innerHTML = `<b>${esc(n.name)}</b>${esc(typeLabel(n))} Node, ${n.production_status === 'acceptance' ? 'still in enrolment' : 'in production'}<br>` +
+      (state.view === 'geomap' ? `${n.headquarters ? `${esc(n.headquarters.organisation)}, ${esc(n.headquarters.city)}` : esc(n.geo.country)}<br>` : '') +
       `<span class="status ${c.status}">${esc(c.status)}</span> ${esc(STATUS[c.status].label)}<br>` +
       (c.catalogues.length ? `${c.counts.service_catalogues} service · ${c.counts.research_product_catalogues} research product catalogue(s)` : n.resource_hub ? 'Not in the test suite: see the EEN Resource Hub' : 'No catalogue in eosc-catalogues-test') +
       (c.untested.length ? `<br>${c.untested.length} registered catalogue(s) not tested` : '');
@@ -1011,7 +1073,7 @@
     });
     renderList();
     apply();
-    // Computer and phone layouts: draw both graph views again when the screen
+    // Computer and phone layouts: draw the graph views again when the screen
     // crosses the phone width (e.g. a tablet turned). Zooming does not change it.
     PHONE.addEventListener('change', () => {
       Object.keys(VIEWS).forEach((v) => { renderGraph(v); saveOffsets(v); });

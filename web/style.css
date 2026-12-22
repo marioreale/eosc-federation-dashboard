@@ -223,6 +223,14 @@ details ul { margin: 6px 0 0; padding-left: 18px; max-height: 240px; overflow: a
 .empty { color: var(--muted); background: var(--card); padding: 16px; border: 1px dashed var(--line); }
 .m-foot { font-size: 12px; color: var(--faint); margin-top: 14px; }
 
+/* Geomap: Europe in EOSC greens on black. Countries with a national Node are livelier. */
+#geomap { background: #000; }
+.geo-country { fill: #00454b; stroke: #000; stroke-width: 1.2; stroke-linejoin: round; }
+.geo-country.with-node { fill: #008691; }
+.geo-pin line { stroke: #fff; stroke-width: 1.4; }
+.geo-pin circle { fill: #fff; stroke: #000; stroke-width: 1.5; }
+.geo-pin.dim { opacity: .15; }
+
 /* Node information pop-up box: the lower part of the Infrastructure slice on the Map. */
 .info-box-bg { fill: #00454b; }
 .info-box-target { fill: none; stroke: #1fb3bf; stroke-width: 2; stroke-dasharray: 7 6; }

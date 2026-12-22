@@ -22,95 +22,164 @@
 #   resource_hub optional: where the Node's resources and services are accessed
 #                when its catalogues are not in eosc-catalogues-test (the EOSC EU
 #                Node, whose resources are in the EEN Resource Hub)
+#   country      national Nodes: ISO code of the country in whose centre the Geomap
+#                view puts the Node
+#   headquarters the other Nodes: the lead organisation (the first Coordinating
+#                organisation on the Node's eosc.eu page, read 2026-12-22; for
+#                Life Sciences Connect the ELIXIR Hub, a maintainer choice) and where
+#                it has its headquarters or statutory seat, with the page that says
+#                so; the Geomap view puts the Node there. Coordinates of the
+#                address: OpenStreetMap.
+#   geomap_shift optional: how far, in units of the drawing, the Geomap view puts
+#                the Node's box from its place, where there is no room for it
 nodes:
   # --- Infrastructure (centre) ---------------------------------------------
   - {id: eu-node, name: EOSC EU Node, label: EU Node, map_name: "European Commission", family: infra, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-eu-node,
      landing_page: https://open-science-cloud.ec.europa.eu/,
-     resource_hub: https://open-science-cloud.ec.europa.eu/resources/all}
+     resource_hub: https://open-science-cloud.ec.europa.eu/resources/all,
+     headquarters: {organisation: "European Commission", city: "Brussels, Belgium", lat: 50.8436, lon: 4.3825,
+                    source: https://commission.europa.eu/about/contact_en},
+     geomap_shift: [-102, -30]}
   # --- e-Infrastructure (inner ring) ----------------------------------------
   - {id: egi, name: EGI, label: EGI, map_name: "EGI", family: einfra, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-egi,
-     landing_page: https://www.egi.eu/egi-node}
+     landing_page: https://www.egi.eu/egi-node,
+     headquarters: {organisation: "EGI Foundation", city: "Amsterdam, Netherlands", lat: 52.3569, lon: 4.9544,
+                    source: https://www.egi.eu/contact-us},
+     geomap_shift: [-40, -90]}
   - {id: eudat, name: EUDAT, label: EUDAT, map_name: "EUDAT", family: einfra, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-eudat,
-     landing_page: https://portal.eudat.eu}
+     landing_page: https://portal.eudat.eu,
+     headquarters: {organisation: "EUDAT Ltd", city: "Espoo, Finland", lat: 60.1726, lon: 24.8276,
+                    source: https://www.eudat.eu/about},
+     geomap_shift: [17, 44]}
   - {id: geant, name: GÉANT, label: GÉANT, map_name: "GÉANT", family: einfra, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-geant,
-     landing_page: https://geant.org/projects/geant-eosc-node/}
+     landing_page: https://geant.org/projects/geant-eosc-node/,
+     headquarters: {organisation: "GÉANT Association", city: "Amsterdam, Netherlands", lat: 52.3132, lon: 4.9488,
+                    source: https://geant.org/procurement-and-legal/formalities/},
+     geomap_shift: [64, -56]}
   - {id: scholarly-commons, name: Scholarly Commons, label: Scholarly Commons, map_name: "Scholarly Commons", family: einfra, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-scholarly-commons,
-     landing_page: https://eosc.scholarlycommons.eu/home}
+     landing_page: https://eosc.scholarlycommons.eu/home,
+     headquarters: {organisation: "OpenAIRE AMKE", city: "Athens (Marousi), Greece", lat: 38.0368, lon: 23.8025,
+                    source: https://www.openaire.eu/contact-us}}
   # --- Thematic (middle ring) ------------------------------------------------
   - {id: bbmri-eric, name: BBMRI-ERIC, label: BBMRI-ERIC, map_name: "BBMRI-ERIC", family: thematic, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-bbmri-eric,
-     landing_page: https://dev3.bbmri-eric.eu/eosc-node-bbmri-eric/}
+     landing_page: https://dev3.bbmri-eric.eu/eosc-node-bbmri-eric/,
+     headquarters: {organisation: "BBMRI-ERIC", city: "Graz, Austria", lat: 47.0801, lon: 15.4694,
+                    source: https://www.bbmri-eric.eu/contact/},
+     geomap_shift: [-4, -21]}
   - {id: cern, name: CERN, label: CERN, map_name: "CERN", family: thematic, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-cern,
-     landing_page: https://eosc.cern/}
+     landing_page: https://eosc.cern/,
+     headquarters: {organisation: "CERN", city: "Geneva (Meyrin), Switzerland", lat: 46.2331, lon: 6.0557,
+                    source: https://home.cern/directions/},
+     geomap_shift: [-71, 6]}
   - {id: data-terra, name: Data Terra, label: Data Terra, map_name: "Data Terra", family: thematic, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-data-terra,
-     landing_page: https://www.earth-data.eu}
+     landing_page: https://www.earth-data.eu,
+     headquarters: {organisation: "CNRS", city: "Paris, France", lat: 48.8475, lon: 2.264,
+                    source: https://www.cnrs.fr/fr/mentions-legales},
+     geomap_shift: [-36, 17]}
   - {id: eosc-dto, name: Digital Twin of the Ocean, label: Digital Twin, map_name: "European DTO", family: thematic, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-digital-twin-of-the-ocean,
-     landing_page: https://eosc-dto.d4science.org/}
+     landing_page: https://eosc-dto.d4science.org/,
+     headquarters: {organisation: "Consiglio Nazionale delle Ricerche (CNR)", city: "Rome, Italy", lat: 41.9004, lon: 12.5126,
+                    source: https://www.cnr.it/en/headquarters},
+     geomap_shift: [6, 5]}
   - {id: ebrains-ri, name: EBRAINS RI, label: EBRAINS RI, map_name: "EBRAINS RI", family: thematic, production_status: acceptance,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-ebrains-ri,
-     landing_page: ""}
+     landing_page: "",
+     headquarters: {organisation: "EBRAINS AISBL", city: "Brussels, Belgium", lat: 50.7963, lon: 4.4044,
+                    source: https://ebrains.eu/data-privacy},
+     geomap_shift: [-106, 24]}
   - {id: envri, name: ENVRI, label: ENVRI, map_name: "ENVRI", family: thematic, production_status: acceptance,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-envri,
-     landing_page: https://envri-hub.envri.eu/pages/envri-node-entry-point/}
+     landing_page: https://envri-hub.envri.eu/pages/envri-node-entry-point/,
+     headquarters: {organisation: "ACTRIS ERIC", city: "Helsinki, Finland", lat: 60.1666, lon: 24.9435,
+                    source: https://www.actris.eu/about/governance},
+     geomap_shift: [78, -8]}
   - {id: life-sciences-connect, name: Life Sciences Connect, label: Life Sci Connect, map_name: "Life Sciences Connect", family: thematic, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-life-sciences-connect,
-     landing_page: https://eosc-lifesciences-connect.eu/home}
+     landing_page: https://eosc-lifesciences-connect.eu/home,
+     headquarters: {organisation: "ELIXIR Hub", city: "Hinxton, United Kingdom", lat: 52.0785, lon: 0.1849,
+                    source: https://elixir-europe.org/about-us/who-we-are/hub},
+     geomap_shift: [-14, -22]}
   - {id: metrofood-ri, name: METROFOOD-RI, label: METROFOOD-RI, map_name: "METROFOOD-RI", family: thematic, production_status: acceptance,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-metrofood-ri,
-     landing_page: https://services.metrofood-services.eu/eosc}
+     landing_page: https://services.metrofood-services.eu/eosc,
+     headquarters: {organisation: "Jožef Stefan Institute", city: "Ljubljana, Slovenia", lat: 46.0422, lon: 14.4882,
+                    source: https://www.ijs.si/ijsw/JSI},
+     geomap_shift: [123, -4]}
   - {id: panosc, name: PaNOSC, label: PaNOSC, map_name: "PaNOSC", family: thematic, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-panosc,
-     landing_page: https://eosc.panosc.eu}
+     landing_page: https://eosc.panosc.eu,
+     headquarters: {organisation: "European Synchrotron Radiation Facility (ESRF)", city: "Grenoble, France", lat: 45.2073, lon: 5.6928,
+                    source: https://www.esrf.fr/about/campus-directions},
+     geomap_shift: [-40, 26]}
   # --- National (outer ring) -------------------------------------------------
   - {id: eosc-hr, name: Croatia, label: Croatia, map_name: "Croatia", family: national, production_status: acceptance,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-croatia,
-     landing_page: https://eosc.hr}
+     landing_page: https://eosc.hr,
+     country: HR,
+     geomap_shift: [25, 45]}
   - {id: eosc-cz, name: Czechia, label: Czechia, map_name: "Czechia", family: national, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-czechia,
-     landing_page: https://www.eosc.cz/en/about-eosc-cz/eosc-node-czechia}
+     landing_page: https://www.eosc.cz/en/about-eosc-cz/eosc-node-czechia,
+     country: CZ,
+     geomap_shift: [6, -4]}
   - {id: eosc-fi, name: Finland, label: Finland, map_name: "Finland", family: national, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-finland,
-     landing_page: https://eosc.fi}
+     landing_page: https://eosc.fi,
+     country: FI}
   - {id: eosc-de, name: Germany, label: Germany, map_name: "Germany", family: national, production_status: acceptance,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-germany,
-     landing_page: https://eosc-node.de/}
+     landing_page: https://eosc-node.de/,
+     country: DE,
+     geomap_shift: [-4, -1]}
   - {id: eosc-it, name: Italy, label: Italy, map_name: "Italy", family: national, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-italy,
-     landing_page: https://eosc.it}
+     landing_page: https://eosc.it,
+     country: IT}
   - {id: eosc-lv, name: Latvia, label: Latvia, map_name: "Latvia", family: national, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-latvia,
-     landing_page: https://eosc.lv/en/}
+     landing_page: https://eosc.lv/en/,
+     country: LV}
   - {id: eosc-mk, name: North Macedonia, label: North Macedonia, map_name: "North Macedonia", family: national, production_status: acceptance,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-north-macedonia,
-     landing_page: ""}
+     landing_page: "",
+     country: MK}
   - {id: eosc-pl, name: Poland, label: Poland, map_name: "Poland", family: national, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-poland,
-     landing_page: https://eosc.pl}
+     landing_page: https://eosc.pl,
+     country: PL}
   - {id: eosc-sk, name: Slovakia, label: Slovakia, map_name: "Slovakia", family: national, production_status: production,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-slovakia,
-     landing_page: https://eosc.sk/}
+     landing_page: https://eosc.sk/,
+     country: SK,
+     geomap_shift: [28, 4]}
   - {id: eosc-si, name: Slovenia, label: Slovenia, map_name: "Slovenia", family: national, production_status: acceptance,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-slovenia,
-     landing_page: ""}
+     landing_page: "",
+     country: SI}
   - {id: surf, name: SURF, label: SURF, map_name: "SURF", family: national, production_status: acceptance,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-surf,
-     landing_page: ""}
+     landing_page: "",
+     country: NL}
   - {id: eosc-se, name: Sweden, label: Sweden, map_name: "Sweden", family: national, production_status: acceptance,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-sweden,
-     landing_page: ""}
+     landing_page: "",
+     country: SE}
   # Landing page not yet in the tracking spreadsheet; the one eosc-basic-compliance
   # checks since 17 December 2026.
   - {id: eosc-ch, name: Switzerland, label: Switzerland, map_name: "Switzerland", family: national, production_status: acceptance,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-switzerland,
-     landing_page: https://eosc.ch/}
+     landing_page: https://eosc.ch/,
+     country: CH}
   - {id: eosc-tr, name: Türkiye, label: Türkiye, map_name: "Türkiye", family: national, production_status: acceptance,
      eosc_page: https://eosc.eu/building-the-eosc-federation/eosc-node-turkiye,
-     landing_page: ""}
+     landing_page: "",
+     country: TR}

@@ -27,6 +27,7 @@
       <div class="view-toggle" role="group" aria-label="View">
         <button type="button" data-view="map" class="on">Map</button>
         <button type="button" data-view="circles">Circles</button>
+        <button type="button" data-view="geomap">Geomap</button>
         <button type="button" data-view="list">List</button>
       </div>
       <label class="search">
@@ -55,6 +56,13 @@
         <svg id="circles" class="graph" role="group" aria-label="The EOSC Nodes in concentric circles, by Node type"></svg>
         <p class="een-note"><b>EOSC EU Node (EEN) not included.</b> The EEN, in the centre of the circles, is not included in the eosc-catalogues-test suite, so this dashboard does not list its Service Catalogues or Research Product Catalogues. All its resources and services can be accessed via the <a href="https://open-science-cloud.ec.europa.eu/resources/all" target="_blank" rel="noopener">EEN Resource Hub</a>.</p>
         <p class="hint"><span class="mouse-only">Hover a Node for a preview, click it to open its catalogue status, drag it to move it.</span><span class="touch-only">Tap a Node to open its catalogue status; spread two fingers to zoom in.</span> <button type="button" class="link-btn reset-layout" data-reset="circles" title="Put every Node back in its original place" disabled>Reset layout</button></p>
+      </div>
+      <div id="geomap-view" class="graph-view" hidden>
+        <a class="map-fed-logo" href="https://eosc.eu/building-the-eosc-federation#advgb-tab-_89a65f-5c-1" target="_blank" rel="noopener" title="Building the EOSC Federation (eosc.eu)"><img src="eosc-federation-logo.png" alt="EOSC Federation – Building the EOSC Federation"></a>
+        <svg id="geomap" class="graph" role="group" aria-label="The EOSC Nodes on a map of Europe"></svg>
+        <p class="een-note"><b>Where the Nodes are.</b> National Nodes are at the centre of their country, the others at the headquarters of their lead organisation. A Node that does not fit there is moved aside, with a line to its place. Borders: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>.</p>
+        <p class="een-note"><b>EOSC EU Node (EEN) not included.</b> The EEN, in Brussels, is not included in the eosc-catalogues-test suite, so this dashboard does not list its Service Catalogues or Research Product Catalogues. All its resources and services can be accessed via the <a href="https://open-science-cloud.ec.europa.eu/resources/all" target="_blank" rel="noopener">EEN Resource Hub</a>.</p>
+        <p class="hint"><span class="mouse-only">Hover a Node for a preview, click it to open its catalogue status, drag it to move it.</span><span class="touch-only">Tap a Node to open its catalogue status; spread two fingers to zoom in.</span> <button type="button" class="link-btn reset-layout" data-reset="geomap" title="Put every Node back in its original place" disabled>Reset layout</button></p>
       </div>
       <div id="list-view" hidden>
         <table class="node-table">

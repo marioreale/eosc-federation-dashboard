@@ -28,7 +28,7 @@ import shutil
 import struct
 from pathlib import Path
 
-from . import __version__, catalogues, compliance, config, history, schedule, sources
+from . import __version__, catalogues, compliance, config, geomap, history, schedule, sources
 
 ROOT = Path(__file__).resolve().parents[2]
 # Runs from before the history was published (scripts/history_seed.py); optional.
@@ -50,6 +50,8 @@ def build(catalogues_location: str | None, out: Path, expect_commit: str | None 
         raise ValueError(f"unknown suite {suite!r}")
     expect = {"commit": expect_commit, "since": since, "wait": wait}
     nodes = config.load_nodes(ROOT / "config" / "nodes.yaml")
+    europe = geomap.load(ROOT / "config" / "europe_map.json")
+    geomap.place(nodes, europe)
     src = config.load_sources(ROOT / "config" / "sources.yaml")
     cat_src = src["catalogues"]
     results, meta = sources.fetch(catalogues_location or cat_src["results_url"],
@@ -75,6 +77,7 @@ def build(catalogues_location: str | None, out: Path, expect_commit: str | None 
         "built": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "version": __version__,
         "families": config.FAMILY_LABEL,
+        "europe": europe,
         "nodes": [dict(n, logo=f"logos/{n['id']}.png" if n["id"] in logos else None,
                        logo_short=short_logo(n["id"]),
                        name_bold=bold_name(n["id"]),

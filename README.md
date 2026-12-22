@@ -2,7 +2,7 @@
 
 Live dashboard: **https://marioreale.github.io/eosc-federation-dashboard/**
 
-All 28 EOSC Nodes on one page, in three views:
+All 28 EOSC Nodes on one page, in four views:
 
 - **Map** (opens first): one vertical slice per Node type, from left to right
   e-Infrastructure (EC) with the EU Node, e-Infrastructure, Thematic and
@@ -11,6 +11,8 @@ All 28 EOSC Nodes on one page, in three views:
   (maintainer determination, 2026-12-21);
 - **Circles**: the EU Node at the centre, then rings for the e-Infrastructure,
   Thematic and National Nodes;
+- **Geomap**: a map of Europe, with the national Nodes at the centre of their
+  country and the others at the headquarters of their lead organisation;
 - **List**: one row per Node.
 
 Each Node is coloured by the status of its catalogues. Clicking a
@@ -42,16 +44,26 @@ a line turns amber, with a ⚠, when that run is more than 26 hours old
 apart from a current one.
 
 The Node information pop-up box is in the Map view, as the lower part of the
-e-Infrastructure (EC) slice, and in the bottom left corner of the Circles view: drag a
+e-Infrastructure (EC) slice, and in the bottom left corner of the Circles and Geomap views: drag a
 Node onto it to open everything the dashboard
 knows about that Node (its Landing Page compliance and its catalogues); the
 Node then goes back where it was.
 
-In the Map and Circles views you can drag a Node to move it, or move the
+In the Map, Circles and Geomap views you can drag a Node to move it, or move the
 selected Node with the arrow keys. Your browser keeps the layout of each view
 until you press its "Reset layout".
 
-On the Map and in the Circles, each Node box shows the Node's logo without the
+On the Geomap, where each Node goes is in `config/nodes.yaml`: `country` for the national Nodes,
+`headquarters` (lead organisation, city, coordinates and the page they come from)
+for the others. The lead organisation is the first Coordinating organisation on
+the Node's eosc.eu page, except for Life Sciences Connect, which is placed at the
+ELIXIR Hub (maintainer choice). Several Nodes share a city or do not fit side by side:
+`geomap_shift` sets the box of such a Node aside, a white line joins it to its
+place, and the page pushes apart any boxes that still overlap. The map itself,
+`config/europe_map.json`, is made once by `scripts/europe_map.py` from the
+public-domain borders of Natural Earth; the page loads nothing from other sites.
+
+On the Map, in the Circles and on the Geomap, each Node box shows the Node's logo without the
 part common to all of them ("EOSC Node |"): the images in `web/logos-short/`,
 made from those in `web/logos/` by `scripts/crop_logos.py` (run it with
 `uv run --with pillow python scripts/crop_logos.py` after adding or changing a
@@ -97,7 +109,7 @@ more sections of the pop-ups.
 
 | Source | Where | Used for |
 |---|---|---|
-| `config/nodes.yaml` | this repository | the 28 Nodes: id, name, family (ring), eosc.eu page, Landing Page (row 20 of each Node tab of the Production tracking spreadsheet) |
+| `config/nodes.yaml` | this repository | the 28 Nodes: id, name, family (ring), place on the Geomap, eosc.eu page, Landing Page (row 20 of each Node tab of the Production tracking spreadsheet) |
 | `config/untested_catalogues.yaml` | this repository | catalogues a Node has registered that eosc-catalogues-test does not test yet (none at the moment) |
 | `config/catalogue_reviews.yaml` | this repository | maintainer determinations on catalogue outcomes: the status shown for a catalogue on which the suite only made observations (the observations stay listed, the suite's own status is shown beside it) |
 | eosc-catalogues-test `results/results.json` | `config/sources.yaml` | catalogues per Node, endpoint answers, checks, services, data providers, hosting repositories |
@@ -132,8 +144,8 @@ history does not have; the 30-day window drops them in time.
 
 ## Accessibility
 
-The page aims at WCAG 2.1 AA and is checked with axe-core on the Map, Circles and
-List views and on the pop-ups:
+The page aims at WCAG 2.1 AA and is checked with axe-core on the Map, Circles,
+Geomap and List views and on the pop-ups:
 
 - text contrast at least 4.5:1: where EOSC Lively Green carries white text it is
   deepened to `#007c86`. One exception is kept on purpose: the names of Nodes in
@@ -153,8 +165,8 @@ On screens up to 700 px wide (smartphones) the page switches to a phone layout:
 - the Map is arranged in two vertical blocks, e-Infrastructure (EC), e-Infrastructure and
   Thematic on top and National below, so the Node boxes are about twice as large;
   Nodes moved on a phone are saved apart from the desktop layout;
-- in the Circles view the EOSC Federation logo sits above the circles instead of
-  over them;
+- in the Circles and Geomap views the EOSC Federation logo sits above the drawing
+  instead of over it;
 - the List shows each Node as a card, with its logo across the full width and the
   figures, labelled, in two columns below;
 - in a Node's pop-up and in the Node Explorer the logo stands alone on top and
@@ -332,7 +344,8 @@ external daily job can use in the same order.
 Linux-macOS-installer-runner.sh   install (uv), test, build and serve locally (Ubuntu 24.04, macOS)
 pyproject.toml, uv.lock           package, dependencies, locked versions
 config/nodes.yaml, sources.yaml   Nodes and sources
-src/federation_dashboard/         config, sources (fetch + SHA-256), catalogues (status rules), build,
+config/europe_map.json            the map of the Geomap view
+src/federation_dashboard/         config, sources (fetch + SHA-256), catalogues (status rules), build, geomap,
                                   schedule (when the GitLab scheduler runs the suites)
 web/                              index.html, app.js, style.css, logos
 tests/                            unit tests with a small fixture results.json
