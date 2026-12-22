@@ -56,12 +56,13 @@ Commission's have the same width and one of two heights, one for names on one
 line and one for names on two: a name wider than the box (e.g. METROFOOD-RI, a
 single word) is drawn smaller.
 
-On the Map the names are in medium weight, a little heavier than in the logos,
+On the Map the names are slightly heavier than in the logos,
 to be easier to read, above all those in pink: the images in `web/names-bold/`
-set each `map_name` of `config/nodes.yaml` in Roboto Medium (the logos are in
-Roboto Regular), in the same size and on the same lines.
+set each `map_name` of `config/nodes.yaml` in Roboto at weight 450 (the logos
+are in Roboto Regular, 400; Medium is 500), in the same size and on the same lines.
 After adding or renaming a Node, make them again with
-`uv run --with pillow python scripts/bold_names.py <path to Roboto-Medium.ttf>`.
+`uv run --with pillow python scripts/bold_names.py "<path to Roboto[wdth,wght].ttf>"`
+(the variable Roboto font of Google Fonts; the weight is `WEIGHT` in the script).
 The Circles keep the original logos.
 
 In every view, the names of Nodes in production are written in black and those

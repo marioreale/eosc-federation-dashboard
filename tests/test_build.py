@@ -35,7 +35,7 @@ def test_short_logos_for_the_node_boxes(tmp_path):
 
 
 def test_bold_names_for_the_map(tmp_path):
-    """Every Node has its name in medium weight for the Map (web/names-bold), in the type
+    """Every Node has its name, slightly heavier, for the Map (web/names-bold), in the type
     size of its cropped logo, and the standalone page inlines it."""
     out = build(str(ROOT / "tests/fixtures/results.json"), tmp_path / "dist",
                 compliance_location=str(ROOT / "tests/fixtures/compliance-results.json"))

@@ -140,7 +140,7 @@ def short_logo(node_id: str) -> dict | None:
 
 
 def bold_name(node_id: str) -> dict | None:
-    """The Node's name in medium weight (web/names-bold, made by scripts/bold_names.py),
+    """The Node's name, slightly heavier than in the logo (web/names-bold, made by scripts/bold_names.py),
     drawn in the Node boxes of the Map, with its size in the pixels of
     logos-short; None when there is none."""
     p = WEB / "names-bold" / f"{node_id}.png"

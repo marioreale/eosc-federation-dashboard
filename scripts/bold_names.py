@@ -1,13 +1,14 @@
-"""Set the Node names in medium weight for the Map: config/nodes.yaml -> web/names-bold/<id>.png.
+"""Set the Node names slightly heavier than in the logos for the Map: config/nodes.yaml -> web/names-bold/<id>.png.
 
 The Node logos are pictures set in Roboto Regular, too thin to read easily in
 the small boxes of the Map, above all in pink. This script sets each `map_name`
-in Roboto Medium, the weight between Regular and Bold, in the type size and on
+in Roboto at WEIGHT, between Regular (400) and Medium (500), in the type size and on
 the lines of the cropped logos (web/logos-short, scripts/crop_logos.py). The
 images are SCALE times larger than those, so they stay sharp when the Map is
 enlarged.
-Needs Pillow and the Roboto font (Apache License 2.0), not dependencies of the
-dashboard: uv run --with pillow python scripts/bold_names.py <Roboto-Medium.ttf>
+Needs Pillow and the variable Roboto font (Roboto[wdth,wght].ttf from Google
+Fonts, SIL Open Font License), not dependencies of the dashboard:
+uv run --with pillow python scripts/bold_names.py "Roboto[wdth,wght].ttf"
 """
 from pathlib import Path
 import sys
@@ -19,12 +20,19 @@ from crop_logos import LEADING, LEADING_BY_ID, NODE_PX, OUT as SHORT, ROOT
 
 OUT = ROOT / "web" / "names-bold"
 SCALE = 4  # also NAME_BOLD_SCALE in src/federation_dashboard/build.py
+WEIGHT = 450  # Regular is 400, Medium 500, Bold 700
+
+
+def font_at(path: str, size: int) -> ImageFont.FreeTypeFont:
+    font = ImageFont.truetype(path, size)
+    font.set_variation_by_axes([{b"Weight": WEIGHT}.get(a["name"], a["default"]) for a in font.get_variation_axes()])
+    return font
 
 
 def font_for(path: str) -> ImageFont.FreeTypeFont:
     """The font at the size that makes the word "Node" NODE_PX * SCALE pixels high."""
-    box = ImageFont.truetype(path, 1000).getbbox("Node")
-    return ImageFont.truetype(path, round(1000 * NODE_PX * SCALE / (box[3] - box[1])))
+    box = font_at(path, 1000).getbbox("Node")
+    return font_at(path, round(1000 * NODE_PX * SCALE / (box[3] - box[1])))
 
 
 def lines_of(name: str, two: bool, font: ImageFont.FreeTypeFont) -> list[str]:
