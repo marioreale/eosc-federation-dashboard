@@ -104,9 +104,9 @@ h1, h2 { margin: 0; }
 /* The Nodes box: next to the total, the Nodes in production (black on white) and
    in enrolment (EOSC pink on white), as in the names of the Nodes. Each is a
    button: it shows only those Nodes, as the Production status filter does. */
-.kpis .kpi-by-status { flex-basis: 350px; }
+.kpis .kpi-by-status { flex-basis: 370px; }
 .kpi-nodes .kpi-main { width: auto; }
-.kpi .kpi-nodes { color: inherit; display: flex; align-items: baseline; gap: 12px; }
+.kpi .kpi-nodes { color: inherit; display: flex; align-items: baseline; gap: 32px; }
 .kpi .kpi-status { position: relative; z-index: 1; display: flex; gap: 8px; }
 .kpi-status button { display: flex; align-items: baseline; gap: 5px; padding: 3px 7px; border: 0; border-radius: 3px; background: #fff; color: #040204; font: inherit; font-size: 13px; line-height: 1; white-space: nowrap; cursor: pointer; }
 .kpi-status button:hover { background: #d9f1f3; }
@@ -117,10 +117,11 @@ h1, h2 { margin: 0; }
 .kpi-status .acceptance strong { color: var(--rp-text); }
 @media (max-width: 1400px) {
   .kpi { padding: 14px; }
-  .kpis .kpi-by-status { flex-basis: 335px; }
+  .kpis .kpi-by-status { flex-basis: 350px; }
+  .kpi .kpi-nodes { gap: 26px; }
 }
 @media (max-width: 360px) {
-  .kpi .kpi-nodes { gap: 8px; }
+  .kpi .kpi-nodes { gap: 16px; }
   .kpi-status button { gap: 3px; padding: 3px 5px; font-size: 12px; }
 }
 
