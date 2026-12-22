@@ -45,7 +45,10 @@
     return out;
   }, []);
   const logoSrc = (n) => (n.logo ? (window.EMBEDDED_LOGOS || {})[n.logo] || n.logo : null);
-  const shortLogoSrc = (n) => (n.logo_short ? (window.EMBEDDED_LOGOS || {})[n.logo_short.src] || n.logo_short.src : null);
+  // The picture of a Node's name in its box: in bold on the Map, where the names
+  // are small (names-bold), and the cropped logo in the Circles (logos-short).
+  const nameImage = (n, view) => (view === 'map' && n.name_bold) || n.logo_short;
+  const nameSrc = (n, view) => { const { src } = nameImage(n, view); return (window.EMBEDDED_LOGOS || {})[src] || src; };
   // Node logos on the Map and Circles: viewBox units per pixel of logos-short
   // (the word "Node" of the original logo would be 40 px, so 16 units). All the
   // Node boxes but the European Commission's have the same size: a logo wider
@@ -57,7 +60,7 @@
   const VIEW_SCALE = { map: 1, circles: 1.1 }; // logos and boxes a little larger in the Circles view
   const LOGO_MAX_W_INFRA = { map: 166, circles: 200 };
   const logoSize = (n, view) => {
-    const L = n.logo_short;
+    const L = nameImage(n, view);
     const k = Math.min((twoLines(n) ? LOGO_SCALE_2 : LOGO_SCALE) * VIEW_SCALE[view], (n.family === 'infra' ? LOGO_MAX_W_INFRA[view] : LOGO_W * VIEW_SCALE[view]) / L.w);
     return { lw: L.w * k, lh: L.h * k };
   };
@@ -425,7 +428,7 @@
         // All the cropped logos share one type size (scripts/crop_logos.py), so one
         // scale keeps the names alike; a logo wider than the box is scaled down.
         const { lw, lh } = logoSize(n, view);
-        txt = el('image', { href: shortLogoSrc(n), x: p.x - lw / 2, y: p.y - lh / 2 + PREFIX.dy, width: lw, height: lh, class: `node-logo ${prod}`, ...(prod === 'acceptance' ? { filter: `url(#${view}-pink)` } : {}) }, g);
+        txt = el('image', { href: nameSrc(n, view), x: p.x - lw / 2, y: p.y - lh / 2 + PREFIX.dy, width: lw, height: lh, class: `node-logo ${prod}`, ...(prod === 'acceptance' ? { filter: `url(#${view}-pink)` } : {}) }, g);
         if (n.family === 'infra') {
           w = Math.ceil(lw / 2) + 8;
           h = boxHalfH(lh);

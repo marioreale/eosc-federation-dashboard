@@ -56,6 +56,13 @@ Commission's have the same width and one of two heights, one for names on one
 line and one for names on two: a name wider than the box (e.g. METROFOOD-RI, a
 single word) is drawn smaller.
 
+On the Map the names are in bold, to be easier to read, above all those in pink:
+the images in `web/names-bold/` set each `map_name` of `config/nodes.yaml` in
+Roboto Bold, the typeface of the logos, in the same size and on the same lines.
+After adding or renaming a Node, make them again with
+`uv run --with pillow python scripts/bold_names.py <path to Roboto-Bold.ttf>`.
+The Circles keep the original logos.
+
 In every view, the names of Nodes in production are written in black and those
 still in enrolment in EOSC pink (on the Map and in the Circles, the logo is
 drawn in pink). This comes from the "Node Status" column of the
