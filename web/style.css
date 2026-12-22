@@ -109,9 +109,14 @@ main { padding: 10px 20px 20px; }
 .band-einfra { fill: #005d66; }
 .band-thematic { fill: #003c43; }
 .band-national { fill: #021e22; }
+/* The columns of the Map are livelier than the rings of the Circles, and get
+   gradually darker from left to right. */
+#map .band-einfra { fill: #006871; }
+#map .band-thematic { fill: #00525a; }
+#map .band-national { fill: #00434a; }
 .ring-guide { fill: none; stroke: rgba(255, 255, 255, .10); stroke-dasharray: 4 6; }
 .ring-label.slice-label { font-size: 15px; letter-spacing: .05em; }
-.slice-count { fill: var(--muted); font-size: 13px; }
+.slice-count { fill: #fff; font-size: 13px; } /* at least 4.3:1 on every column */
 .ring-label { fill: var(--rp); font-weight: 700; font-size: 17px; letter-spacing: .08em; text-transform: uppercase; }
 /* Mouse and pen drag the Nodes; fingers do not (a tap opens the Node), so the
    page keeps its usual touch gestures: scrolling and two-finger zoom. */
