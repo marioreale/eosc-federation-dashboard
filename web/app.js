@@ -402,24 +402,123 @@
       const home = new Set(NODES.map((n) => n.country).filter(Boolean));
       const clip = el('clipPath', { id: 'geomap-frame' }, $('defs', svg));
       el('rect', { x: size.x0, y: 0, width: size.w, height: size.h }, clip);
-      const land = el('g', { class: 'geo-land', 'clip-path': 'url(#geomap-frame)' }, svg);
+      const frame = el('g', { class: 'geo-frame', 'clip-path': 'url(#geomap-frame)' }, svg);
+      const land = el('g', { class: 'geo-land' }, frame);
       DATA.europe.countries.forEach((c) => { el('title', {}, el('path', { d: c.d, class: home.has(c.id) ? 'geo-country with-node' : 'geo-country' }, land)).textContent = c.name; });
+      // The pop-up box stays in its corner, over the map, while the map is zoomed.
       if (!PHONE.matches) explorerBox('geomap', svg, 6, size.h - 256, GEO.LEFT, 250);
+      Object.assign(ZOOM, { k: 1, x: 0, y: 0, place: {} });
+      showZoom();
     },
+    layer: (svg) => $('.geo-frame', svg),
     // A dot at the place of each Node and a line from there to its box.
     pins(svg, pos) {
-      const g = el('g', { class: 'geo-pins' }, svg);
+      const g = el('g', { class: 'geo-pins' }, $('.geo-frame', svg));
       NODES.forEach((n) => {
         const p = el('g', { class: 'geo-pin', 'data-node': n.id }, g);
         el('line', { x1: n.geo.x, y1: n.geo.y, x2: pos[n.id].x, y2: pos[n.id].y }, p);
         el('circle', { cx: n.geo.x, cy: n.geo.y, r: 4.5 }, p);
       });
     },
-    moved(n, x, y) {
-      const l = $(`#geomap .geo-pin[data-node="${n.id}"] line`);
-      if (l) { l.setAttribute('x2', x); l.setAttribute('y2', y); }
+    // The box of a Node keeps its distance from its place, in its own scale, so
+    // the Nodes of a crowded area come apart as the map grows under them.
+    scale: () => boxScale(),
+    transform(n, p, dx, dy) {
+      const s = boxScale(), at = onScreen(n.geo), c = { x: at.x + s * (p.x + dx - n.geo.x), y: at.y + s * (p.y + dy - n.geo.y) };
+      const pin = $(`#geomap .geo-pin[data-node="${n.id}"]`);
+      if (pin) {
+        const l = $('line', pin), d = $('circle', pin);
+        l.setAttribute('x1', at.x); l.setAttribute('y1', at.y); l.setAttribute('x2', c.x); l.setAttribute('y2', c.y);
+        d.setAttribute('cx', at.x); d.setAttribute('cy', at.y);
+      }
+      return s === 1 ? `translate(${c.x - p.x} ${c.y - p.y})` : `translate(${c.x} ${c.y}) scale(${s}) translate(${-p.x} ${-p.y})`;
     },
   };
+
+  // ---------- zooming the Geomap ---------------------------------------------
+  // With the mouse wheel (towards the pointer), a double click or the buttons;
+  // dragging the map moves it. The land is drawn k times larger; the Node boxes
+  // grow more slowly. On touch screens two fingers zoom the page, as elsewhere.
+  const ZOOM = { k: 1, x: 0, y: 0, MAX: 8, BOX: 0.35, place: {} };
+  const boxScale = () => ZOOM.k ** ZOOM.BOX;
+  const onScreen = (p) => ({ x: ZOOM.x + ZOOM.k * p.x, y: ZOOM.y + ZOOM.k * p.y });
+
+  function showZoom() {
+    const land = $('#geomap .geo-land');
+    if (!land) return;
+    land.setAttribute('transform', `translate(${ZOOM.x} ${ZOOM.y}) scale(${ZOOM.k})`);
+    land.style.setProperty('--zoom', ZOOM.k);
+    $('#geomap').classList.toggle('zoomed', ZOOM.k > 1);
+    // Greyed out but still focusable, so the keyboard does not lose its place.
+    const grey = { in: ZOOM.k >= ZOOM.MAX, out: ZOOM.k <= 1, all: ZOOM.k <= 1 };
+    Object.entries(grey).forEach(([b, off]) => $(`[data-zoom="${b}"]`).setAttribute('aria-disabled', off));
+    Object.values(ZOOM.place).forEach((f) => f());
+  }
+
+  // Zoom to k, keeping the point c of the drawing where it is, and never show
+  // anything beyond the edges of the map.
+  function zoomTo(k, c, dx = 0, dy = 0) {
+    const V = VIEWS.geomap, k1 = Math.min(Math.max(k, 1), ZOOM.MAX), f = k1 / ZOOM.k;
+    const x = c.x - (c.x - ZOOM.x) * f + dx, y = c.y - (c.y - ZOOM.y) * f + dy;
+    ZOOM.k = k1;
+    ZOOM.x = Math.min(Math.max(x, (V.x0 + V.w) * (1 - k1)), V.x0 * (1 - k1));
+    ZOOM.y = Math.min(Math.max(y, V.h * (1 - k1)), 0);
+    $('#tooltip').hidden = true;
+    showZoom();
+  }
+
+  function setupZoom() {
+    const svg = $('#geomap'), V = VIEWS.geomap;
+    const point = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const middle = () => ({ x: V.x0 + V.w / 2, y: V.h / 2 });
+    let last = 0, scrolled = -1000;
+    window.addEventListener('scroll', (e) => { scrolled = e.timeStamp; }, { passive: true });
+    svg.addEventListener('wheel', (e) => {
+      const px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+      const stuck = px < 0 ? ZOOM.k >= ZOOM.MAX : ZOOM.k <= 1;
+      // With the whole map in view, turning the wheel back scrolls the page, but
+      // not in the same movement that zoomed out.
+      if (!px || (stuck && !e.ctrlKey && e.timeStamp - last > 300)) return;
+      // A page scroll that brings the map under the pointer goes on as a scroll.
+      if (!e.ctrlKey && e.timeStamp - scrolled < 200 && e.timeStamp - last > 300) return;
+      e.preventDefault();
+      last = e.timeStamp;
+      if (!stuck && !svg.querySelector('.dragging')) zoomTo(ZOOM.k * Math.exp(-Math.min(Math.max(px, -200), 200) * (e.ctrlKey ? 0.01 : 0.002)), point(e));
+    }, { passive: false });
+    const onMap = (e) => !e.target.closest('.node, .info-box');
+    svg.addEventListener('dblclick', (e) => { if (onMap(e)) zoomTo(ZOOM.k * 2, point(e)); });
+    document.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+      zoomTo({ in: ZOOM.k * 1.6, out: ZOOM.k / 1.6, all: 1 }[b.dataset.zoom], middle());
+    }));
+    svg.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.button !== 0 || ZOOM.k <= 1 || !onMap(e)) return;
+      let at = point(e);
+      const move = (m) => {
+        if (m.pointerId !== e.pointerId) return;
+        if (!(m.buttons & 1)) { end(); return; }
+        const to = point(m);
+        zoomTo(ZOOM.k, to, to.x - at.x, to.y - at.y);
+        at = to;
+      };
+      const end = () => {
+        svg.classList.remove('panning');
+        window.removeEventListener('pointermove', move);
+        ['pointerup', 'pointercancel', 'blur'].forEach((t) => window.removeEventListener(t, end));
+      };
+      svg.classList.add('panning');
+      window.addEventListener('pointermove', move);
+      ['pointerup', 'pointercancel', 'blur'].forEach((t) => window.addEventListener(t, end));
+    });
+    // A Node reached with the keyboard is brought into view.
+    svg.addEventListener('focusin', (e) => {
+      const g = e.target.closest('.node');
+      if (!g || ZOOM.k <= 1 || !g.matches(':focus-visible')) return;
+      const r = $('.disc', g).getBoundingClientRect(), c = point({ clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 });
+      const m = 90, D = DROP.geomap;
+      if (c.x > V.x0 + m && c.x < V.x0 + V.w - m && c.y > m && c.y < V.h - m && !(D && c.x < D.x + D.w + m && c.y > D.y - m)) return;
+      zoomTo(ZOOM.k, c, middle().x - c.x, middle().y - c.y);
+    });
+  }
 
   // ---------- Node information pop-up box ---------------------------------
   // A drop target in the Map view (under the EEN) and in the Circles and Geomap
@@ -489,10 +588,11 @@
     V.background(svg, size);
     const pos = V.pos();
     if (V.pins) V.pins(svg, pos);
+    const layer = V.layer ? V.layer(svg) : svg;
     const boxSize = boxSizes(view);
     NODES.forEach((n) => {
       const p = pos[n.id], r = n.family === 'infra' ? R_HUB : R, st = n.catalogues.status;
-      const g = el('g', { class: 'node', id: `${view}-node-${n.id}`, 'data-node': n.id, tabindex: 0, role: 'button', 'aria-label': `${n.name}: ${STATUS[st].label}` }, svg);
+      const g = el('g', { class: 'node', id: `${view}-node-${n.id}`, 'data-node': n.id, tabindex: 0, role: 'button', 'aria-label': `${n.name}: ${STATUS[st].label}` }, layer);
       // A square-cornered rectangle per Node holding its logo without the
       // common "EOSC Node |" part (logos-short), or its name when there is no logo.
       // Names of Nodes still in enrolment are drawn in EOSC pink, those in production in black.
@@ -533,6 +633,7 @@
       }
       el('title', {}, g).textContent = n.name;
       draggable(view, svg, g, n, p);
+      if (view === 'geomap') ZOOM.place[n.id] = () => { const o = offsets.geomap[n.id] || { x: 0, y: 0 }; g.setAttribute('transform', V.transform(n, p, o.x, o.y)); };
       g.addEventListener('click', () => { if (g.dataset.dragged) { delete g.dataset.dragged; return; } openNode(n.id); });
       g.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNode(n.id); return; }
@@ -572,8 +673,7 @@
     dy = Math.min(Math.max(dy, 20 - p.y), V.h - 20 - p.y);
     if (dx || dy) offsets[view][n.id] = { x: Math.round(dx), y: Math.round(dy) };
     else delete offsets[view][n.id];
-    g.setAttribute('transform', `translate(${dx} ${dy})`);
-    if (V.moved) V.moved(n, p.x + dx, p.y + dy);
+    g.setAttribute('transform', V.transform ? V.transform(n, p, dx, dy) : `translate(${dx} ${dy})`);
   }
 
   // A Node moves only while the left mouse button (or a finger) is held down:
@@ -584,6 +684,7 @@
     if (o) moveNode(view, g, n, p, o.x, o.y);
     let start = null, last = null;
     const point = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const home = g.parentNode, scale = VIEWS[view].scale || (() => 1);
     const end = () => {
       if (!start) return;
       window.removeEventListener('pointermove', move);
@@ -592,6 +693,7 @@
       window.removeEventListener('blur', end);
       if (g.classList.contains('dragging')) {
         g.classList.remove('dragging');
+        if (g.parentNode !== home) home.appendChild(g);
         g.dataset.dragged = '1'; // swallow the click that follows the release
         setTimeout(() => delete g.dataset.dragged, 0);
         const box = $(`#${view}-info-box`);
@@ -621,14 +723,14 @@
       last = at;
       const box = $(`#${view}-info-box`);
       if (box) box.classList.toggle('over', inDrop(view, at));
-      moveNode(view, g, n, p, at.x - start.x, at.y - start.y);
+      moveNode(view, g, n, p, start.from.x + (at.x - start.x) / scale(), start.from.y + (at.y - start.y) / scale());
     };
     g.addEventListener('pointerdown', (e) => {
       // Fingers do not drag: a tap opens the Node, and two fingers zoom the page.
       if (e.pointerType === 'touch') return;
       if (e.button !== 0 || !e.isPrimary) return;
       const at = point(e), cur = offsets[view][n.id] || { x: 0, y: 0 };
-      start = { x: at.x - cur.x, y: at.y - cur.y, cx: e.clientX, cy: e.clientY, id: e.pointerId, from: { ...cur } };
+      start = { x: at.x, y: at.y, cx: e.clientX, cy: e.clientY, id: e.pointerId, from: { ...cur } };
       last = null;
       // Listen on the window so a release outside the Node still ends the drag.
       window.addEventListener('pointermove', move);
@@ -641,7 +743,7 @@
   function resetLayout(view) {
     offsets[view] = {};
     saveOffsets(view);
-    if (VIEWS[view].moved) { renderGraph(view); apply(); return; } // the lines go back too
+    if (view === 'geomap') { showZoom(); return; } // the lines go back too
     $(VIEWS[view].svg).querySelectorAll('.node').forEach((g) => g.removeAttribute('transform'));
   }
 
@@ -1071,6 +1173,7 @@
       $(`.reset-layout[data-reset="${v}"]`).addEventListener('click', () => resetLayout(v));
       saveOffsets(v);
     });
+    setupZoom();
     renderList();
     apply();
     // Computer and phone layouts: draw the graph views again when the screen

@@ -53,6 +53,12 @@ In the Map, Circles and Geomap views you can drag a Node to move it, or move the
 selected Node with the arrow keys. Your browser keeps the layout of each view
 until you press its "Reset layout".
 
+The Geomap can be zoomed with the mouse wheel (towards the pointer), a double click or
+the buttons in its top right corner, up to 8 times; drag the map to move around. The
+Node boxes grow more slowly than the map, so crowded Nodes come apart. "Whole map" goes
+back to the start; with the whole map in view, turning the wheel back scrolls the page.
+On touch screens two fingers zoom the page, as in the other views.
+
 On the Geomap, where each Node goes is in `config/nodes.yaml`: `country` for the national Nodes,
 `headquarters` (lead organisation, city, coordinates and the page they come from)
 for the others. The lead organisation is the first Coordinating organisation on
@@ -154,7 +160,8 @@ Geomap and List views and on the pop-ups:
   (maintainer determination, 2026-12-20); this is the only contrast finding axe-core
   reports;
 - everything works from the keyboard: a "Skip to the Nodes" link, Tab to each
-  Node and Enter or Space to open it, arrow keys to move it; a pop-up keeps the
+  Node and Enter or Space to open it, arrow keys to move it, buttons to zoom the Geomap, which
+  follows the selected Node; a pop-up keeps the
   focus inside, closes with Escape and gives the focus back to what opened it;
 - the 30-day strip of each catalogue has a text equivalent for screen readers;
 - animations and transitions are off when the system asks for reduced motion.

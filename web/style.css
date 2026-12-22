@@ -225,7 +225,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; max-height: 240px; overflow: a
 
 /* Geomap: Europe in EOSC greens on black. Countries with a national Node are livelier. */
 #geomap { background: #000; }
-.geo-country { fill: #00454b; stroke: #000; stroke-width: 1.2; stroke-linejoin: round; }
+.geo-country { fill: #00454b; stroke: #000; stroke-width: calc(1.2px / var(--zoom, 1)); stroke-linejoin: round; }
 .geo-country.with-node { fill: #008691; }
 .geo-key { white-space: nowrap; }
 .geo-swatch { display: inline-block; width: .85em; height: .85em; margin-right: .35em; vertical-align: -.08em; background: #00454b; border: 1px solid #fff; }
@@ -233,6 +233,15 @@ details ul { margin: 6px 0 0; padding-left: 18px; max-height: 240px; overflow: a
 .geo-pin line { stroke: #fff; stroke-width: 1.4; }
 .geo-pin circle { fill: #fff; stroke: #000; stroke-width: 1.5; }
 .geo-pin.dim { opacity: .15; }
+/* Zooming the Geomap: wheel and drag with the mouse, or these buttons. */
+.zoom-frame { position: relative; }
+#geomap.zoomed { cursor: move; }
+#geomap.panning, #geomap.panning .node { cursor: grabbing; }
+.zoom-buttons { position: absolute; right: 10px; top: 10px; display: flex; gap: 4px; }
+.zoom-buttons button { min-width: 34px; height: 34px; padding: 0 10px; border: 1px solid #fff; border-radius: 4px; background: #040204; color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+.zoom-buttons button:hover { background: #007c86; }
+.zoom-buttons button:focus-visible { outline: 3px solid var(--svc); outline-offset: 2px; }
+.zoom-buttons button[aria-disabled="true"] { background: #040204; color: #8a8a8a; border-color: #8a8a8a; cursor: default; }
 
 /* Node information pop-up box: the lower part of the Infrastructure slice on the Map. */
 .info-box-bg { fill: #00454b; }
@@ -295,7 +304,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; max-height: 240px; overflow: a
    name and logo, then its figures, each with its label. */
 .touch-only { display: none; }
 @media (hover: none) and (pointer: coarse) {
-  .mouse-only { display: none; }
+  .mouse-only, .zoom-buttons { display: none; }
   .touch-only { display: inline; }
 }
 @media (max-width: 700px) {
