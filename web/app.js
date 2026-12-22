@@ -1066,7 +1066,7 @@
     const s = DATA.suites.catalogues, t = s.totals, L = s.lists || {};
     const byName = (a, b) => a.name.localeCompare(b.name);
     const nodeRows = (ns) => ns.sort(byName).map((n) => [nodeLink(n.id), esc(typeLabel(n)),
-      n.production_status === 'acceptance' ? 'Enrolment' : 'Production',
+      n.production_status === 'acceptance' ? '<span class="enrolment">Enrolment</span>' : 'Production',
       fmt(n.catalogues.catalogues.length) || '–', `<span class="status ${n.catalogues.status}">${esc(n.catalogues.status)}</span>`]);
     const nodeHead = ['Node', 'Type', 'Production status', 'Catalogues tested', 'Catalogue status'];
     if (key === 'nodes') return { title: `EOSC Nodes (${NODES.length})`, head: nodeHead, rows: nodeRows([...NODES]) };

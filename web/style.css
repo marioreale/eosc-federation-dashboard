@@ -97,6 +97,7 @@ h1, h2 { margin: 0; }
 .list-table tr { cursor: default; }
 .list-table td { vertical-align: top; }
 .list-table .num { display: block; max-width: 60px; text-align: right; font-variant-numeric: tabular-nums; }
+.list-table .enrolment { color: var(--rp); } /* EOSC Mild Pink, as the names of these Nodes in the views */
 .list-table .link-btn { padding: 0; font-size: inherit; text-align: left; }
 .kpi b { display: block; font-size: 31.2px; font-weight: 700; }
 .kpi span { color: var(--muted); font-size: 13px; }
