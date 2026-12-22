@@ -662,7 +662,7 @@
 
   function saveOffsets(view) {
     try { localStorage.setItem(layoutKey(view), JSON.stringify(offsets[view])); } catch (e) { /* storage not available */ }
-    // The link always stays in the hint; it is greyed out while nothing has moved.
+    // The link always stays in the hint; only outlined while nothing has moved.
     $(`.reset-layout[data-reset="${view}"]`).disabled = !Object.keys(offsets[view]).length;
   }
 

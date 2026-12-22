@@ -112,6 +112,10 @@ main { padding: 10px 20px 20px; }
 .graph { width: 100%; max-height: 82vh; display: block; user-select: none; -webkit-user-select: none; }
 .link-btn { background: none; border: 0; padding: 0 0 0 8px; color: var(--svc-ink); font: inherit; cursor: pointer; text-decoration: underline; }
 .link-btn:disabled { color: var(--faint); text-decoration: none; cursor: default; }
+/* "Reset layout": a small yellow button; only its outline is yellow while nothing has moved. */
+.reset-layout { margin-left: 8px; padding: 1px 10px; border: 1px solid #ffd23f; border-radius: 4px; background: #ffd23f; color: #040204; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.reset-layout:hover:enabled { background: #ffe38a; }
+.reset-layout:disabled { background: none; color: #ffd23f; }
 /* Notice under the map: the EOSC EU Node is not in the catalogue suite. */
 .een-note { margin: 8px auto 0; max-width: 760px; padding: 8px 12px; font-size: 13px; color: var(--muted); background: var(--card); border-left: 4px solid #003399; border-radius: 4px; }
 .hint { text-align: center; color: var(--faint); font-size: 13px; margin: 4px 0 0; }
