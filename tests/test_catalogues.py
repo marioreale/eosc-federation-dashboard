@@ -72,6 +72,23 @@ def test_federation_lists_join_providers_to_nodes():
     assert out["lists"]["hosting_repositories"] == [] and out["lists"]["hosting_notes"] == ["n"]
 
 
+def test_total_records_adds_each_provider_once_and_names_what_is_missing():
+    def rpc(name, note=""):
+        return {"id": name.lower(), "node": "eudat", "name": name, "type": "research-product-catalogue", "note": note,
+                "protocol": "oai-pmh", "endpoint": "https://x.example/oai", "probe": {"outcome": "pass"}}
+    results = {"catalogues": [rpc("A", "all of A"), rpc("B"), rpc("C")],
+               "repository_summary": {"total": {"count": 3, "repositories": [
+                   {"name": "P", "records": 100, "records_from": "A",
+                    "found_by": [{"catalogue": "A", "records": 100}, {"catalogue": "B", "records": 7}]},
+                   {"name": "Q", "records": 5, "records_from": "B", "found_by": [{"catalogue": "B", "records": 5}]},
+                   {"name": "R", "records": None, "found_by": [{"catalogue": "C"}]}]}}}
+    out = catalogues.summarise(results, [{"id": "eudat"}])
+    assert out["totals"]["records"] == 105
+    assert out["lists"]["records_note"] == "all of A" and out["lists"]["records_missing"] == ["C"]
+    empty = catalogues.summarise({"catalogues": []}, [{"id": "eudat"}])
+    assert empty["totals"]["records"] is None and empty["lists"]["records_missing"] == []
+
+
 REVIEW = {"eudat-rpc": {"catalogue": "eudat-rpc", "status": "pass", "date": "2026-12-17",
                         "note": "baseURL is fine"},
           "dto-svc": {"catalogue": "dto-svc", "status": "pass", "date": "2026-12-17",

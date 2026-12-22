@@ -129,6 +129,7 @@
       [t.services, 'services listed', 'services'],
       [t.unique_data_providers, 'unique data providers', 'data-providers'],
       [t.unique_hosting_repositories, 'hosting repositories', 'hosting-repositories'],
+      [t.records, 'records in total, from all data providers', 'records'],
     ];
     // Each total opens a pop-up listing the elements it counts.
     $('#kpis').innerHTML = k.map(([v, l, key]) =>
@@ -897,6 +898,20 @@
           `<a href="${esc(docsUrl(s.repository, 'docs/README.md#5-repositories'))}" target="_blank" rel="noopener">How both are counted</a>.`,
       ],
       head: ['Data provider', 'Records', 'Found by Node', 'Catalogue'], rows: repoRows(L.data_providers, false) };
+    if (key === 'records') {
+      const list = [...(L.data_providers || [])].sort((a, b) => (b.records || 0) - (a.records || 0) || byName(a, b));
+      const pct = (v) => { const p = 100 * v / t.records; return p < 0.1 ? '<0.1%' : `${p.toFixed(1)}%`; };
+      const top = list[0], missing = L.records_missing || [];
+      const explain = ['<b>How it is counted:</b> the sum of the records of all the unique data providers found by eosc-catalogues-test. ' +
+        'A data provider found by several catalogues is added once. The same record held by two data providers is counted twice.'];
+      // One provider can outweigh all the others: say so, with the suite's own note on its catalogue.
+      if (top && top.records > t.records / 2) explain.push(`<b>${esc(top.name)}</b> alone gives ${fmt(top.records)} records (${pct(top.records)}); ` +
+        `all the other data providers together give ${fmt(t.records - top.records)}.${L.records_note ? ` Note of the test suite on this catalogue: “${esc(L.records_note)}”` : ''}`);
+      if (missing.length) explain.push(`<b>Not in this total:</b> ${missing.map(esc).join(', ')} gave no record count in this run.`);
+      return { title: `Records in total (${fmt(t.records)})`, explain,
+        head: ['Data provider', 'Records', 'Share', 'Found by Node', 'Catalogue'],
+        rows: list.map((r) => { const c = repoRows([r], false)[0]; return [c[0], c[1], r.records != null ? pct(r.records) : '–', c[2], c[3]]; }) };
+    }
     if (key === 'hosting-repositories') return { title: `Hosting repositories (${fmt(t.unique_hosting_repositories)})`,
       intro: 'Repositories hosting the research products, each counted once across the Federation.',
       notes: L.hosting_notes || [],

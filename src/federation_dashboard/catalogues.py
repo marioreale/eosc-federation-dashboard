@@ -128,6 +128,7 @@ def summarise(results: dict, nodes: list[dict], untested: list[dict] | None = No
         "services": sum(s["counts"]["services"] for s in summaries.values()),
         "unique_data_providers": rs.get("count"),
         "unique_hosting_repositories": hs.get("count"),
+        "records": _total_records(rs.get("repositories", [])),
         "status": dict(Counter(s["status"] for s in summaries.values())),
         "untested_catalogues": sum(len(v) for v in pending.values()),
         "nodes_with_untested": sum(1 for v in pending.values() if v),
@@ -140,9 +141,32 @@ def summarise(results: dict, nodes: list[dict], untested: list[dict] | None = No
     cat_node = {c["name"]: c["node"] for c in results.get("catalogues", [])}
     lists = {"data_providers": _federation_list(rs.get("repositories", []), cat_node),
              "hosting_repositories": _federation_list(hs.get("repositories", []), cat_node),
-             "hosting_notes": list(hs.get("notes", []))}
+             "hosting_notes": list(hs.get("notes", [])),
+             **_records_context(rs.get("repositories", []), results.get("catalogues", []))}
     return {"nodes": summaries, "totals": totals, "lists": lists, "run": run,
             "unmatched_nodes": sorted(set(unmatched))}
+
+
+def _total_records(reps: list[dict]) -> int | None:
+    """Sum of the records of the unique data providers; None if no count is known.
+
+    A provider found by several catalogues is one entry of the list, so its
+    records are added once.
+    """
+    counts = [r["records"] for r in reps if r.get("records") is not None]
+    return sum(counts) if counts else None
+
+
+def _records_context(reps: list[dict], catalogues: list[dict]) -> dict:
+    """What a reader needs to interpret the total: the suite's own note on the
+    catalogue behind the largest count, and the Research Product Catalogues
+    that gave no count in this run (their records are missing from the total)."""
+    counted = [r for r in reps if r.get("records") is not None]
+    top = max(counted, key=lambda r: r["records"], default=None)
+    notes = {c["name"]: c.get("note") or "" for c in catalogues}
+    found = {f.get("catalogue") for r in counted for f in r.get("found_by", [])}
+    return {"records_note": notes.get(top.get("records_from"), "") if top else "",
+            "records_missing": sorted(c["name"] for c in catalogues if c["type"] == RPC and c["name"] not in found)}
 
 
 def _federation_list(reps: list[dict], cat_node: dict[str, str]) -> list[dict]:
