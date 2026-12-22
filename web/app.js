@@ -45,7 +45,7 @@
     return out;
   }, []);
   const logoSrc = (n) => (n.logo ? (window.EMBEDDED_LOGOS || {})[n.logo] || n.logo : null);
-  // The picture of a Node's name in its box: in bold on the Map, where the names
+  // The picture of a Node's name in its box: in medium weight on the Map, where the names
   // are small (names-bold), and the cropped logo in the Circles (logos-short).
   const nameImage = (n, view) => (view === 'map' && n.name_bold) || n.logo_short;
   const nameSrc = (n, view) => { const { src } = nameImage(n, view); return (window.EMBEDDED_LOGOS || {})[src] || src; };

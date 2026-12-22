@@ -1,12 +1,13 @@
-"""Set the Node names in bold for the Map: config/nodes.yaml -> web/names-bold/<id>.png.
+"""Set the Node names in medium weight for the Map: config/nodes.yaml -> web/names-bold/<id>.png.
 
 The Node logos are pictures set in Roboto Regular, too thin to read easily in
 the small boxes of the Map, above all in pink. This script sets each `map_name`
-in Roboto Bold, the same typeface, in the type size and on the lines of the
-cropped logos (web/logos-short, scripts/crop_logos.py). The images are SCALE
-times larger than those, so they stay sharp when the Map is enlarged.
+in Roboto Medium, the weight between Regular and Bold, in the type size and on
+the lines of the cropped logos (web/logos-short, scripts/crop_logos.py). The
+images are SCALE times larger than those, so they stay sharp when the Map is
+enlarged.
 Needs Pillow and the Roboto font (Apache License 2.0), not dependencies of the
-dashboard: uv run --with pillow python scripts/bold_names.py <Roboto-Bold.ttf>
+dashboard: uv run --with pillow python scripts/bold_names.py <Roboto-Medium.ttf>
 """
 from pathlib import Path
 import sys
