@@ -82,7 +82,7 @@ h1, h2 { margin: 0; }
 .list-table td { vertical-align: top; }
 .list-table .num { display: block; max-width: 60px; text-align: right; font-variant-numeric: tabular-nums; }
 .list-table .link-btn { padding: 0; font-size: inherit; text-align: left; }
-.kpi b { display: block; font-size: 26px; font-weight: 700; }
+.kpi b { display: block; font-size: 31.2px; font-weight: 700; }
 .kpi span { color: var(--muted); font-size: 13px; }
 
 .layout { display: grid; grid-template-columns: 280px 1fr; min-height: 70vh; }
