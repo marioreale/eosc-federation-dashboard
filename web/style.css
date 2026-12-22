@@ -32,7 +32,7 @@ h1, h2 { margin: 0; }
 
 /* The subtitle stays on one line down to about 1000px: under the title on wide
    screens, under logo and title on laptops, on a row of its own on tablets. */
-.top { display: grid; grid-template: "logo title suites" auto "logo sub fresh" auto / auto 1fr auto; gap: 6px 18px; align-items: center; padding: 16px 28px; border-bottom: 3px solid var(--svc); }
+.top { display: grid; grid-template: "logo title suites" auto ". sub fresh" auto / auto 1fr auto; gap: 6px 18px; align-items: center; padding: 16px 28px; border-bottom: 3px solid var(--svc); }
 .fed-logo { height: 50.6px; background: #fff; padding: 4.4px 8.8px; }
 .fed-logo-link { grid-area: logo; justify-self: start; display: inline-flex; line-height: 0; }
 .fed-logo-link:focus-visible { outline: 3px solid #008691; outline-offset: 2px; }
@@ -101,20 +101,26 @@ h1, h2 { margin: 0; }
 .kpi b { display: block; font-size: 31.2px; font-weight: 700; }
 .kpi span { color: var(--muted); font-size: 13px; }
 /* The Nodes box: next to the total, the Nodes in production (black on white) and
-   in enrolment (EOSC pink on white), as in the names of the Nodes. */
-.kpi[data-kpi="nodes"] { flex-basis: 345px; }
+   in enrolment (EOSC pink on white), as in the names of the Nodes. Each is a
+   button: it shows only those Nodes, as the Production status filter does. */
+.kpis .kpi-by-status { flex-basis: 350px; }
+.kpi-nodes .kpi-main { width: auto; }
 .kpi .kpi-nodes { color: inherit; display: flex; align-items: baseline; gap: 12px; }
-.kpi .kpi-status { display: flex; gap: 6px; }
-.kpi .kpi-status > span { display: flex; align-items: baseline; gap: 5px; padding: 3px 7px; border-radius: 3px; background: #fff; color: #040204; font-size: 13px; line-height: 1; white-space: nowrap; }
+.kpi .kpi-status { position: relative; z-index: 1; display: flex; gap: 8px; }
+.kpi-status button { display: flex; align-items: baseline; gap: 5px; padding: 3px 7px; border: 0; border-radius: 3px; background: #fff; color: #040204; font: inherit; font-size: 13px; line-height: 1; white-space: nowrap; cursor: pointer; }
+.kpi-status button:hover { background: #d9f1f3; }
+.kpi-status button.on { box-shadow: 0 0 0 2px var(--bg-2), 0 0 0 5px var(--svc-ink); }
+.kpi-status button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.kpi-status button.on:focus-visible { outline-offset: 6px; }
 .kpi-status strong { font-size: 31.2px; } /* as large as the total beside them */
 .kpi-status .acceptance strong { color: var(--rp-text); }
 @media (max-width: 1400px) {
   .kpi { padding: 14px; }
-  .kpi[data-kpi="nodes"] { flex-basis: 330px; }
+  .kpis .kpi-by-status { flex-basis: 335px; }
 }
 @media (max-width: 360px) {
   .kpi .kpi-nodes { gap: 8px; }
-  .kpi .kpi-status > span { gap: 3px; padding: 3px 5px; font-size: 12px; }
+  .kpi-status button { gap: 3px; padding: 3px 5px; font-size: 12px; }
 }
 
 .layout { display: grid; grid-template-columns: 280px 1fr; min-height: 70vh; }

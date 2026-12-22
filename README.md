@@ -24,7 +24,8 @@ Node opens a pop-up with:
 
 The boxes above the views give the Federation totals, and each opens the list
 behind it. The first one, on the left, also gives the Nodes in production and those
-in enrolment; the other totals come from the Nodes in production only. The last one,
+in enrolment: two buttons that show only those Nodes in the views, the same as the
+"Production status" filter (a second click shows them all again). The other totals come from the Nodes in production only. The last one,
 on the right, is the total number of records: the sum
 of the records of all the unique data providers found by eosc-catalogues-test,
 each added once. Its pop-up lists the providers by number of records with their

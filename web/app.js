@@ -137,15 +137,19 @@
     // The records box has a second link, to the records of each Node: two buttons
     // cannot be nested, so the first one is stretched over the whole box instead.
     const more = '<span class="kpi-more">Show the list</span>';
-    // The Nodes box also says how many are in production and how many in enrolment.
+    // The Nodes box also says how many are in production and how many in enrolment:
+    // two buttons that filter the views, as the Production status chips do.
     const enrolling = NODES.filter((n) => n.production_status === 'acceptance').length;
-    const nodesByStatus = (v) => `<span class="kpi-nodes"><b>${fmt(v)}</b><span class="kpi-status">` +
-      `<span class="production"><strong>${fmt(v - enrolling)}</strong> in production</span> ` +
-      `<span class="acceptance"><strong>${fmt(enrolling)}</strong> in enrolment</span></span></span>`;
+    const statusBtn = (st, count, label) => `<button type="button" class="${st}" data-production="${st}" aria-pressed="false" title="Show only the Nodes ${label}">` +
+      `<strong>${fmt(count)}</strong> ${label}</button>`;
+    const nodesBox = ([v, l, key]) => '<div class="kpi kpi-two kpi-by-status"><div class="kpi-nodes">' +
+      `<button type="button" class="kpi-main" data-kpi="${key}" title="List them" aria-label="${fmt(v)} ${esc(l)}: show the list"><b>${fmt(v)}</b></button>` +
+      `<div class="kpi-status" role="group" aria-label="Show only the Nodes">${statusBtn('production', v - enrolling, 'in Production')}${statusBtn('acceptance', enrolling, 'in Enrolment')}</div></div>` +
+      `<span>${esc(l)}</span>${more}</div>`;
     const box = ([v, l, key], cls, link) =>
-      `<button type="button" class="${cls}" data-kpi="${key}" title="List them">${key === 'nodes' ? nodesByStatus(v) : `<b>${fmt(v)}</b>`}<span>${esc(l)}</span>${link}</button>`;
+      `<button type="button" class="${cls}" data-kpi="${key}" title="List them"><b>${fmt(v)}</b><span>${esc(l)}</span>${link}</button>`;
     const perNode = (s.lists && s.lists.records_per_node || []).length > 0;
-    $('#kpis').innerHTML = k.map((x) => x[2] === 'records' && perNode
+    $('#kpis').innerHTML = k.map((x) => x[2] === 'nodes' ? nodesBox(x) : x[2] === 'records' && perNode
       ? `<div class="kpi kpi-two">${box(x, 'kpi-main', '')}<div class="kpi-links">${more}` +
         '<button type="button" class="kpi-more kpi-second" data-kpi="records-per-node" title="Records of each Node">Records per Node</button></div></div>'
       : box(x, 'kpi', more)).join('');
@@ -212,10 +216,18 @@
       '<li><span class="ring"></span>Has registered catalogues not tested yet</li><li>Number on a Node: catalogues tested</li><li>Node types: Map slices from left to right: e-Infrastructure (EC), e-Infrastructure, Thematic, National; Circles rings from the centre: European Commission, e-Infrastructure, Thematic, National</li>';
     // Production status, from the Production Checklist for EOSC Nodes; the
     // swatch repeats the colour the Node name has on the map.
-    const PROD = { production: 'In production', acceptance: 'In enrolment' };
+    const PROD = { production: 'In Production', acceptance: 'In Enrolment' };
     $('#production-chips').innerHTML = Object.keys(PROD).map((s) =>
-      `<button type="button" class="chip" data-production="${s}"><span class="name-swatch ${s}">Name</span>${PROD[s]} (${NODES.filter((n) => (n.production_status || 'production') === s).length})</button>`).join('');
-    document.querySelectorAll('[data-production]').forEach((b) => b.addEventListener('click', () => toggle(state.production, b.dataset.production, b)));
+      `<button type="button" class="chip" data-production="${s}" aria-pressed="false"><span class="name-swatch ${s}">Name</span>${PROD[s]} (${NODES.filter((n) => (n.production_status || 'production') === s).length})</button>`).join('');
+    document.querySelectorAll('[data-production]').forEach((b) => b.addEventListener('click', () => {
+      toggle(state.production, b.dataset.production, b);
+      // The chip and the button in the Nodes box at the top are always alike.
+      document.querySelectorAll('[data-production]').forEach((x) => {
+        const on = state.production.has(x.dataset.production);
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', on);
+      });
+    }));
     document.querySelectorAll('[data-family]').forEach((b) => b.addEventListener('click', () => toggle(state.families, b.dataset.family, b)));
     document.querySelectorAll('[data-status]').forEach((b) => b.addEventListener('click', () => toggle(state.statuses, b.dataset.status, b)));
     const u = $('[data-untested]');
