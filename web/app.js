@@ -15,7 +15,7 @@
   // e-Infrastructure, Thematic and National.
   const RINGS = { infra: 0, einfra: 185, thematic: 330, national: 480 };
   const SIZE = 1100, C = SIZE / 2, R = 30, R_HUB = 42;
-  const CIRCLES_LEFT = 280; // margin left of the circles, in the Circles view, holding the Node information pop-up box
+  const CIRCLES_LEFT = 280; // margin left of the circles, in the Circles view, holding the Node Information Explorer
   // The central Node (European Commission) has a blue outline, whatever its catalogue status.
   const HUB_BLUE = '#003399';
 
@@ -249,11 +249,11 @@
   const SLICE_COLS = { infra: 1, einfra: 1, thematic: 2, national: 3 };
   // Relative slice widths: the one-column slices are a little wider, so their titles fit.
   const SLICE_W = { infra: 1.3, einfra: 1.3, thematic: 2, national: 3 };
-  const FLAT = { W: 1200, TOP: 78, ROW: 96, GAP: 10, PAD: 10, BOX_GAP: 50 }; // BOX_GAP: EEN band to the pop-up box, about 1 cm more than GAP on screen
+  const FLAT = { W: 1200, TOP: 78, ROW: 96, GAP: 10, PAD: 10, BOX_GAP: 50 }; // BOX_GAP: EEN band to the Node Information Explorer, about 1 cm more than GAP on screen
   // Phones (narrow screens): the Map comes in two blocks, one above the other,
   // Infrastructure, e-Infrastructure and Thematic on top and National under
   // them, in a narrower drawing, so the Node boxes and logos come out about
-  // twice as large. The Circles view drops its left margin (no pop-up box) for
+  // twice as large. The Circles view drops its left margin (no Node Information Explorer) for
   // the same reason. Fingers do not move Nodes: a tap opens the Node, and two
   // fingers zoom the page as usual.
   const PHONE = window.matchMedia('(max-width: 700px)');
@@ -349,7 +349,7 @@
         FAMILIES.forEach((f) => {
           const s = sl[f];
           // The Infrastructure slice holds one Node (the EEN): its band stops
-          // under it, and the Node information pop-up box fills the rest (not
+          // under it, and the Node Information Explorer fills the rest (not
           // on phones, where fingers do not drag Nodes).
           const h = f === 'infra' && !PHONE.matches ? FLAT.TOP + FLAT.ROW + FLAT.PAD : s.h;
           el('rect', { x: s.x, y: s.y, width: s.w, height: h, class: `band band-${f}` }, svg);
@@ -369,7 +369,7 @@
     },
     circles: {
       svg: '#circles', key: 'eosc-federation-dashboard:map-layout', pos: circlePositions, // the key of the former Map view, so saved layouts stay
-      // A margin on the left for the pop-up box (on phones only a narrow one on each side).
+      // A margin on the left for the Node Information Explorer (on phones only a narrow one on each side).
       size: () => (PHONE.matches ? { x0: -30, w: SIZE + 60, h: SIZE + 20 } : { x0: -CIRCLES_LEFT, w: SIZE + CIRCLES_LEFT, h: SIZE + 20 }),
       background(svg, size) {
         // Concentric bands behind the rings, from the outer National band to the
@@ -386,7 +386,7 @@
           const t = el('text', { x: C, y: C - r + dy, class: 'ring-label', 'text-anchor': 'middle' }, svg);
           t.textContent = DATA.families[fam];
         });
-        // The Node information pop-up box in the bottom left corner, in the
+        // The Node Information Explorer in the bottom left corner, in the
         // margin left of the circles.
         const bw = CIRCLES_LEFT - 30, bh = 250;
         if (!PHONE.matches) explorerBox('circles', svg, size.x0 + 6, size.h - bh - 6, bw, bh);
@@ -396,7 +396,7 @@
 
   VIEWS.geomap = {
     svg: '#geomap', key: 'eosc-federation-dashboard:geomap-layout', pos: geoPositions,
-    // The Atlantic on the left holds the pop-up box; phones do without both.
+    // The Atlantic on the left holds the Node Information Explorer; phones do without both.
     size: () => { const { w, h } = DATA.europe, x0 = PHONE.matches ? GEO.LEFT : 0; return { x0, w: w - x0, h }; },
     background(svg, size) {
       const home = new Set(NODES.map((n) => n.country).filter(Boolean));
@@ -405,7 +405,7 @@
       const frame = el('g', { class: 'geo-frame', 'clip-path': 'url(#geomap-frame)' }, svg);
       const land = el('g', { class: 'geo-land' }, frame);
       DATA.europe.countries.forEach((c) => { el('title', {}, el('path', { d: c.d, class: home.has(c.id) ? 'geo-country with-node' : 'geo-country' }, land)).textContent = c.name; });
-      // The pop-up box stays in its corner, over the map, while the map is zoomed.
+      // The Node Information Explorer stays in its corner, over the map, while the map is zoomed.
       if (!PHONE.matches) explorerBox('geomap', svg, 6, size.h - 256, GEO.LEFT, 250);
       Object.assign(ZOOM, { k: 1, x: 0, y: 0, place: {} });
       showZoom();
@@ -520,9 +520,9 @@
     });
   }
 
-  // ---------- Node information pop-up box ---------------------------------
+  // ---------- Node Information Explorer ---------------------------------
   // A drop target in the Map view (under the EEN) and in the Circles and Geomap
-  // views (bottom left corner): dropping a Node there opens the Node Explorer
+  // views (bottom left corner): dropping a Node there opens the Node Information Explorer
   // pop-up, and the Node goes back where it was.
   const DROP = {};
   function explorerBox(view, svg, x, y, w, h) {
@@ -533,7 +533,7 @@
     const cx = x + w / 2;
     const t = el('text', { x: cx, y: y + 40, class: 'ring-label slice-label info-box-title', 'text-anchor': 'middle' }, g);
     const lineGap = view === 'map' ? 16 : 20; // the Map title is 20% smaller
-    ['Node information', 'pop-up box'].forEach((s, k) => { el('tspan', { x: cx, dy: k ? lineGap : 0 }, t).textContent = s; });
+    ['Node information', 'explorer'].forEach((s, k) => { el('tspan', { x: cx, dy: k ? lineGap : 0 }, t).textContent = s; });
     const cap = el('text', { x: cx, y: y + 92, class: 'info-box-caption', 'text-anchor': 'middle' }, g);
     wrap('drag and drop a node here to get more information', 22).forEach((s, k) => {
       el('tspan', { x: cx, dy: k ? 17 : 0 }, cap).textContent = s;
@@ -582,7 +582,7 @@
     el('feFlood', { 'flood-color': '#ff5b7f' }, f); // --rp-text: EOSC Mild Pink
     el('feComposite', { in2: 'SourceAlpha', operator: 'in' }, f);
     // With a left margin (Circles), the drawing starts at the left edge of the
-    // view, so the pop-up box sits in the bottom left corner, under the logo.
+    // view, so the Node Information Explorer sits in the bottom left corner, under the logo.
     if (V.x0) svg.setAttribute('preserveAspectRatio', 'xMinYMid meet');
     else svg.removeAttribute('preserveAspectRatio');
     V.background(svg, size);
@@ -699,7 +699,7 @@
         const box = $(`#${view}-info-box`);
         if (box) box.classList.remove('armed', 'over');
         if (box && last && inDrop(view, last)) {
-          // Dropped on the Node information pop-up box: back to where it was, and explore it.
+          // Dropped on the Node Information Explorer: back to where it was, and explore it.
           moveNode(view, g, n, p, start.from.x, start.from.y);
           saveOffsets(view);
           openExplorer(n.id);
@@ -872,7 +872,7 @@
             ${n.eosc_page ? `<a href="${esc(n.eosc_page)}" target="_blank" rel="noopener">Node page on eosc.eu</a>` : ''}
             ${n.landing_page ? `<a href="${esc(n.landing_page)}" target="_blank" rel="noopener">Node Landing Page</a>` : '<span class="notes">No landing page in the tracking spreadsheet</span>'}
             ${n.resource_hub ? `<a href="${esc(n.resource_hub)}" target="_blank" rel="noopener">EEN Resource Hub</a>` : ''}
-            <button type="button" class="link-btn" data-explore="${esc(n.id)}">Open in the Node Explorer</button>
+            <button type="button" class="link-btn" data-explore="${esc(n.id)}">Open in the Node Information Explorer</button>
           </div>
         </div>
       </div>
@@ -900,7 +900,7 @@
     $('.modal-box').focus();
   }
 
-  // ---------- Node Explorer pop-up ---------------------------------------------
+  // ---------- Node Information Explorer pop-up ---------------------------------------------
   // Everything the dashboard knows about one Node on one page: identity and
   // links, catalogue counts and records, every catalogue, and the Node's row of
   // eosc-basic-compliance (the 10 points of the Node Landing Page checklist).
@@ -978,7 +978,7 @@
     ];
     const nlp = k ? `${k.tally.PASS}/${k.points.length}` : '–';
     $('#modal-body').innerHTML = `
-      <div class="x-kicker">Node Explorer</div>
+      <div class="x-kicker">Node Information Explorer</div>
       <div class="m-head">
         ${src ? `<img class="m-logo" src="${esc(src)}" alt="${esc(n.name)} logo">` : `<div class="m-initials">${esc(n.map_name || initials(n.name))}</div>`}
         <div>

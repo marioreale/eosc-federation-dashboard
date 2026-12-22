@@ -247,7 +247,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; max-height: 240px; overflow: a
 .zoom-buttons button:focus-visible { outline: 3px solid var(--svc); outline-offset: 2px; }
 .zoom-buttons button[aria-disabled="true"] { background: #040204; color: #8a8a8a; border-color: #8a8a8a; cursor: default; }
 
-/* Node information pop-up box: the lower part of the Infrastructure slice on the Map. */
+/* Node Information Explorer: the lower part of the Infrastructure slice on the Map. */
 .info-box-bg { fill: #00454b; }
 .info-box-target { fill: none; stroke: #1fb3bf; stroke-width: 2; stroke-dasharray: 7 6; }
 .info-box-title { fill: #fff; font-size: 15px; }
@@ -260,7 +260,7 @@ details ul { margin: 6px 0 0; padding-left: 18px; max-height: 240px; overflow: a
 .info-box.over .info-box-bg { fill: #008691; }
 .info-box.over .info-box-target { stroke: #fff; stroke-width: 4; stroke-dasharray: none; }
 
-/* Node Explorer pop-up */
+/* Node Information Explorer pop-up */
 .modal-box.explorer { width: min(1180px, 96vw); max-height: 94vh; border-top-width: 6px; }
 .x-kicker { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--svc-ink); margin-bottom: 8px; }
 .x-head { margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--svc); font-size: 17px; }

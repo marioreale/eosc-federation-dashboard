@@ -1,6 +1,6 @@
 """Turn eosc-basic-compliance results.json into per-Node landing page summaries.
 
-Shown in the Node information pop-up box of the Map view. The checker reports one
+Shown in the Node Information Explorer of the Map view. The checker reports one
 verdict per point of the Node Landing Page Verification Checklist: PASS, FAIL,
 MANUAL_REVIEW (a person has to judge), FIREWALL (the page answered with a bot
 challenge) or ERROR. Nodes are joined on their id, which is the same in both

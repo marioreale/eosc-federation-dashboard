@@ -43,7 +43,7 @@ a line turns amber, with a ⚠, when that run is more than 26 hours old
 (`STALE_HOURS` in `web/app.js`), so a dashboard showing old results is told
 apart from a current one.
 
-The Node information pop-up box is in the Map view, as the lower part of the
+The Node Information Explorer is in the Map view, as the lower part of the
 e-Infrastructure (EC) slice, and in the bottom left corner of the Circles and Geomap views: drag a
 Node onto it to open everything the dashboard
 knows about that Node (its Landing Page compliance and its catalogues); the
@@ -105,7 +105,7 @@ Version 0.1 uses two sources: the results of
 [eosc-catalogues-test](https://github.com/marioreale/eosc-catalogues-test), for
 the catalogues, and those of
 [eosc-basic-compliance](https://gitlab.eudat.eu/EOSC-A/eosc-basic-compliance), for
-the Landing Page compliance shown in the Node information pop-up box, read from
+the Landing Page compliance shown in the Node Information Explorer, read from
 its GitLab Pages like the GitLab copy of this dashboard: the scheduled runs are
 published there, while the GitHub workflow of eosc-basic-compliance is manual
 only and publishes no results. Both dashboards so show the same run. The
@@ -177,7 +177,7 @@ On screens up to 700 px wide (smartphones) the page switches to a phone layout:
   instead of over it;
 - the List shows each Node as a card, with its logo across the full width and the
   figures, labelled, in two columns below;
-- in a Node's pop-up and in the Node Explorer the logo stands alone on top and
+- in a Node's pop-up and in the Node Information Explorer the logo stands alone on top and
   the text about the Node follows below it;
 - a finger never moves a Node: tap a Node to open its catalogue status, spread two
   fingers to zoom the page in; the Nodes stay in place while zooming.
@@ -296,7 +296,7 @@ results files are local paths. To pin another Python, run
 - "The lockfile needs to be updated" (`uv sync --locked` fails after you
   changed `pyproject.toml`): run `uv lock`, then sync again.
 - "Address already in use": another program uses the port; try `PORT=8080`.
-- The compliance section is missing from the Node information pop-up box: the
+- The compliance section is missing from the Node Information Explorer: the
   eosc-basic-compliance results could not be read. The build still completes
   without them.
 

@@ -107,7 +107,7 @@ def _compliance(cfg: dict | None, location: str | None, nodes: list[dict], out: 
     """Landing page compliance from eosc-basic-compliance, or None.
 
     Optional: when the results cannot be read the dashboard is built without
-    them, and the Node Explorer says so, rather than failing the build. A build
+    them, and the Node Information Explorer says so, rather than failing the build. A build
     started by a compliance run (``expect``) waits for that run's results and
     fails if they do not arrive.
     """
