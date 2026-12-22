@@ -56,13 +56,16 @@ h1, h2 { margin: 0; }
 
 /* The boxes share each row in full, whatever their number and the screen width. */
 .kpis { display: flex; flex-wrap: wrap; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
-.kpi { flex: 1 1 135px; box-sizing: border-box; background: var(--bg-2); padding: 14px 20px; border: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+/* Their content starts at the top, so the numbers of a row are on one line. */
+.kpi { flex: 1 1 135px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; box-sizing: border-box; background: var(--bg-2); padding: 14px 20px; border: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
 .kpi:hover { background: var(--card); }
 .kpi:focus-visible { outline: 3px solid var(--svc); outline-offset: -3px; }
 .kpi .kpi-more { display: block; margin-top: 4px; font-size: 12px; color: var(--svc-ink); text-decoration: underline; }
-/* The records box: the first link covers the whole box, the second stays above it. */
-.kpi-two { position: relative; }
-.kpi-main { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+/* The records box: the first link covers the whole box, the second, at its right,
+   stays above it. The box is wide enough for both on one line. */
+.kpis .kpi-two { position: relative; flex-basis: 225px; }
+.kpi-links { display: flex; gap: 14px; white-space: nowrap; }
+.kpi-main { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .kpi-main::after { content: ''; position: absolute; inset: 0; }
 .kpi-main:focus-visible { outline: none; }
 .kpi-main:focus-visible::after { outline: 3px solid var(--svc); outline-offset: -3px; }

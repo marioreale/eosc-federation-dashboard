@@ -134,13 +134,14 @@
     // Each total opens a pop-up listing the elements it counts.
     // The records box has a second link, to the records of each Node: two buttons
     // cannot be nested, so the first one is stretched over the whole box instead.
-    const box = ([v, l, key]) =>
-      `<button type="button" class="kpi" data-kpi="${key}" title="List them"><b>${fmt(v)}</b><span>${esc(l)}</span><span class="kpi-more">Show the list</span></button>`;
+    const more = '<span class="kpi-more">Show the list</span>';
+    const box = ([v, l, key], cls, link) =>
+      `<button type="button" class="${cls}" data-kpi="${key}" title="List them"><b>${fmt(v)}</b><span>${esc(l)}</span>${link}</button>`;
     const perNode = (s.lists && s.lists.records_per_node || []).length > 0;
     $('#kpis').innerHTML = k.map((x) => x[2] === 'records' && perNode
-      ? `<div class="kpi kpi-two">${box(x).replace('class="kpi"', 'class="kpi-main"')}` +
-        '<button type="button" class="kpi-more kpi-second" data-kpi="records-per-node" title="Records of each Node">Records per Node</button></div>'
-      : box(x)).join('');
+      ? `<div class="kpi kpi-two">${box(x, 'kpi-main', '')}<div class="kpi-links">${more}` +
+        '<button type="button" class="kpi-more kpi-second" data-kpi="records-per-node" title="Records of each Node">Records per Node</button></div></div>'
+      : box(x, 'kpi', more)).join('');
     document.querySelectorAll('[data-kpi]').forEach((b) => b.addEventListener('click', () => openList(b.dataset.kpi)));
     renderSuiteButtons();
     $('#foot').innerHTML = `Built ${esc(romeTime(DATA.built))} · dashboard v${esc(DATA.version)} · data from ` +
