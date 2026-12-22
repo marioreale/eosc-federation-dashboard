@@ -509,6 +509,16 @@
       window.addEventListener('pointermove', move);
       ['pointerup', 'pointercancel', 'blur'].forEach((t) => window.addEventListener(t, end));
     });
+    // The buttons stand right beside the map where the margin has room for them,
+    // otherwise just inside its right edge.
+    const buttons = $('.zoom-buttons');
+    const beside = () => {
+      const m = svg.getScreenCTM(), f = svg.getBoundingClientRect();
+      if (!m || !f.width) return; // the view is hidden
+      const margin = Math.max(0, f.right - (m.e + m.a * (V.x0 + V.w))), w = buttons.offsetWidth;
+      buttons.style.right = `${margin >= w + 16 ? margin - w - 8 : margin + 10}px`;
+    };
+    new ResizeObserver(beside).observe(svg);
     // A Node reached with the keyboard is brought into view.
     svg.addEventListener('focusin', (e) => {
       const g = e.target.closest('.node');

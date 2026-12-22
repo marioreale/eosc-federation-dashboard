@@ -54,7 +54,7 @@ selected Node with the arrow keys. Your browser keeps the layout of each view
 until you press its "Reset layout".
 
 The Geomap can be zoomed with the mouse wheel (towards the pointer), a double click or
-the buttons in its top right corner, up to 8 times; drag the map to move around. The
+the buttons at its top right corner, up to 8 times; drag the map to move around. The
 Node boxes grow more slowly than the map, so crowded Nodes come apart. "Whole map" goes
 back to the start; with the whole map in view, turning the wheel back scrolls the page.
 On touch screens two fingers zoom the page, as in the other views.
