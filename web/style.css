@@ -113,7 +113,7 @@ main { padding: 10px 20px 20px; }
    gradually darker from left to right. */
 #map .band-einfra { fill: #006871; }
 #map .band-thematic { fill: #00525a; }
-#map .band-national { fill: #00434a; }
+#map .band-national { fill: #003a40; }
 .ring-guide { fill: none; stroke: rgba(255, 255, 255, .10); stroke-dasharray: 4 6; }
 .ring-label.slice-label { font-size: 15px; letter-spacing: .05em; }
 .slice-count { fill: #fff; font-size: 13px; } /* at least 4.3:1 on every column */
