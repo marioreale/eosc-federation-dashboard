@@ -137,8 +137,13 @@
     // The records box has a second link, to the records of each Node: two buttons
     // cannot be nested, so the first one is stretched over the whole box instead.
     const more = '<span class="kpi-more">Show the list</span>';
+    // The Nodes box also says how many are in production and how many in enrolment.
+    const enrolling = NODES.filter((n) => n.production_status === 'acceptance').length;
+    const nodesByStatus = (v) => `<span class="kpi-nodes"><b>${fmt(v)}</b><span class="kpi-status">` +
+      `<span class="production"><strong>${fmt(v - enrolling)}</strong> in production</span> ` +
+      `<span class="acceptance"><strong>${fmt(enrolling)}</strong> in enrolment</span></span></span>`;
     const box = ([v, l, key], cls, link) =>
-      `<button type="button" class="${cls}" data-kpi="${key}" title="List them"><b>${fmt(v)}</b><span>${esc(l)}</span>${link}</button>`;
+      `<button type="button" class="${cls}" data-kpi="${key}" title="List them">${key === 'nodes' ? nodesByStatus(v) : `<b>${fmt(v)}</b>`}<span>${esc(l)}</span>${link}</button>`;
     const perNode = (s.lists && s.lists.records_per_node || []).length > 0;
     $('#kpis').innerHTML = k.map((x) => x[2] === 'records' && perNode
       ? `<div class="kpi kpi-two">${box(x, 'kpi-main', '')}<div class="kpi-links">${more}` +
@@ -425,7 +430,12 @@
     // The box of a Node keeps its distance from its place, in its own scale, so
     // the Nodes of a crowded area come apart as the map grows under them.
     scale: () => boxScale(),
+    // How far beyond the edges of the whole map a Node may be moved, in its own
+    // scale: when zoomed in, a Node in view can be a long way from the corner of
+    // the Node Information Explorer. Back at the whole map every Node is inside.
+    room: () => Math.min(ZOOM.k - 1, 1) * VIEWS.geomap.w,
     transform(n, p, dx, dy) {
+      [dx, dy] = within('geomap', p, dx, dy);
       const s = boxScale(), at = onScreen(n.geo), c = { x: at.x + s * (p.x + dx - n.geo.x), y: at.y + s * (p.y + dy - n.geo.y) };
       const pin = $(`#geomap .geo-pin[data-node="${n.id}"]`);
       if (pin) {
@@ -678,11 +688,15 @@
     $(`.reset-layout[data-reset="${view}"]`).disabled = !Object.keys(offsets[view]).length;
   }
 
+  // Keep the Node centre inside the view.
+  function within(view, p, dx, dy) {
+    const V = VIEWS[view], m = 20 - (V.room ? V.room() : 0);
+    return [Math.min(Math.max(dx, V.x0 + m - p.x), V.x0 + V.w - m - p.x), Math.min(Math.max(dy, m - p.y), V.h - m - p.y)];
+  }
+
   function moveNode(view, g, n, p, dx, dy) {
-    // Keep the Node centre inside the view.
     const V = VIEWS[view];
-    dx = Math.min(Math.max(dx, V.x0 + 20 - p.x), V.x0 + V.w - 20 - p.x);
-    dy = Math.min(Math.max(dy, 20 - p.y), V.h - 20 - p.y);
+    [dx, dy] = within(view, p, dx, dy);
     if (dx || dy) offsets[view][n.id] = { x: Math.round(dx), y: Math.round(dy) };
     else delete offsets[view][n.id];
     g.setAttribute('transform', V.transform ? V.transform(n, p, dx, dy) : `translate(${dx} ${dy})`);
@@ -731,8 +745,12 @@
         if (box) box.classList.add('armed');
       }
       e.preventDefault();
-      const at = point(e);
-      last = at;
+      const at = point(e), V = VIEWS[view];
+      last = { x: at.x, y: at.y };
+      if (scale() !== 1) { // zoomed in: the Node stays inside the edges of the view
+        at.x = Math.min(Math.max(at.x, V.x0 + 20), V.x0 + V.w - 20);
+        at.y = Math.min(Math.max(at.y, 20), V.h - 20);
+      }
       const box = $(`#${view}-info-box`);
       if (box) box.classList.toggle('over', inDrop(view, at));
       moveNode(view, g, n, p, start.from.x + (at.x - start.x) / scale(), start.from.y + (at.y - start.y) / scale());

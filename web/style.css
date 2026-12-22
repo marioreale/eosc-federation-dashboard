@@ -39,6 +39,7 @@ h1, h2 { margin: 0; }
 .home-link:hover { text-decoration: underline; text-decoration-color: var(--svc-ink); text-underline-offset: 5px; }
 .home-link:focus-visible { outline: 3px solid var(--svc-ink); outline-offset: 4px; }
 .sub { margin: 2px 0 0; color: var(--rp); font-size: 16.5px; } /* EOSC Mild Pink, 10% larger than the body text */
+.sub-note { display: block; }
 .top-right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .provenance { margin: 0; color: var(--faint); font-size: 13px; text-align: right; max-width: 520px; }
 .provenance .fresh-line { display: block; }
@@ -87,6 +88,14 @@ h1, h2 { margin: 0; }
 .list-table .link-btn { padding: 0; font-size: inherit; text-align: left; }
 .kpi b { display: block; font-size: 31.2px; font-weight: 700; }
 .kpi span { color: var(--muted); font-size: 13px; }
+/* The Nodes box: next to the total, the Nodes in production (black on white) and
+   in enrolment (EOSC pink on white), as in the names of the Nodes. */
+.kpi[data-kpi="nodes"] { flex-basis: 215px; }
+.kpi .kpi-nodes { color: inherit; display: flex; align-items: center; gap: 12px; }
+.kpi .kpi-status { display: flex; flex-direction: column; gap: 2px; }
+.kpi .kpi-status > span { padding: 0 8px; border-radius: 3px; background: #fff; color: #040204; font-size: 12px; line-height: 20px; white-space: nowrap; }
+.kpi-status strong { display: inline-block; min-width: 1.2em; font-size: 17px; text-align: right; }
+.kpi-status .acceptance strong { color: var(--rp-text); }
 
 .layout { display: grid; grid-template-columns: 280px 1fr; min-height: 70vh; }
 .panel { border-right: 1px solid var(--line); padding: 18px 20px; background: var(--bg-2); }
