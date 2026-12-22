@@ -323,7 +323,7 @@
   // organisation, is (n.geo, from the build). Where there is no room, its box is
   // set aside (n.geo.shift, from config/nodes.yaml), and boxes that still overlap
   // are pushed apart; a line then joins each box to its place.
-  const GEO = { LEFT: 250, GAP: 13, NATIONAL: 0.25, PULL: 0.03, STEPS: 400 };
+  const GEO = { LEFT: 250, SEA: 122, GAP: 13, NATIONAL: 0.25, PULL: 0.03, STEPS: 400 };
   function geoPositions() {
     const size = boxSizes('geomap'), V = VIEWS.geomap.size();
     const B = NODES.map((n) => ({ n, x: n.geo.x + n.geo.shift[0], y: n.geo.y + n.geo.shift[1], ...size(n), m: n.family === 'national' ? GEO.NATIONAL : 1 }));
@@ -403,8 +403,9 @@
 
   VIEWS.geomap = {
     svg: '#geomap', key: 'eosc-federation-dashboard:geomap-layout', pos: geoPositions,
-    // The Atlantic on the left holds the Node Information Explorer; phones do without both.
-    size: () => { const { w, h } = DATA.europe, x0 = PHONE.matches ? GEO.LEFT : 0; return { x0, w: w - x0, h }; },
+    // The Atlantic on the left, with some more sea (GEO.SEA) so that Portugal and
+    // Spain stay in view, holds the Node Information Explorer; phones do without both.
+    size: () => { const { w, h } = DATA.europe, x0 = PHONE.matches ? GEO.LEFT : -GEO.SEA; return { x0, w: w - x0, h }; },
     background(svg, size) {
       const home = new Set(NODES.map((n) => n.country).filter(Boolean));
       const clip = el('clipPath', { id: 'geomap-frame' }, $('defs', svg));
@@ -413,7 +414,7 @@
       const land = el('g', { class: 'geo-land' }, frame);
       DATA.europe.countries.forEach((c) => { el('title', {}, el('path', { d: c.d, class: home.has(c.id) ? 'geo-country with-node' : 'geo-country' }, land)).textContent = c.name; });
       // The Node Information Explorer stays in its corner, over the map, while the map is zoomed.
-      if (!PHONE.matches) explorerBox('geomap', svg, 6, size.h - 256, GEO.LEFT, 250);
+      if (!PHONE.matches) explorerBox('geomap', svg, size.x0 + 6, size.h - 256, GEO.LEFT, 250);
       Object.assign(ZOOM, { k: 1, x: 0, y: 0, place: {} });
       showZoom();
     },
@@ -528,7 +529,7 @@
       const m = svg.getScreenCTM(), f = svg.getBoundingClientRect();
       if (!m || !f.width) return; // the view is hidden
       const margin = Math.max(0, f.right - (m.e + m.a * (V.x0 + V.w))), w = buttons.offsetWidth;
-      buttons.style.right = `${margin >= w + 16 ? margin - w - 8 : margin + 10}px`;
+      buttons.style.right = `${margin >= w + 12 ? margin - w - 8 : margin + 10}px`;
     };
     new ResizeObserver(beside).observe(svg);
     // A Node reached with the keyboard is brought into view.
@@ -605,7 +606,7 @@
     el('feComposite', { in2: 'SourceAlpha', operator: 'in' }, f);
     // With a left margin (Circles), the drawing starts at the left edge of the
     // view, so the Node Information Explorer sits in the bottom left corner, under the logo.
-    if (V.x0) svg.setAttribute('preserveAspectRatio', 'xMinYMid meet');
+    if (V.x0 && view !== 'geomap') svg.setAttribute('preserveAspectRatio', 'xMinYMid meet');
     else svg.removeAttribute('preserveAspectRatio');
     V.background(svg, size);
     const pos = V.pos();

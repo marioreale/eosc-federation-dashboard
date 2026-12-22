@@ -49,7 +49,8 @@ a line turns amber, with a ⚠, when that run is more than 26 hours old
 apart from a current one.
 
 The Node Information Explorer is in the Map view, as the lower part of the
-e-Infrastructure (EC) slice, and in the bottom left corner of the Circles and Geomap views: drag a
+e-Infrastructure (EC) slice, and in the bottom left corner of the Circles and Geomap views (on the
+Geomap in the Atlantic, clear of Portugal and Spain): drag a
 Node onto it to open everything the dashboard
 knows about that Node (its Landing Page compliance and its catalogues); the
 Node then goes back where it was.
