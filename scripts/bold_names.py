@@ -1,7 +1,7 @@
-"""Set the Node names slightly heavier than in the logos for the Map: config/nodes.yaml -> web/names-bold/<id>.png.
+"""Set the Node names slightly heavier than in the logos: config/nodes.yaml -> web/names-bold/<id>.png.
 
 The Node logos are pictures set in Roboto Regular, too thin to read easily in
-the small boxes of the Map, above all in pink. This script sets each `map_name`
+the small boxes of the Map and Circles, above all in pink. This script sets each `map_name`
 in Roboto at WEIGHT, between Regular (400) and Medium (500), in the type size and on
 the lines of the cropped logos (web/logos-short, scripts/crop_logos.py). The
 images are SCALE times larger than those, so they stay sharp when the Map is

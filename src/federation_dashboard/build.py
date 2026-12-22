@@ -130,8 +130,8 @@ NAME_BOLD_SCALE = 4  # the images of names-bold are this many times larger than 
 
 def short_logo(node_id: str) -> dict | None:
     """The Node's logo without "EOSC Node |" (web/logos-short, made by
-    scripts/crop_logos.py), drawn in the Node boxes of the Map and Circles,
-    with its size in pixels; None when there is none."""
+    scripts/crop_logos.py), drawn in the Node boxes of the Map and Circles when
+    there is no bold_name, with its size in pixels; None when there is none."""
     p = WEB / "logos-short" / f"{node_id}.png"
     if not p.exists():
         return None
@@ -141,7 +141,7 @@ def short_logo(node_id: str) -> dict | None:
 
 def bold_name(node_id: str) -> dict | None:
     """The Node's name, slightly heavier than in the logo (web/names-bold, made by scripts/bold_names.py),
-    drawn in the Node boxes of the Map, with its size in the pixels of
+    drawn in the Node boxes of the Map and Circles, with its size in the pixels of
     logos-short; None when there is none."""
     p = WEB / "names-bold" / f"{node_id}.png"
     if not p.exists():
