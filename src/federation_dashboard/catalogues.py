@@ -95,6 +95,8 @@ def summarise(results: dict, nodes: list[dict], untested: list[dict] | None = No
             "checks_total": len(c.get("checks", [])),
             "services": _services(c), "research": _research(c),
             **({"review": review} if review else {}),
+            # Tested again after the full run, with a different answer.
+            **({"retest": c["retest"]} if c.get("retest") else {}),
         }
         if c["node"] in known:
             per_node[c["node"]].append(item)

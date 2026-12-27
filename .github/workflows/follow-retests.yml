@@ -1,0 +1,48 @@
+name: follow retests
+
+# eosc-catalogues-test tests its failed catalogues again 1, 2, 6 and 12 hours
+# after a full run (its workflow retest.yml), and publishes new results only
+# when an answer has changed. Its workflow cannot start this repository's one
+# without a personal access token, so this one looks at its results shortly
+# after each attempt, and rebuilds the dashboard only if they have changed.
+#
+# Started by the "dashboard" workflow, once for each suite run with a failed
+# catalogue. The waiting is done by GitHub, not by a runner: each check has its
+# own environment (Settings > Environments), whose wait timer is 65, 125, 365
+# or 725 minutes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # to start the "dashboard" workflow
+
+concurrency:
+  group: follow-retests
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: after the ${{ matrix.hours }} h retest
+    strategy:
+      fail-fast: false
+      matrix:
+        hours: [1, 2, 6, 12]
+    runs-on: ubuntu-latest
+    environment: follow-retest-${{ matrix.hours }}h
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q -e .
+      - name: Rebuild the dashboard if the results have changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m federation_dashboard check \
+            --published https://marioreale.github.io/eosc-federation-dashboard/data/dashboard.json \
+            | tee -a "$GITHUB_STEP_SUMMARY" check.log
+          if grep -q '^rebuild=true' check.log; then
+            gh workflow run dashboard.yml -R "$GITHUB_REPOSITORY" --ref main
+          fi

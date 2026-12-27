@@ -67,6 +67,8 @@ def build(catalogues_location: str | None, out: Path, expect_commit: str | None 
                              json.loads(seed.read_text()) if seed.exists() else None)
     hist = history.update(previous,
                           history.entry(cat["run"], cat["nodes"]), int(hist_cfg.get("days", history.DAYS)))
+    for r in history.retests(cat["run"], cat["nodes"]):
+        hist = history.update(hist, r, hist["days"])
     for s in cat["nodes"].values():
         for c in s["catalogues"]:
             c["history"] = history.stats(hist, c["id"])
@@ -205,6 +207,10 @@ def main() -> None:
     c.add_argument("--published", required=True, help="data/dashboard.json of the published dashboard (URL or path)")
     c.add_argument("--catalogues", help="results.json of eosc-catalogues-test; default from config/sources.yaml")
     c.add_argument("--compliance", help="results.json of eosc-basic-compliance; default from config/sources.yaml")
+    r = sub.add_parser("retests", help="say whether a new build shows a new suite run with failed catalogues, "
+                                       "which the suite will test again in the next hours (GitHub)")
+    r.add_argument("--built", required=True, help="data/dashboard.json of the new build")
+    r.add_argument("--published", required=True, help="data/dashboard.json of the published dashboard (URL or path)")
     p = sub.add_parser("plan", help="decide whether to start the suites now (GitLab scheduler) and "
                                     "write the child pipeline that does it")
     p.add_argument("--published", required=True, help="data/dashboard.json of the published dashboard (URL or path)")
@@ -221,6 +227,15 @@ def main() -> None:
         Path(a.out).write_text(schedule.child_pipeline(run, why, ordered=a.force))
         print(why)
         print(f"run={'true' if run else 'false'}")
+        return
+    if a.cmd == "retests":
+        try:
+            published = json.loads(sources.read(a.published))
+        except Exception as exc:
+            print(f"published dashboard not readable ({exc.__class__.__name__})")
+            published = {}
+        expected = schedule.retests_expected(json.loads(sources.read(a.built)), published)
+        print(f"retests={'true' if expected else 'false'}")
         return
     if a.cmd == "check":
         src = config.load_sources(ROOT / "config" / "sources.yaml")

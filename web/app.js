@@ -860,6 +860,7 @@
       <div class="cat-head"><h3>${esc(c.name)}</h3><span class="type ${t.cls}">${esc(t.label)}</span><span class="status ${c.status}">${esc(c.status)}</span>${c.review ? `<span class="rev-mark" title="Maintainer determination; automated status ${esc(c.review.automated_status)}">✎</span>` : ''}</div>
       <div class="endpoint">${esc(c.protocol)} · <a href="${esc(c.endpoint)}" target="_blank" rel="noopener">${esc(c.endpoint)}</a></div>
       <dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      ${c.retest ? `<p class="notes">Tested again ${esc(romeTime(c.retest.at))}. In the full run: ${esc(c.retest.full_run.summary)}.</p>` : ''}
       ${historyRow(c)}
       ${c.review ? `<div class="rev-box"><b>✎ Maintainer determination</b> of ${esc(romeDate(c.review.date))}: ${esc(c.status)} (automated: ${esc(c.review.automated_status)}).${c.review.note ? ` ${esc(c.review.note)}` : ''}</div>` : ''}
       ${c.reasons.length ? `<ul class="reasons ${c.status === 'fail' ? 'fail' : c.status === 'pass' ? 'obs' : ''}">${c.reasons.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}

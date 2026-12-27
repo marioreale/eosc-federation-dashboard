@@ -337,10 +337,11 @@ the pop-up of a suite's results page with `#suite=compliance` or
 
 ## CI and publication
 
-`.github/workflows/dashboard.yml` does three things:
+`.github/workflows/dashboard.yml` does this:
 
 - It runs the tests on every push and pull request.
 - It builds the dashboard on push to `main`, daily at 07:30 CET (08:30 CEST in summer; the cron line is 06:30 UTC), on manual dispatch and after every run of eosc-catalogues-test, then uploads `dist/` as the artifact `eosc-federation-dashboard`. The suite's workflow cannot start this one without a personal access token, so every 15 minutes a `check` job compares the suite's published results with those of the published dashboard (`python -m federation_dashboard check`) and the dashboard is rebuilt only when they differ.
+- When a suite run has failed catalogues, eosc-catalogues-test tests them again 1, 2, 6 and 12 hours later. `.github/workflows/follow-retests.yml` looks at its results shortly after each attempt and starts a rebuild only if they have changed. The waits are the wait timers of the environments `follow-retest-1h`, `-2h`, `-6h` and `-12h` (65, 125, 365 and 725 minutes).
 - It publishes the same `dist/` to GitHub Pages at
   https://marioreale.github.io/eosc-federation-dashboard/.
 

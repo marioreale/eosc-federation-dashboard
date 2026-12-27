@@ -59,6 +59,8 @@ jobs:
     needs: [check, test]
     if: github.event_name != 'pull_request' && needs.check.outputs.rebuild == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      retests: ${{ steps.retests.outputs.retests }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -67,6 +69,12 @@ jobs:
       - run: pip install -e .
       # Reads the public results of eosc-catalogues-test (config/sources.yaml).
       - run: python -m federation_dashboard build --out dist
+      # A new suite run with failed catalogues: they will be tested again.
+      - id: retests
+        run: |
+          python -m federation_dashboard retests --built dist/data/dashboard.json \
+            --published https://marioreale.github.io/eosc-federation-dashboard/data/dashboard.json \
+            | tee /dev/stderr | grep '^retests=' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v5
         with:
           name: eosc-federation-dashboard
@@ -89,3 +97,15 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Looks for new results after each retest of the suite (follow-retests.yml).
+  follow:
+    needs: [build, deploy]
+    if: needs.build.outputs.retests == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write   # to start the workflow
+    steps:
+      - run: gh workflow run follow-retests.yml -R "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

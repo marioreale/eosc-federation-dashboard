@@ -72,3 +72,14 @@ def test_cronman_runs_both_suites_catalogues_first():
 def test_cronman_pipeline_that_waited_for_the_runner_does_nothing():
     d = dashboard(2, 2)
     assert schedule.decide(d, NOW, created=NOW - dt.timedelta(hours=3), force=True)[0] is False
+
+
+def test_retests_are_expected_once_for_each_new_run_with_a_failed_catalogue():
+    def shown(status, run):
+        return {"nodes": [{"catalogues": {"catalogues": [{"status": status}]}}],
+                "suites": {"catalogues": {"run": {"generated": run}}}}
+    old, new = "2026-12-26T07:00:00Z", "2026-12-27T07:00:00Z"
+    assert schedule.retests_expected(shown("fail", new), shown("pass", old))
+    assert schedule.retests_expected(shown("fail", new), {})
+    assert not schedule.retests_expected(shown("fail", new), shown("fail", new))
+    assert not schedule.retests_expected(shown("pass", new), shown("fail", old))

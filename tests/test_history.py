@@ -121,3 +121,20 @@ def test_the_seed_script_rebuilds_runs_from_results(tmp_path):
     generated = json.loads(FIXTURE.read_text())["generated"]
     assert len(s["runs"]) == 1 and s["runs"][0]["generated"] == generated
     assert mod.seed([FIXTURE], exclude=(generated,))["runs"] == []
+
+
+def test_a_catalogue_that_answers_a_retest_keeps_its_failure_in_the_history(tmp_path):
+    results = json.loads(FIXTURE.read_text())
+    first, at = results["catalogues"][0], "2099-01-01T09:00:00Z"
+    results["generated"] = "2099-01-01T07:00:00Z"
+    first["probe"] = {**(first["probe"] or {}), "outcome": "pass", "summary": "Answered"}
+    first["retest"] = {"at": at, "run_url": "", "full_run": {"outcome": "timeout", "summary": "No answer within 20 s"}}
+    f = tmp_path / "retested.json"
+    f.write_text(json.dumps(results))
+    out = build(str(f), tmp_path / "out")
+    data = json.loads((out / "data/dashboard.json").read_text())
+    cards = {c["id"]: c for n in data["nodes"] for c in n["catalogues"]["catalogues"]}
+    h = cards[first["id"]]["history"]
+    assert cards[first["id"]]["status"] != "fail" and cards[first["id"]]["retest"]["at"] == at
+    assert (h["runs"], h["up"], h["last_down"]) == (2, 1, "2099-01-01T07:00:00Z")
+    assert all(c["history"]["runs"] == 1 for i, c in cards.items() if i != first["id"])

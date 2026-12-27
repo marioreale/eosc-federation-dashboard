@@ -12,7 +12,9 @@ the newest one, and publishes the result again. From it every catalogue gets:
   recent     its statuses in the last RECENT runs, oldest first
 
 The statuses are those the dashboard shows (catalogues.summarise), maintainer
-determinations included. A missing history (the first build) starts a new one;
+determinations included. A catalogue that failed in a run and answered when it
+was tested again later counts twice: the failure at the time of the run, and
+the answer at the time of the retest. A missing history (the first build) starts a new one;
 any other error reading it stops the build, so that a passing network error
 cannot publish a history that has lost its earlier runs.
 """
@@ -53,7 +55,25 @@ def entry(run: dict, nodes: dict) -> dict | None:
     if not run.get("generated"):
         return None
     status = {c["id"]: c["status"] for s in nodes.values() for c in s["catalogues"]}
+    # A retest follows a failure: that is what the run itself found.
+    status.update({c["id"]: "fail" for c in _retested(nodes)})
     return {"generated": run["generated"], "commit": run.get("commit") or "", "status": status}
+
+
+def _retested(nodes: dict) -> list[dict]:
+    return [c for s in nodes.values() for c in s["catalogues"] if c.get("retest")]
+
+
+def retests(run: dict, nodes: dict) -> list[dict]:
+    """One entry per time at which a failed catalogue was tested again and
+    answered, with the status of that catalogue only."""
+    found: dict[str, dict] = {}
+    for c in _retested(nodes):
+        if c["status"] != "fail":
+            at = c["retest"]["at"]
+            found.setdefault(at, {"generated": at, "commit": run.get("commit") or "",
+                                  "status": {}})["status"][c["id"]] = c["status"]
+    return list(found.values())
 
 
 def merge(previous: dict | None, seed: dict | None) -> dict | None:

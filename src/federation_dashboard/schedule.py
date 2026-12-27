@@ -61,6 +61,17 @@ def failures(dashboard: dict) -> list[str]:
     return out
 
 
+def retests_expected(built: dict, published: dict) -> bool:
+    """Whether ``built`` shows a suite run that ``published`` does not, with a
+    failed catalogue: on GitHub the suite then tests it again 1, 2, 6 and 12
+    hours later, and the dashboard looks for new results after each attempt.
+    False for a build of the same run, so that a rebuild after a retest does
+    not start the wait again."""
+    failed = any(c.get("status") == "fail" for n in built.get("nodes", [])
+                 for c in (n.get("catalogues") or {}).get("catalogues", []))
+    return failed and last_runs(built)["catalogues"] != last_runs(published)["catalogues"]
+
+
 def _time(value) -> dt.datetime | None:
     if not value:
         return None
